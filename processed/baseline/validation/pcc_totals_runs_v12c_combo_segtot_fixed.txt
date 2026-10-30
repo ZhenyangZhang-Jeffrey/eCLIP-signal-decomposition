@@ -1,0 +1,36 @@
+model /home/fgsasse_lrs_3/data/eCLIP-signal-decomposition/processed/baseline/runs_v12c_combo_segtot_fixed/dataset_rep1_minxl100_v4/armA_fold0_seed0/best.pt
+test fold 0: 998 genes, 72.3 Mb
+prediction = model lambda (defined up to one constant per gene); observed = rep1 + rep2 merged crosslinks
+per-sequence PCC = Pearson r along the WHOLE gene (not the RBPNet 300-nt enriched-window PCC)
+
+==================== 1. total binding per segment (test-fold genes) ====================
+  predicted segment total = gene's observed total x model share pi_seg; length-only = gene total x length share
+  (both axes share the gene total, so the share-based PCC below is the cleaner number)
+  segments        n  PCC log1p model  PCC log1p length  Spearman model  Spearman length
+  exon        12235            0.863             0.793           0.823            0.755
+  intron      11219            0.919             0.814           0.911            0.792
+  all         23454            0.908             0.829           0.885            0.795
+  same, on shares (log pi_seg vs log observed share; gene total not used; segments with >= 1 count):
+  exon         9556            0.839             0.766
+  intron      10106            0.890             0.769
+  all         19662            0.882             0.791
+  per-gene PCC of segment totals (log1p, genes with >= 3 segments, n=948): model mean 0.886 median 0.909; length-only mean 0.793 median 0.832; model > length-only in 81.4% of genes
+  per-gene total (NOT modelled: the loss is within-gene only): PCC(log sum lambda, log N_gene) = 0.607; PCC(log L, log N_gene) = 0.204
+  segment bookkeeping: 25136 segments in the dataset, 23454 with >= 1 valid position (segments fully masked = no usable w or overlap mask are dropped, as in training); exon - intron segments per gene: -1: 21, 0: 26, 1: 877, 2: 64, 3: 9, 5: 1; genes with no valid exon 18, no valid intron 19
+
+==================== 2. per-sequence PCC (one value per gene, prediction vs counts along the whole gene) ====================
+  compartments with < 50 merged crosslinks are excluded from that compartment's row
+  positions counts   n genes    mean  median  mean10nt  med10nt  rep1v2 rep1v2 10nt
+  all       merged       955   0.322   0.295     0.503    0.500   0.195       0.431
+  all       rep1         955   0.279   0.252
+  all       rep2         955   0.228   0.194
+  exon      merged       598   0.283   0.251     0.470    0.451   0.132       0.336
+  exon      rep1         598   0.243   0.206
+  exon      rep2         598   0.191   0.155
+  intron    merged       932   0.337   0.310     0.528    0.531   0.195       0.426
+  intron    rep1         932   0.293   0.268
+  intron    rep2         932   0.238   0.206
+  genes with per-sequence PCC > 0.5 (all positions, n=955): model 1 nt 12.1%, 10 nt 50.2%; rep1 vs rep2 1 nt 8.7%, 10 nt 37.1%
+  exon PCC vs intron PCC across genes (both >= 50 counts, n=579): Spearman 0.248; exon > intron in 27.8% of genes
+
+-> /home/fgsasse_lrs_3/data/eCLIP-signal-decomposition/processed/baseline/validation/pcc_totals_runs_v12c_combo_segtot_fixed.txt / _genes.csv / _segments.csv / _1..6_*.png / _examples.png

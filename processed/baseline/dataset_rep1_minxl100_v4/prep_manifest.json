@@ -1,0 +1,29 @@
+{
+ "args": {
+  "proj": "/home/fgsasse_lrs_3/data/eclip_encode",
+  "stage": "pack",
+  "quant": "rsem",
+  "lib": "rep1",
+  "tag": "_v4",
+  "overwrite": false,
+  "min_xl": 100,
+  "xl_offset": 1,
+  "w_method": "featurecounts",
+  "min_mapq": 255,
+  "mask_types": "protein_coding,processed_transcript,nonsense_mediated_decay",
+  "edge": 10,
+  "w_floor": 0.002,
+  "w_ceil": 0.98,
+  "min_exon_cov": 2.0,
+  "exon_w": "nearest",
+  "keep_invalid": false,
+  "R": 108,
+  "limit": 0
+ },
+ "n_genes": 5132,
+ "total_nt": 379940372,
+ "total_xl": 2897173,
+ "total_valid": 356389399,
+ "total_valid_exon": 17357728,
+ "total_prox": 8177913
+}
