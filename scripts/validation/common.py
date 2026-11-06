@@ -13,7 +13,7 @@ PROJ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, f"{PROJ}/scripts/train")
 sys.path.insert(0, f"{PROJ}/scripts/model")
 import train as T                                   # noqa: E402
-from model import BaselineDecomp, BaselineSpec, TrunkSpec   # noqa: E402
+from model import BaselineDecomp, BaselineSpec, TrunkSpec, NEG_INF, segment_logsumexp   # noqa: E402
 
 DIST_BINS = [(0, 25), (25, 50), (50, 108), (108, 10 ** 9)]
 OUT_DIR = f"{PROJ}/processed/baseline/validation"
@@ -40,10 +40,13 @@ def load_run(run_root, dev="cuda"):
 def _mix_kw(man):
     man = man or {}; A = man.get("args", {})
     ld = man.get("label_delta")
-    return dict(trunk=TrunkSpec(in_channels=T.N_CH, n_dilated=int(A.get("n_dilated", 5))),
+    return dict(trunk=TrunkSpec(in_channels=T.N_CH + (1 if A.get("cov_channel") else 0), n_dilated=int(A.get("n_dilated", 5)),
+                                channels=int(A.get("channels", 64))),
                 unified_mix=bool(A.get("unified_mix", False)), seg_total_weight=float(A.get("seg_total_weight", 0.0)),
                 len_coef_init=A.get("len_coef_init"), len_coef_trainable=not A.get("len_coef_fixed", False),
-                label_delta=tuple(ld) if ld else None)
+                label_delta=tuple(ld) if ld else None, level_offsets=bool(A.get("level_offsets", False)),
+                exon_gain=bool(A.get("exon_gain", False)), cov_channel=bool(A.get("cov_channel", False)),
+                cov_level=bool(A.get("cov_level", False)), intron_level_cov=bool(A.get("intron_level_cov", False)))
 
 
 # 把训练时的长度通道消融臂挂到模型上,推理时用同样的变换 / Attach the run's length-channel arm so inference matches training
@@ -158,7 +161,7 @@ class Logger:
         print(s, flush=True); self.f.write(s + "\n"); self.f.flush()
 
 
-def load_checkpoint(run_root, dev="cuda"):
+def _load_one(run_root, dev):
     ck = sorted(glob.glob(f"{_abs(run_root)}/*/*/best.pt"))
     assert len(ck) == 1, f"{run_root}: expected one best.pt, found {ck}"
     mf = os.path.join(os.path.dirname(ck[0]), "run_manifest.json")
@@ -168,6 +171,46 @@ def load_checkpoint(run_root, dev="cuda"):
     model.load_state_dict(torch.load(ck[0], map_location="cpu"))
     _attach_len_arm(model, A, os.path.dirname(ck[0]))
     return model.to(dev).eval(), A, ck[0]
+
+
+# 几个 run 的集成(2026-11-04,阶段 9):λ 在线性尺度上取平均,q 按 λ 加权平均,再按段归一;混合层的 s、β、δ 取第一个成员的
+# Ensemble of runs: lambda averaged on the linear scale, q lambda-weighted, then segment-normalised; s, beta, delta from member 0
+class EnsembleDecomp(torch.nn.Module):
+    def __init__(self, members):
+        super().__init__()
+        self.members = torch.nn.ModuleList(members)
+        m0 = members[0]
+        self.spec, self.log_s, self.beta, self.label_delta = m0.spec, m0.log_s, m0.beta, m0.label_delta
+        self.len_channel, self.len_pool = getattr(m0, "len_channel", "on"), getattr(m0, "len_pool", None)
+
+    @property
+    def receptive_radius(self):
+        return max(m.receptive_radius for m in self.members)
+
+    def forward(self, batch):
+        outs = [m(batch) for m in self.members]
+        ll = torch.stack([o["log_lam"] for o in outs])              # (K, B, L)
+        shift = ll.amax(0)                                          # 无效位置全是 NEG_INF,平移后 exp(0) 再取 log 回到 NEG_INF
+        rel = torch.exp((ll - shift).clamp(min=-80))                # 0..1
+        lam_rel = rel.mean(0)
+        q = (torch.stack([o["q"] for o in outs]) * rel).mean(0) / lam_rel.clamp_min(1e-30)   # λ 加权的 q / lambda-weighted q
+        log_lam = torch.where(shift > NEG_INF / 2, torch.log(lam_rel.clamp_min(1e-30)) + shift, torch.full_like(shift, NEG_INF))
+        valid = batch["valid"]
+        log_seg = segment_logsumexp(log_lam, batch["seg"], batch["n_seg"], valid)
+        log_p = torch.where(valid, log_lam - log_seg.gather(1, batch["seg"]), torch.full_like(log_lam, NEG_INF))
+        q = torch.where(valid & (log_lam > NEG_INF / 2), q, torch.zeros_like(q))
+        return dict(logf_pre=torch.stack([o["logf_pre"] for o in outs]).mean(0),
+                    logf_mat=torch.stack([o["logf_mat"] for o in outs]).mean(0),
+                    log_lam=log_lam, log_p=log_p, q=q, log_seg=log_seg)
+
+
+# 载入一个 run;用逗号隔开几个 run 则返回它们的集成 / load one run, or an ensemble of comma-separated runs
+def load_checkpoint(run_root, dev="cuda"):
+    roots = [r for r in str(run_root).split(",") if r]
+    if len(roots) == 1:
+        return _load_one(roots[0], dev)
+    loaded = [_load_one(r, dev) for r in roots]
+    return EnsembleDecomp([m for m, _, _ in loaded]).to(dev).eval(), loaded[0][1], ",".join(c for _, _, c in loaded)
 
 
 def xl_index(lib, offset=1):

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import functools
 import glob
 import hashlib
@@ -20,7 +21,7 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "model"))   # 模型在scripts/model / Model lives in scripts/model
-from model import BaselineDecomp, BaselineSpec, TrunkSpec, NEG_INF  # noqa: E402
+from model import BaselineDecomp, BaselineSpec, TrunkSpec, NEG_INF, LEVEL_EDGES  # noqa: E402
 
 DIST_BINS = (0, 25, 50, 75, 108, 250, 10 ** 9)
 COMP = np.array([3, 2, 1, 0, 4], np.int8)   # 互补碱基 / Complement: A<->T, C<->G, N->N
@@ -105,6 +106,8 @@ class GeneSet(torch.utils.data.Dataset):
         xp, xc = z["xl_pos"].astype(np.int64), z["xl_cnt"].astype(np.float32)
         len_feat = (z["len_feat"] if "len_feat" in z.files
                     else np.zeros((2, L), np.float32))
+        # 位置分辨的 RNA-seq 丰度轨道(阶段 10);旧数据集没有 -> 全 0 / abundance track; zeros for datasets without it
+        cov = z["cov"].astype(np.float32) if "cov" in z.files else np.zeros(L, np.float32)
         lab_pos = (z["lab_pos"].astype(np.int64) if "lab_pos" in z.files
                    else np.zeros(0, np.int64))
         lab_pre = (z["lab_pre"].astype(np.int64) if "lab_pre" in z.files
@@ -127,6 +130,7 @@ class GeneSet(torch.utils.data.Dataset):
             is_exon = is_exon[::-1].copy()
             a_pre = a_pre[::-1].copy(); a_mat = a_mat[::-1].copy()
             d_junc = d_junc[::-1].copy()
+            cov = cov[::-1].copy()
             xp = L - 1 - xp
             len_feat = len_feat[::-1, ::-1].copy()   # 反向并交换上下游 / Reverse and swap up/downstream
             len_mix = len_mix[::-1].copy()
@@ -152,7 +156,7 @@ class GeneSet(torch.utils.data.Dataset):
                     hol_n=lab_n if held else np.zeros(0, np.int64),
                     hol_dbin=lab_dbin if held else np.zeros(0, np.int64),
                     seg=seg, valid=valid, is_exon=is_exon, a_pre=a_pre, a_mat=a_mat,
-                    d_junc=d_junc, c_obs=c_obs, L=L, T=int(seq_mat.shape[0]),
+                    d_junc=d_junc, c_obs=c_obs, cov=cov, L=L, T=int(seq_mat.shape[0]),
                     gene=gene)
 
 
@@ -196,7 +200,7 @@ def collate(items, pad=None):
         valid=torch.zeros(B, L, dtype=torch.bool),
         is_exon=torch.zeros(B, L, dtype=torch.bool),
         d_junc=torch.full((B, L), 10 ** 9, dtype=torch.long),
-        c_obs=torch.zeros(B, L), len_mix=torch.zeros(B, L))
+        c_obs=torch.zeros(B, L), len_mix=torch.zeros(B, L), cov=torch.zeros(B, L))
     for b, it in enumerate(items):
         l, t = it["L"], it["T"]
         out["x_pre"][b] = torch.from_numpy(features(it["seq_pre"], it["len_feat"], L))
@@ -207,6 +211,8 @@ def collate(items, pad=None):
             out[k][b, :l] = torch.from_numpy(np.ascontiguousarray(it[k]))
         if "len_mix" in it:   # 手工 item 可缺省 / manual items may omit it
             out["len_mix"][b, :l] = torch.from_numpy(np.ascontiguousarray(it["len_mix"]))
+        if "cov" in it:
+            out["cov"][b, :l] = torch.from_numpy(np.ascontiguousarray(it["cov"]))
         for k in ("seg", "valid", "is_exon", "d_junc"):
             out[k][b, :l] = torch.from_numpy(np.ascontiguousarray(it[k]))
     out["n_seg"] = int(out["seg"].max().item()) + 1
@@ -622,6 +628,22 @@ def main(argv=None):
                     help="C臂的置换种子 / permutation seed for arm C")
     ap.add_argument("--log2-s-fixed", type=float, default=None,
                     help="固定log2 s / freeze log2 s at this value")
+    ap.add_argument("--level-offsets", action="store_true",
+                    help="混合层加水平校正项 δ[(内含子/外显子)×到接缝距离箱],两项同加,q 不变 / "
+                         "level offsets per (intron/exon) x distance-to-junction bin on both terms, q unchanged")
+    ap.add_argument("--exon-gain", action="store_true",
+                    help="外显子位置两支的 log f 乘以可学的 γ_exon(初值 1);γ < 1 压平外显子的峰 / learned gamma on log f at exon positions")
+    ap.add_argument("--channels", type=int, default=64, help="主干通道数 / trunk channels")
+    ap.add_argument("--cov-channel", action="store_true",
+                    help="RNA-seq 丰度轨道作为主干第 7 个输入通道(数据集要有 cov)/ abundance track as an extra trunk input channel")
+    ap.add_argument("--cov-level", action="store_true",
+                    help="混合层加 c[外显子/内含子]·丰度轨道,两项同加,q 不变 / abundance-track level term on both terms")
+    ap.add_argument("--intron-level-cov", action="store_true",
+                    help="内含子位置加 c_w·log w + c_len·log 长度,两项同加,q 不变 / intron-level covariates on both terms")
+    ap.add_argument("--lr-decay", default="none", choices=["none", "cosine"],
+                    help="学习率按轮余弦衰减到 5% / cosine decay of the learning rate to 5% over the epochs")
+    ap.add_argument("--ema", type=float, default=0.0,
+                    help="权重 EMA 的衰减率(0 = 不用);评估和 best.pt 用 EMA 权重 / EMA decay; evaluation and best.pt use the EMA weights")
     ap.add_argument("--overfit-n", type=int, default=0)
     ap.add_argument("--probe-rf", action="store_true")
     ap.add_argument("--check-finite", action="store_true")
@@ -657,7 +679,7 @@ def main(argv=None):
     if len_pool is not None:
         print(f"  长度池 / length pool: {len(len_pool):,} 个内含子 / introns")
 
-    trunk = TrunkSpec(in_channels=N_CH, dropout=a.dropout, n_dilated=a.n_dilated)
+    trunk = TrunkSpec(in_channels=N_CH + (1 if a.cov_channel else 0), dropout=a.dropout, n_dilated=a.n_dilated, channels=a.channels)
     R = trunk.receptive_radius()
     print(f"  感受野半径 / receptive radius R = {R}")
 
@@ -681,7 +703,9 @@ def main(argv=None):
     spec = BaselineSpec(trunk=trunk, label_weight=a.label_weight, beta_init=a.beta_init, label_delta=label_delta,
                         beta_trainable=not a.beta_fixed, unified_mix=a.unified_mix,
                         seg_total_weight=a.seg_total_weight,
-                        len_coef_init=a.len_coef_init, len_coef_trainable=not a.len_coef_fixed)
+                        len_coef_init=a.len_coef_init, len_coef_trainable=not a.len_coef_fixed,
+                        level_offsets=a.level_offsets, exon_gain=a.exon_gain,
+                        cov_channel=a.cov_channel, cov_level=a.cov_level, intron_level_cov=a.intron_level_cov)
     model = BaselineDecomp(spec).to(a.device)
     if a.log2_s_fixed is not None:
         with torch.no_grad():
@@ -699,6 +723,10 @@ def main(argv=None):
     if len_pool is not None:
         np.save(os.path.join(run, "len_pool.npy"), len_pool)   # 评估脚本要用同一个池 / evaluation reuses the same pool
     opt = torch.optim.Adam(model.parameters(), lr=a.lr)
+    sched = (torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epochs, eta_min=a.lr * 0.05)
+             if a.lr_decay == "cosine" else None)
+    ema = copy.deepcopy(model) if a.ema > 0 else None   # 评估和保存用的 EMA 权重 / EMA weights for evaluation and best.pt
+    eval_model = ema if ema is not None else model
     t0, hist, steps, best, best_ep, step = time.time(), [], [], math.inf, -1, 0
 
     for ep in range(a.epochs):
@@ -721,6 +749,10 @@ def main(argv=None):
             loss.backward()
             g = float(torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0))
             opt.step()
+            if ema is not None:
+                with torch.no_grad():
+                    for pe, pm in zip(ema.parameters(), model.parameters()):
+                        pe.mul_(a.ema).add_(pm.detach(), alpha=1.0 - a.ema)
             cnt, lab = float(t["count"].detach().sum()), float(t["label"].detach().sum())
             sgt, useg = float(t["seg_total"].detach().sum()), float(uniform_seg_nll(b))
             unif = float(uniform_nll(b))
@@ -735,7 +767,9 @@ def main(argv=None):
                               nll_segtot_per_xl=sgt / xl if xl > 0 else None,
                               nll_label_per_read=lab / n if n > 0 else None,
                               grad_norm=g))
-        ev = evaluate(model, dl_iv, a.device)
+        if sched is not None:
+            sched.step()
+        ev = evaluate(eval_model, dl_iv, a.device)
         near = [ev["by_dist"][bin_name(j)]["nll_exon_per_xl"] for j in range(4)]
         near = [v for v in near if v is not None]
         inner = float(np.mean(near)) if near else math.inf
@@ -764,7 +798,7 @@ def main(argv=None):
                          n_steps=nb, epoch_time_s=round(time.time() - te, 1)))
         if inner < best:
             best, best_ep = inner, ep
-            torch.save(model.state_dict(), os.path.join(run, "best.pt"))
+            torch.save(eval_model.state_dict(), os.path.join(run, "best.pt"))
         pd.DataFrame(hist).to_csv(os.path.join(run, "history.csv"), index=False)
         pd.DataFrame(steps).to_csv(os.path.join(run, "steps.csv"), index=False)
         plot_curves(hist, steps, best_ep, os.path.join(run, "loss_curves.png"))
@@ -804,10 +838,26 @@ def main(argv=None):
                len_coef=float(model.len_coef.item()) if hasattr(model, "len_coef") else None,
                label_delta=list(label_delta) if label_delta else None,
                label_delta_src=label_delta_src,
+               level_delta=model.level_delta.detach().cpu().tolist() if hasattr(model, "level_delta") else None,
+               level_edges=list(LEVEL_EDGES) if hasattr(model, "level_delta") else None,
+               exon_gain=float(torch.exp(model.exon_log_gain).item()) if hasattr(model, "exon_log_gain") else None,
+               cov_coef=model.cov_coef.detach().cpu().tolist() if hasattr(model, "cov_coef") else None,
+               intron_cov=model.intron_cov.detach().cpu().tolist() if hasattr(model, "intron_cov") else None,
                heldout=ev, label_calibration_wide=cal_wide, history=hist)
     json.dump(out, open(os.path.join(run, "run_manifest.json"), "w"), indent=1)
     print(json.dumps({k: out[k] for k in
                       ("declared_R", "n_params", "best_epoch", "log2_s")}, indent=1))
+    if out["exon_gain"] is not None:
+        print(f"  exon gain gamma_exon = {out['exon_gain']:.3f}")
+    if out["cov_coef"] is not None:
+        print(f"  cov level coef [exon, intron] = {out['cov_coef'][0]:+.3f}, {out['cov_coef'][1]:+.3f}")
+    if out["intron_cov"] is not None:
+        print(f"  intron level cov [c_w, c_len] = {out['intron_cov'][0]:+.3f}, {out['intron_cov'][1]:+.3f}")
+    if out["level_delta"] is not None:   # 学到的水平校正,内含子一行、外显子一行 / learned level offsets
+        nb = len(LEVEL_EDGES) + 1
+        names = [f"<{LEVEL_EDGES[0]}"] + [f"{LEVEL_EDGES[i - 1]}-{LEVEL_EDGES[i]}" for i in range(1, nb - 1)] + [f">={LEVEL_EDGES[-1]}"]
+        for lab, off in (("intron", 0), ("exon", nb)):
+            print(f"  level offsets {lab:6s}: " + "  ".join(f"{n}={d:+.2f}" for n, d in zip(names, out["level_delta"][off:off + nb])))
     print(f"  F2(远端分歧应为 0): far_divergence = {ev['far_divergence']}, "
           f"fires = {ev['F2_fires']}")
     print(f"产物: {run}/run_manifest.json  best.pt")
