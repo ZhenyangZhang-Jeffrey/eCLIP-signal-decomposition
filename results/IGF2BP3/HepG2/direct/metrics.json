@@ -1,0 +1,30 @@
+{
+ "rbp": "IGF2BP3",
+ "cell": "HepG2",
+ "model": "direct",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "total": {
+  "model": {
+   "genes": 2706,
+   "spearman": 0.7694381821880483,
+   "pearson_log": 0.8073529237484408,
+   "within_2fold": 0.4470213733515234
+  },
+  "replicates": {
+   "genes": 2706,
+   "spearman": 0.9756892161051145,
+   "pearson_log": 0.968993895063065,
+   "within_2fold": 0.9410269445856635
+  }
+ },
+ "profile": {
+  "windows": 43946,
+  "window_pcc": 0.45140586337366884,
+  "window_pcc_replicates": 0.2127811469762813,
+  "genes": 1519,
+  "gene_pcc_100nt": 0.775862241635817,
+  "gene_pcc_100nt_replicates": 0.6947869198861567
+ }
+}

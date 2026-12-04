@@ -71,10 +71,10 @@
    }
   }
  },
- "supervisor:source": {
+ "direct:source": {
   "trained_on": "HepG2",
   "cell": "K562",
-  "model": "supervisor",
+  "model": "direct",
   "s_beta_from": "source",
   "s": 1.6494670972201628,
   "beta": 0.395,

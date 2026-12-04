@@ -1,0 +1,10 @@
+IGF2BP3 HepG2, model direct (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.769       0.976
+total: Pearson (log)                   0.807       0.969
+total: genes within 2-fold               45%         94%
+profile: window PCC                    0.451       0.213
+profile: per-gene PCC, 100 nt          0.776       0.695
+
+genes for totals 2,706; windows 43,946; genes for the per-gene PCC 1,519

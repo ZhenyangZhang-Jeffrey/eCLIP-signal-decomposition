@@ -1,0 +1,10 @@
+HNRNPK HepG2, model direct (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.746       0.990
+total: Pearson (log)                   0.784       0.984
+total: genes within 2-fold               44%         99%
+profile: window PCC                    0.445       0.180
+profile: per-gene PCC, 100 nt          0.765       0.636
+
+genes for totals 2,706; windows 32,416; genes for the per-gene PCC 1,385

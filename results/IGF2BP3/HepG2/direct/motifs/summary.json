@@ -1,0 +1,112 @@
+{
+ "rbp": "IGF2BP3",
+ "cell": "HepG2",
+ "model": "direct",
+ "seeds": 1,
+ "limit": 0,
+ "peaks": 91,
+ "genes": 40,
+ "seqlets": 53,
+ "seqlets_raising_signal": 22,
+ "peaks_with_seqlet": 34,
+ "clusters": 5,
+ "clusters_with_2_or_more_seqlets": 5,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.9194613137578372,
+  "pearson_per_peak_median": 0.9158338450921583,
+  "pearson_per_peak_min": 0.5946197848622943
+ },
+ "largest_crop_error": 1.3113021850585938e-06,
+ "family": "IGF2BP",
+ "top_cluster": {
+  "cluster": 1,
+  "seqlets": 25,
+  "peaks": 21,
+  "effect": -0.269,
+  "consensus": "UAUUAU",
+  "match": "HNRNPD",
+  "evidence": "direct",
+  "q": 0.000535,
+  "tomtom_q": 0.0199,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 5,
+  "clusters_matching_family": 0,
+  "median_proteins_significant_by_drg": 88.0,
+  "median_proteins_significant_by_tomtom": 9.0
+ },
+ "peaks_without_family_seqlet": {
+  "peaks": 91,
+  "share": 1.0,
+  "without_any_seqlet": 57,
+  "carry_instead": [
+   {
+    "cluster": 1,
+    "seqlets": 25,
+    "peaks": 21,
+    "effect": -0.269,
+    "consensus": "UAUUAU",
+    "match": "HNRNPD",
+    "evidence": "direct",
+    "q": 0.000535,
+    "tomtom_q": 0.0199,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 21
+   },
+   {
+    "cluster": 3,
+    "seqlets": 11,
+    "peaks": 11,
+    "effect": 0.277,
+    "consensus": "GGGGGGC",
+    "match": "ARGLU1",
+    "evidence": "direct",
+    "q": 2.71e-05,
+    "tomtom_q": 0.0188,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 11
+   },
+   {
+    "cluster": 2,
+    "seqlets": 8,
+    "peaks": 8,
+    "effect": 0.247,
+    "consensus": "UUUU",
+    "match": "SF3B6",
+    "evidence": "inferred",
+    "q": 1.37e-10,
+    "tomtom_q": 0.0171,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 8
+   },
+   {
+    "cluster": 0,
+    "seqlets": 6,
+    "peaks": 5,
+    "effect": -0.209,
+    "consensus": "GGGGGGGGGGGGGGGGGG",
+    "match": "HNRNPF",
+    "evidence": "direct",
+    "q": 1.09e-22,
+    "tomtom_q": 0.00194,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 5
+   },
+   {
+    "cluster": 4,
+    "seqlets": 3,
+    "peaks": 3,
+    "effect": 0.214,
+    "consensus": "GGGGGGG",
+    "match": "HNRNPH1",
+    "evidence": "inferred",
+    "q": 6.67e-08,
+    "tomtom_q": 0.0815,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 3
+   }
+  ]
+ },
+ "database": "Database Build 2.00 (site footer: 'Last updated: 7-5-2025'; files inside the archives are dated 2025-05-07)"
+}
