@@ -1,0 +1,80 @@
+{
+ "rbp": "QKI",
+ "cell": "HepG2",
+ "model": "direct",
+ "seeds": 1,
+ "limit": 0,
+ "peaks": 1896,
+ "genes": 368,
+ "by_region": {
+  "intron": {
+   "peaks": 1822,
+   "genes": 353,
+   "seqlets": 2016,
+   "peaks_with_seqlet": 1392,
+   "peaks_without_family_seqlet": 437,
+   "median_pre_share": 1.0
+  },
+  "exon": {
+   "peaks": 74,
+   "genes": 29,
+   "seqlets": 70,
+   "peaks_with_seqlet": 55,
+   "peaks_without_family_seqlet": 19,
+   "median_pre_share": 0.7606027057348663
+  }
+ },
+ "seqlets": 2086,
+ "seqlets_raising_signal": 2053,
+ "peaks_with_seqlet": 1447,
+ "clusters": 9,
+ "clusters_with_2_or_more_seqlets": 7,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.771675770190798,
+  "pearson_per_peak_median": 0.8381930975983333,
+  "pearson_per_peak_min": 0.3497470154527177
+ },
+ "largest_crop_error": 3.3749747077038705e-06,
+ "family": "QKI",
+ "top_cluster": {
+  "cluster": 0,
+  "seqlets": 902,
+  "exon_seqlets": 26,
+  "peaks": 749,
+  "effect": 0.696,
+  "consensus": "CUAAC",
+  "match": "QKI",
+  "evidence": "inferred",
+  "q": 5.86e-11,
+  "tomtom_q": 0.00462,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 7,
+  "clusters_matching_family": 5,
+  "median_proteins_significant_by_drg": 92.0,
+  "median_proteins_significant_by_tomtom": 3.0
+ },
+ "peaks_without_family_seqlet": {
+  "peaks": 456,
+  "share": 0.24050632911392406,
+  "without_any_seqlet": 449,
+  "carry_instead": [
+   {
+    "cluster": 4,
+    "seqlets": 35,
+    "exon_seqlets": 0,
+    "peaks": 33,
+    "effect": -0.387,
+    "consensus": "UUUUUUUU",
+    "match": "HNRNPCL1",
+    "evidence": "direct",
+    "q": 1.86e-16,
+    "tomtom_q": 9.99e-05,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 7
+   }
+  ]
+ },
+ "database": "Database Build 2.00 (site footer: 'Last updated: 7-5-2025'; files inside the archives are dated 2025-05-07)"
+}

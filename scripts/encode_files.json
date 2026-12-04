@@ -1,0 +1,93 @@
+{
+ "rnaseq": {
+  "HepG2": {
+   "experiment": "ENCSR181ZGR",
+   "bam": {
+    "rep1": "rnaseq_HepG2/HepG2_total_wholecell_rep1.ENCFF286SDY.bam",
+    "rep2": "rnaseq_HepG2/HepG2_total_wholecell_rep2.ENCFF140GVE.bam"
+   },
+   "rsem": {
+    "rep1": "rnaseq_quant/HepG2_rsem_rep1.ENCFF859XKH.tsv",
+    "rep2": "rnaseq_quant/HepG2_rsem_rep2.ENCFF996UCI.tsv"
+   }
+  },
+  "K562": {
+   "experiment": "ENCSR109IQO",
+   "bam": {
+    "rep1": "rnaseq_K562/K562_total_wholecell_rep1.ENCFF349JGI.bam",
+    "rep2": "rnaseq_K562/K562_total_wholecell_rep2.ENCFF517WTR.bam"
+   },
+   "rsem": {
+    "rep1": "rnaseq_quant/K562_rsem_rep1.ENCFF012LGS.tsv",
+    "rep2": "rnaseq_quant/K562_rsem_rep2.ENCFF714FKW.tsv"
+   }
+  }
+ },
+ "eclip": {
+  "RBFOX2/HepG2": {
+   "rep1": "RBFOX2_HepG2/RBFOX2_HepG2_rep1.ENCFF239CML.bam",
+   "rep2": "RBFOX2_HepG2/RBFOX2_HepG2_rep2.ENCFF170YQV.bam",
+   "SMInput": "RBFOX2_HepG2/RBFOX2_HepG2_SMInput.ENCFF515BTB.bam"
+  },
+  "RBFOX2/K562": {
+   "rep1": "RBFOX2_K562/RBFOX2_K562_rep1.ENCFF537RYR.bam",
+   "rep2": "RBFOX2_K562/RBFOX2_K562_rep2.ENCFF296GDR.bam",
+   "SMInput": "RBFOX2_K562/RBFOX2_K562_SMInput.ENCFF212IIR.bam"
+  },
+  "HNRNPC/HepG2": {
+   "rep1": "HNRNPC_HepG2/HNRNPC_HepG2_rep1.ENCFF630YNF.bam",
+   "rep2": "HNRNPC_HepG2/HNRNPC_HepG2_rep2.ENCFF162FHQ.bam",
+   "SMInput": "HNRNPC_HepG2/HNRNPC_HepG2_SMInput.ENCFF885KNL.bam"
+  },
+  "PTBP1/HepG2": {
+   "rep1": "PTBP1_HepG2/PTBP1_HepG2_rep1.ENCFF295MQP.bam",
+   "rep2": "PTBP1_HepG2/PTBP1_HepG2_rep2.ENCFF386UIG.bam",
+   "SMInput": "PTBP1_HepG2/PTBP1_HepG2_SMInput.ENCFF895BNM.bam"
+  },
+  "IGF2BP3/HepG2": {
+   "rep1": "IGF2BP3_HepG2/IGF2BP3_HepG2_rep1.ENCFF270FPU.bam",
+   "rep2": "IGF2BP3_HepG2/IGF2BP3_HepG2_rep2.ENCFF015NHN.bam",
+   "SMInput": "IGF2BP3_HepG2/IGF2BP3_HepG2_SMInput.ENCFF655LHZ.bam"
+  },
+  "U2AF2/HepG2": {
+   "rep1": "U2AF2_HepG2/U2AF2_HepG2_rep1.ENCFF358STL.bam",
+   "rep2": "U2AF2_HepG2/U2AF2_HepG2_rep2.ENCFF033XVX.bam",
+   "SMInput": "U2AF2_HepG2/U2AF2_HepG2_SMInput.ENCFF825YLL.bam"
+  },
+  "SRSF1/HepG2": {
+   "rep1": "SRSF1_HepG2/SRSF1_HepG2_rep1.ENCFF867TIG.bam",
+   "rep2": "SRSF1_HepG2/SRSF1_HepG2_rep2.ENCFF418ZXO.bam",
+   "SMInput": "SRSF1_HepG2/SRSF1_HepG2_SMInput.ENCFF467FPH.bam"
+  },
+  "HNRNPA1/HepG2": {
+   "rep1": "HNRNPA1_HepG2/HNRNPA1_HepG2_rep1.ENCFF330OFU.bam",
+   "rep2": "HNRNPA1_HepG2/HNRNPA1_HepG2_rep2.ENCFF690NVV.bam",
+   "SMInput": "HNRNPA1_HepG2/HNRNPA1_HepG2_SMInput.ENCFF536WIF.bam"
+  },
+  "PABPN1/HepG2": {
+   "rep1": "PABPN1_HepG2/PABPN1_HepG2_rep1.ENCFF974AOE.bam",
+   "rep2": "PABPN1_HepG2/PABPN1_HepG2_rep2.ENCFF145LAD.bam",
+   "SMInput": "PABPN1_HepG2/PABPN1_HepG2_SMInput.ENCFF554TBF.bam"
+  },
+  "HNRNPK/HepG2": {
+   "rep1": "HNRNPK_HepG2/HNRNPK_HepG2_rep1.ENCFF198ISB.bam",
+   "rep2": "HNRNPK_HepG2/HNRNPK_HepG2_rep2.ENCFF553XCL.bam",
+   "SMInput": "HNRNPK_HepG2/HNRNPK_HepG2_SMInput.ENCFF019JFZ.bam"
+  },
+  "QKI/HepG2": {
+   "rep1": "QKI_HepG2/QKI_HepG2_rep1.ENCFF567ADV.bam",
+   "rep2": "QKI_HepG2/QKI_HepG2_rep2.ENCFF862YVK.bam",
+   "SMInput": "QKI_HepG2/QKI_HepG2_SMInput.ENCFF015GLL.bam"
+  },
+  "HNRNPL/HepG2": {
+   "rep1": "HNRNPL_HepG2/HNRNPL_HepG2_rep1.ENCFF518JBW.bam",
+   "rep2": "HNRNPL_HepG2/HNRNPL_HepG2_rep2.ENCFF607WID.bam",
+   "SMInput": "HNRNPL_HepG2/HNRNPL_HepG2_SMInput.ENCFF255EGS.bam"
+  },
+  "PCBP2/HepG2": {
+   "rep1": "PCBP2_HepG2/PCBP2_HepG2_rep1.ENCFF803QKO.bam",
+   "rep2": "PCBP2_HepG2/PCBP2_HepG2_rep2.ENCFF547AHN.bam",
+   "SMInput": "PCBP2_HepG2/PCBP2_HepG2_SMInput.ENCFF190ITO.bam"
+  }
+ }
+}

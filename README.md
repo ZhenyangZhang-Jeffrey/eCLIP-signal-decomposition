@@ -1,62 +1,284 @@
-# eCLIP signal decomposition: evaluation figures
+# eCLIP 分解模型:代码和结果说明
 
-RBFOX2 HepG2 eCLIP 交联信号分解模型(pre-mRNA / mature-mRNA 两支共享 CNN 主干)的评价图,以及重画这些图所需的全部代码和最小数据。
-Code and the minimal data needed to reproduce the evaluation figures of the RBFOX2 HepG2 eCLIP
-pre-/mature-mRNA decomposition model (best run `v12c`, test fold 0, 998 held-out genes).
+更新日期 2026-12-02。这一天代码整体重写过一次,只保留导师任务清单上的三块工作。公式写成纯文本。
 
-## 图 / figures (`figures/`)
+## 1. 这套代码做什么
 
-| 文件 | 内容 |
+给一个蛋白(现在是 RBFOX2)在一种细胞(现在是 HepG2)里的 eCLIP 数据训练模型。模型读基因的序列和这种细胞的 RNA-seq,
+预测这个蛋白的交联(eCLIP 的读数)落在哪里、有多少,并把每个位置的交联拆成"来自前体 RNA"和"来自成熟 mRNA"两部分。
+
+| 任务清单上的事 | 怎么做 | 脚本 |
+|---|---|---|
+| 总数的相关性 | 预测每个基因的交联总数,和实测的比 | `evaluate.py` |
+| 单个形状的相关性 | 预测交联在基因内部怎么分布,和实测的比 | `evaluate.py` |
+| 找峰 → 归因 → 和 CisBP-RNA 的 motif 比 | 第 6 节 | `motifs.py` |
+| 换别的蛋白重复一遍;比较 c_i 和 c_e | 每个"蛋白 × 细胞系"各自准备数据、训练;c_i、c_e 的汇总表和散点图 | `ci_ce.py` |
+| 换细胞系 | 用 HepG2 上训练好的模型,换成 K562 的 RNA-seq 输入(s、β 用 K562 自己的),在 K562 的 eCLIP 上评估 | `evaluate.py --trained-on` |
+
+## 2. 东西放在哪
+
+```
+scripts/                           代码(第 3 节)
+raw/                               原始数据:ENCODE 的 BAM、基因组、基因注释、CisBP-RNA 的 motif(来源记录见 raw/README.md)
+processed/rnaseq/<细胞系>/         只和细胞系有关的中间数据(由 RNA-seq 和注释算出来)
+processed/eclip/<蛋白>/<细胞系>/   一个"蛋白 × 细胞系"的中间数据和打包好的数据集
+results/<蛋白>/<细胞系>/<模型>/    结果。模型 = mine(我的)或 direct(导师的)
+results/ci_ce_scatter/             不同蛋白的 c_i、c_e 汇总表和散点图
+external/                          实验室的 DRG、TISM 两个代码仓库(motif 那一步要用)
+CURRENT_MODEL.md                   模型从头讲一遍(给没有生物背景的读者)
+SUPERVISOR_SKETCH_VS_CURRENT.md    导师的结构和我的结构的详细对比
+old_code_20261202.tar.gz           重写之前的全部旧代码和文档的备份(不含数据和模型权重)
+```
+
+## 3. 代码(`scripts/`)
+
+| 文件 | 作用 |
 |---|---|
-| `fig1_total_binding_exon.png` | 每个外显子的总交联数,预测 vs 观测(散点 + PCC) |
-| `fig2_total_binding_intron.png` | 每个内含子的总交联数,预测 vs 观测 |
-| `fig3_total_binding_per_gene.png` | 每个基因一个「片段总量 PCC」,模型 vs 只按长度的基线 |
-| `fig4_per_sequence_pcc_hist.png` | 每个基因一个 per-sequence PCC(整条基因,1 nt),分 all / exon-only / intron-only |
-| `fig5_exon_vs_intron_pcc.png` | 每个基因的 exon PCC 对 intron PCC |
-| `fig6_per_sequence_pcc_boxplot.png` | 1 nt 与 10 nt 分箱下,模型 vs 两个重复样本之间的一致性 |
-| `fig7_example_tracks.png` | 三个示例基因:观测交联(20 nt 分箱)vs 模型 λ,外显子加底纹 |
-| `numbers.txt` | 图上所有数字 |
+| `config.py` | 所有路径。`encode_files.json` 记着每个细胞系、每个"蛋白 × 细胞系"用哪些 ENCODE 文件 |
+| `download.py` | 从 ENCODE 下载缺的文件,核对 md5,并登记到 `encode_files.json` |
+| `prep.py` | 数据准备:BAM → 每个基因一个 `.npz` |
+| `data.py` | 读数据、划分训练 / 验证 / 测试基因、读训练好的模型(其他脚本共用) |
+| `model.py` | 两个模型:`Mine`(我的)和 `Direct`(导师的),共用同一个卷积主干 |
+| `train.py` | 训练 |
+| `evaluate.py` | 评估:总数的相关性、形状的相关性;也做跨细胞系的评估 |
+| `ci_ce.py` | c_i、c_e;加 `--scatter` 画所有蛋白的散点图 |
+| `motifs.py` | 峰 → 归因 → motif → 和 CisBP-RNA 比较 |
+| `tests/test_model.py` | 模型的 7 项自检(不需要数据,一分钟内跑完) |
 
-读图要点 / how to read them:
+## 4. 怎么跑
 
-- 模型的 λ 只定义到每个基因一个常数。片段总量 = 该基因的观测总数 × 模型预测的片段份额 π_seg;
-  「length-only」基线 = 观测总数 × 片段长度份额。两轴共用基因总数,所以图上同时给出只看份额的 PCC
-  (log π_seg 对 log 观测份额,基因总数不参与)。
-  λ is defined only up to one constant per gene; predicted segment totals use the gene's observed total
-  times the predicted share, so the share-based PCC is the cleaner number.
-- per-sequence PCC 是沿整条基因算的 Pearson r,不是 RBPNet 的 300-nt 富集窗口 PCC。
-- 观测 = rep1 + rep2 合并;rep1、rep2 单独的数字在 `*_genes.csv` 里。
-
-## 目录 / layout
-
-```
-scripts/validation/plot_pcc_totals.py   画全部图的脚本 / makes all figures and tables
-scripts/validation/common.py            载入模型、读交联、按基因推理的工具 / shared helpers
-scripts/model/model.py                  模型定义 / model definition
-scripts/train/train.py                  训练脚本;画图只用到其中的数据集类、collate 和折划分
-processed/baseline/dataset_rep1_minxl100_v4/
-    manifest.parquet                    全部 5,132 个基因的清单(折划分按基因名哈希,需要完整清单)
-    prep_manifest.json                  数据集构建参数
-    test_fold0_genes.txt                第 0 折 998 个测试基因
-    ENSG*.npz                           这 998 个基因的输入(序列、w、片段结构、交联位置)
-processed/baseline/runs_v12c_combo_segtot_fixed/.../armA_fold0_seed0/
-    best.pt, run_manifest.json          训练好的模型和它的全部设置
-processed/eclip_crosslinks/RBFOX2_HepG2_rep{1,2}.parquet   两个重复样本的交联位点计数
-processed/baseline/validation/          脚本输出:数字表、每基因 / 每片段 csv、图
-figures/                                上表中的七张图和数字表
-```
-
-只放了画图需要的数据:测试折的 998 个基因、两个交联表和一个模型。训练集基因、原始 fastq / bam、RNA-seq 不在这里。
-Only what the figures need is included; training-fold genes, raw reads and RNA-seq are not.
-
-## 运行 / run
+都在项目根目录下运行,`PY=/home/fgsasse_lrs_3/miniforge3/envs/gens2f/bin/python`。每一步的产物已经存在就会跳过。
 
 ```bash
-pip install -r requirements.txt          # python 3.12; torch 需要和本机 CUDA 匹配 / torch build must match your CUDA
-cd scripts/validation
-KMP_AFFINITY=disabled python plot_pcc_totals.py --device cuda      # GPU 约 5 分钟 / ~5 min on a GPU
-python plot_pcc_totals.py --device cpu --limit 20                   # 快速检查 / quick check on 20 genes
+# 0. 下载(RBFOX2 的 HepG2、K562 文件都已经在了;新蛋白才需要)
+#    ENCODE 上 HepG2 / K562 有哪些蛋白、文件齐不齐、本地已经有什么:raw/encode/eclip_inventory.tsv(2026-12-03 查的)
+$PY scripts/download.py --rbp HNRNPC --cell HepG2
+
+# 1. 数据准备(细胞系一层约 15-25 分钟,只需做一次;蛋白一层约 2 分钟)
+$PY scripts/prep.py --rbp RBFOX2 --cell HepG2
+
+# 2. 训练:--model mine 或 direct;每个种子约 50 分钟(一块 16 GB 显卡),几个种子在评估时自动取集成
+$PY scripts/train.py --rbp RBFOX2 --cell HepG2 --model mine --seeds 0 1 2
+
+# 3. 评估、c_i / c_e、motif
+$PY scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mine
+$PY scripts/ci_ce.py    --rbp RBFOX2 --cell HepG2 --model mine
+$PY scripts/motifs.py   --rbp RBFOX2 --cell HepG2 --model mine
+
+# 4. 跨细胞系:HepG2 上训练的模型,在 K562 上评估(先对 K562 做第 1 步;s、β 自动用 K562 自己的)
+$PY scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine --trained-on HepG2
+
+# 5. 所有蛋白的 c_i 对 c_e 散点图
+$PY scripts/ci_ce.py --scatter
 ```
 
-路径都相对仓库根目录自动解析,不需要改任何常量。输出写到 `processed/baseline/validation/pcc_totals_runs_v12c_combo_segtot_fixed*`。
-可选参数:`--min-xl 50`(某 compartment 至少多少条交联才进分布图)、`--track-bin 20`(示例轨迹分箱宽度)。
+换一个蛋白:第 0 步到第 3 步把 `--rbp` 换掉即可,结果自动放进 `results/<蛋白>/<细胞系>/`。
+
+## 5. 两个模型
+
+两个模型用同一个卷积网络(主干)给每个位置打分:读整个基因的序列得到 f_pre(这个位置在前体 RNA 上时蛋白有多爱结合),
+读外显子拼起来的序列得到 f_mat(在成熟 mRNA 上时)。区别只在怎么把两种分子合起来。
+
+```
+我的模型 (mine)
+  λ_pre(x) = s × w(x)^β × f_pre(x) × e^δ          所有位置
+  λ_mat(x) = (1 − w(x))^β × f_mat(x) × e^δ        只在外显子位置
+  份额      p(x) = [λ_pre(x) + λ_mat(x)] ÷ 全基因之和
+  前体比例  q(x) = λ_pre(x) ÷ [λ_pre(x) + λ_mat(x)]
+  总数      训练完以后另外拟合:log N = 截距 + 系数 × [log Σλ, log 外显子 TPM, log 内含子 TPM, log 外显子长度, log 内含子长度]
+
+导师的模型 (direct)
+  p_i(x) = softmax(前体的得分)     在整个基因上,和为 1
+  p_e(x) = softmax(成熟的得分)     在外显子上,和为 1
+  A_i = c_i × 内含子 TPM × (L_i + L_e) + b
+  A_e = c_e × 外显子 TPM × L_e + b
+  预测交联数(x) = A_i × p_i(x) + A_e × p_e(x),总数 = A_i + A_e,和形状一起训练
+```
+
+- w(x):x 所在内含子的 RNA-seq 读段密度 ÷ 两侧外显子的密度,即这个内含子还没被剪掉的比例。
+- s、β:两个固定的数,从输入对照(SMInput)里跨过接缝的读段量出来,把"RNA-seq 里前体占多少"换算成"eCLIP 文库里前体占多少"。
+  每个"蛋白 × 细胞系"在数据准备时各量一次,存在 `mixing.json`。RBFOX2 / HepG2:s = 1.65,β = 0.395;RBFOX2 / K562:s = 1.11,β = 0.485。
+  它们是"这份 RNA-seq 对这份 eCLIP 文库"的换算,不随模型走:模型用到另一个细胞系时,用那个细胞系自己的 s、β(第 7.4 节)。
+- δ:16 个学出来的水平校正(外显子 / 内含子 × 离接缝的 8 档距离)。
+- c_i、c_e、b:导师模型里学出来的三个常数。L_i、L_e:可用的内含子、外显子长度。
+- 两个模型的训练目标里都有:交联在基因内部的分布(多项分布)、跨接缝读段给出的前体比例。导师的模型多一项总数(log 的均方误差)。
+
+更完整的讲解在 `CURRENT_MODEL.md`。
+
+## 6. 每一步输出什么
+
+**`prep.py`**
+
+| 位置 | 内容 |
+|---|---|
+| `processed/rnaseq/<细胞系>/` | `transcripts`(每个基因 TPM 最高的转录本)、`genes` / `exons` / `introns`、`intron_w`(每个内含子的 w)、`coverage/`(逐位置 RNA-seq 深度)、`depth_per_tpm.json`、`unambiguous`(判断接缝读段用的注释) |
+| `processed/eclip/<蛋白>/<细胞系>/` | `crosslinks_{rep1,rep2,merged}`(交联位点)、`labels_{rep1,rep2,SMInput}`(跨接缝的读段)、`mixing.json`(s、β、检出校正)、`dataset/`(每个基因一个 `.npz`,加 `manifest` 和 `gene_level` 两张表) |
+
+**`train.py`** → `results/<蛋白>/<细胞系>/<模型>/seed<k>/`:`best.pt`(最后一轮的权重)、`history.csv`(每一轮的损失)、`train.json`(设置、学到的常数)。不挑轮:固定训练 24 轮,保存最后一轮;`history.csv` 里内部验证基因上的三个损失只用来核对。2026-12-03 以前按"外显子里离接缝 108 nt 以内的位置的损失"挑轮,这条规则对主要结合内含子的蛋白(HNRNPC)会选到第 0 轮,所以取消;RBFOX2 的 6 个存档是按旧规则选出的第 22 或 23 轮(最后一轮是第 23 轮),和最后一轮几乎相同,没有重训。
+
+**`evaluate.py`** → `metrics.txt`(一张表)、`metrics.json`、`genes.parquet`(每个测试基因一行)。跨细胞系时文件名前加 `transfer_from_<细胞系>_`;权重来自训练的细胞系,s、β 用目标细胞系自己的。
+全部在测试基因上算(训练时没见过的 20% 基因),每一项旁边给出"两个实验重复互相比"作参照:
+
+| 读数 | 含义 |
+|---|---|
+| 总数:Spearman | 预测总数和实测总数的排序相关 |
+| 总数:Pearson (log) | 取对数后的线性相关 |
+| 总数:2 倍以内 | 预测和实测相差不到 2 倍的基因比例(只算实测不少于 20 个交联的基因) |
+| 形状:窗口 PCC | 交联富集的 300-nt 窗口里,预测形状和实测的相关系数,对窗口取平均 |
+| 形状:每个基因的 PCC | 整个基因按 100 nt 一格,预测和实测的相关系数,对基因取中位数 |
+
+**`ci_ce.py`** → `ci_ce.json`、`ci_ce_genes.parquet`。
+c_i = 每单位前体 RNA 上的交联数,c_e = 每单位成熟 mRNA 上的交联数:
+
+```
+N_pre = Σ 实测交联数(x) × q(x)          N_mat = Σ 实测交联数(x) × (1 − q(x))
+c_i = N_pre ÷ [内含子 TPM × (L_i + L_e)]   c_e = N_mat ÷ [外显子 TPM × L_e]
+```
+
+两种汇总都给:`pooled`(分子、分母各自对所有基因求和再相除)和 `median`(每个基因各算一个,取中位数)。
+c_i、c_e 没有按文库大小归一,所以不同蛋白之间只有比值 c_i ÷ c_e 可以直接比。
+另外两项:`ip_vs_input`(不依赖模型:IP 的跨接缝读段里前体的比例,相对输入对照高多少倍)、`split_check`(测试基因的跨接缝读段上,模型的前体比例对实测)。
+`--scatter` 把所有蛋白收到一起 → `results/ci_ce_scatter/ci_ce.tsv` 和 `ci_ce_<模型>.png`。
+
+**`motifs.py`** → `motifs/`:
+
+1. 峰:测试基因上两个重复都找得到的峰,内含子和外显子上的都取(10 nt 一格,每个重复都不少于 8 个交联且不低于背景密度的 10 倍)。内含子上的格子,背景 = 整个基因的平均密度;外显子上的格子,背景 = 这个基因所有外显子位置的平均密度(外显子的信号本来就高,拿整个基因比的话几乎每一格都算峰)。
+2. 归因:集成模型预测的"峰顶 ±10 nt 信号总量"的对数,对峰顶 ±50 nt 的每个碱基求归因。外显子里的碱基同时出现在前体和成熟两条序列里,换它的时候两条一起换。TISM 是主方法,ISM(真的逐个换碱基)做一遍核对。
+3. seqlet 和聚类:实验室 DRG 脚本的默认设置,不取反向互补(RNA 是单链)。
+4. 比较:每一类合成的 motif 和 CisBP-RNA 的人类 motif 逐个比,用两种算法(DRG 的和 memelite 的 tomtom);两种都显著(q ≤ 0.1)才算匹配。
+
+主要文件:`matches.tsv`(每类 motif 一行:多少个 seqlet、出现在多少个峰里、共识序列、匹配到的蛋白;这个蛋白自己在显著匹配里就写它自己,`best` 一栏是数据库里最像的那个)、`summary.json`、`motifs.png`(最大的几类的字母图)、`peaks.tsv`(每个峰一行,`region` 一栏写它在内含子还是外显子上,`pre_share` 是模型认为这个峰的信号里前体占多少)。
+
+## 7. 结果
+
+RBFOX2,两个模型各三个种子的集成,2026-12-02 训练。7.1、7.3、7.4 在测试基因上算(训练时没见过);7.2 的 c_i、c_e 是对全部基因的汇总。
+
+### 7.1 HepG2:总数和形状
+
+| 读数 | 我的模型 | 导师的模型 | 参照:两个重复互相比 |
+|---|---|---|---|
+| 总数:Spearman | 0.910 | 0.743 | 0.967 |
+| 总数:Pearson (log) | 0.909 | 0.773 | 0.964 |
+| 总数:2 倍以内的基因 | 69% | 42% | 90% |
+| 形状:窗口 PCC | 0.460 | 0.460 | 0.216 |
+| 形状:每个基因的 PCC(100 nt 一格) | 0.684 | 0.683 | 0.620 |
+
+总数用全部 2,706 个测试基因;窗口 36,278 个;每个基因的 PCC 用 1,397 个基因。文件:`results/RBFOX2/HepG2/<模型>/metrics.txt`。
+
+- 形状:两个模型一样好。它们高于"两个重复互相比",是因为模型是和两个重复合并后的数据比,而重复之间是单个对单个、噪声更大;不能理解成模型超过了数据的上限。
+- 总数:我的模型明显更准,但离两个重复之间的一致程度还有距离。
+
+### 7.2 HepG2:c_i 和 c_e
+
+| | c_i | c_e | c_i ÷ c_e |
+|---|---|---|---|
+| 我的模型:所有基因合起来算 | 0.0270 | 0.000714 | 37.7 |
+| 我的模型:每个基因各算一个,取中位数 | 0.0217 | 0.000811 | 29.0 |
+| 导师的模型:所有基因合起来算 | 0.0283 | 0.000378 | 74.8 |
+| 导师的模型:每个基因各算一个,取中位数 | 0.0240 | 0.000355 | 68.6 |
+| 导师的模型自己训练出来的常数(b = 0.328) | 0.0199 | 0.000308 | 64.8 |
+
+中位数用 7,026 个基因;这一行的比值是"每个基因的 c_i ÷ c_e"的中位数,不是两个中位数相除。文件:`results/RBFOX2/HepG2/<模型>/ci_ce.json`。
+
+核对拆分:测试基因上 5,706 条跨接缝的读段,每条都知道它来自前体还是成熟 mRNA(实测前体占 0.288)。
+
+| | 模型给的前体比例 | 比"每条读段都猜同一个比例"好多少(nats / 读段) |
+|---|---|---|
+| 我的模型 | 0.326 | +0.070 |
+| 导师的模型 | 0.587 | −0.208 |
+
+- 两个模型的 c_i 差不多,差别在 c_e:导师的模型把外显子上更多的交联算给了前体,留给成熟 mRNA 的少,c_e 小一半,c_i ÷ c_e 大一倍。所以这个比值依赖模型怎么拆;我的模型的拆分和实测的读段一致,导师的模型比猜常数还差。
+- 全部 583 万个交联里,我的模型把 90.6% 算给前体,导师的模型 95.0%。
+- 不依赖模型的读数:IP 的跨接缝读段里前体占 31.5%(43,095 条),输入对照里占 23.4%(29,920 条);在同一个内含子上配对比较,比值比是 1.41(8,403 个内含子)。也就是 RBFOX2 比输入对照更偏向前体 RNA。
+- 散点图 `results/ci_ce_scatter/ci_ce_<模型>.png` 现在有 HepG2 的 12 个蛋白(RBFOX2 加上 2026-12-04 跑完的 11 个,各一个种子);每个蛋白的数字在同一文件夹的 `ci_ce.tsv` 里。
+
+### 7.3 HepG2:motif
+
+2,154 个峰,分布在 373 个测试基因上:内含子上 2,035 个,外显子上 119 个。
+
+| | 我的模型 | 导师的模型 |
+|---|---|---|
+| 提取出 seqlet 的峰 | 1,178 | 1,194 |
+| seqlet 总数 | 1,531 | 1,528 |
+| 聚成几类 | 21 | 20 |
+| 其中匹配到 RBFOX 家族的类 | 7(共 1,129 个 seqlet,74%) | 5(共 1,129 个 seqlet,74%) |
+| 最大的一类 | GCAUG:554 个 seqlet,出现在 530 个峰里;匹配 RBFOX2 自己的 motif(直接实验证据);数据库里最像的是同家族的 RBFOX1 | GCAUG:506 个 seqlet,出现在 484 个峰里;同左 |
+| 外显子峰:提取出 seqlet 的峰 / seqlet 数 / 其中属于 RBFOX 家族 | 73 / 94 / 79 | 71 / 92 / 78 |
+| TISM 和 ISM 的相关(所有位置 / 每个峰的中位数) | 0.78 / 0.85 | 0.79 / 0.86 |
+
+文件:`results/RBFOX2/HepG2/<模型>/motifs/matches.tsv`、`motifs.png`。
+
+- 两个模型的结论相同:峰里最主要的序列是 GCAUG,即 RBFOX 家族已知的 motif。外显子上的峰也一样,seqlet 大部分是 GCAUG。
+- 其余较大的类有两种:连续的 G(我的模型 208、68 个 seqlet;导师的模型 96、89、64 个),和富含 U、作用为负的类(有它时预测的信号变低;我的模型 61、26 个,导师的模型 72 个)。CisBP-RNA 里和它们最像的 motif 属于 RBM24、TIA1、FUBP3、SF3B4,但这种重复的序列和很多蛋白的 motif 都像,不能当作这些蛋白结合的证据。
+- 将近一半的峰(我的模型 976 个,导师的模型 960 个)没有提取出任何 seqlet。
+
+### 7.4 换到 K562
+
+权重来自 HepG2 上训练的模型,输入换成 K562 的 RNA-seq,在 K562 的 RBFOX2 eCLIP 上评估。
+s、β 用 K562 自己的(1.11 / 0.485,从 K562 的输入对照量;HepG2 是 1.65 / 0.395)。2026-12-03 起这样做,原因见下面的第三张表。
+两种细胞的 eCLIP 测序深度不同,所以比较总数之前把预测整体乘了一个倍数(让预测和实测的中位数对齐),排序相关不受影响。
+
+| 读数 | 我的模型 | 导师的模型 | 参照:K562 两个重复互相比 | 参照:直接拿 HepG2 的实测当预测 |
+|---|---|---|---|---|
+| 总数:Spearman | 0.858 | 0.882 | 0.984 | 0.753 |
+| 总数:Pearson (log) | 0.871 | 0.889 | 0.978 | 0.751 |
+| 总数:2 倍以内的基因 | 52% | 58% | 95% | 43% |
+| 形状:窗口 PCC | 0.240 | 0.233 | 0.137 | 0.089 |
+| 形状:每个基因的 PCC(100 nt 一格) | 0.430 | 0.383 | 0.536 | 0.408 |
+
+总数用 2,908 个测试基因;窗口 76,415 个;每个基因的 PCC 用 1,857 个基因(最后一列 1,806 个)。文件:`results/RBFOX2/K562/<模型>/transfer_from_HepG2_metrics.txt`。
+最后一列和下面两张表来自 `results/RBFOX2/K562/diagnostics/` 里的几个临时脚本,不属于正式流程。
+
+- 比在 HepG2 上差很多:窗口 PCC 从 0.460 降到 0.240,每个基因的 PCC 从 0.684 降到 0.430,后者低于 K562 两个重复之间的一致程度。
+- 和"不用模型、直接拿 HepG2 的 eCLIP 实测当作 K562 的预测"相比:总数和峰的位置(窗口 PCC)模型明显更好,整个基因的粗分布略好。
+- 两个模型:形状我的略好,总数导师的略好。导师的模型不用 s、β,它的三个常数(c_i、c_e、b)来自 HepG2。
+- 为什么差,做过的检查(我的模型):
+
+| 换到 K562 时 | 总数:Spearman | 总数:2 倍以内 | 窗口 PCC | 每个基因的 PCC |
+|---|---|---|---|---|
+| s、β 用 K562 自己的(现在的做法,就是上表) | 0.858 | 52% | 0.240 | 0.430 |
+| s、β 沿用 HepG2 的(2026-12-02 的做法) | 0.866 | 54% | 0.235 | 0.390 |
+| 沿用 HepG2 的,并把 K562 的 RNA-seq 轨道按测序深度折算成和 HepG2 一样深 | 0.868 | 54% | 0.235 | 0.387 |
+| 用 K562 自己的,并做同样的折算 | 0.860 | 52% | 0.240 | 0.428 |
+
+  形状和总数对"s、β 用谁的"不敏感;RNA-seq 的测序深度不是原因。大部分差距的来源还不清楚。
+  K562 的窗口本身也更难(两个重复之间只有 0.137,HepG2 是 0.216)。要分清"模型迁移得不好"和"K562 的数据本身更难预测",需要在 K562 上也训练一个模型来对照,这个还没做。
+- 拆分在 K562 上对不对。K562 测试基因上有 27,447 条跨接缝的读段,实测前体占 0.181:
+
+| 换到 K562 时 | 模型给的前体比例 | 比"每条读段都猜同一个比例"好多少(nats / 读段) | c_i ÷ c_e(合起来算 / 中位数) |
+|---|---|---|---|
+| 我的模型,s、β 用 K562 自己的(现在的做法) | 0.219 | +0.005 | 7.3 / 5.9 |
+| 我的模型,s、β 沿用 HepG2 的 | 0.341 | −0.060 | 9.1 / 7.5 |
+| 导师的模型(常数来自 HepG2;它不用 s、β) | 0.714 | −0.771 | 25.1 / 29.1 |
+
+  拆分对"s、β 用谁的"很敏感:沿用训练细胞的,K562 里的前体被高估将近一倍,比猜常数还差。这是改用目标细胞自己的 s、β 的原因。
+  不用模型也能看到同一件事:把 s、β 直接套到 K562 每个内含子的 w 上,HepG2 那组给出前体占 0.289,K562 自己那组给出 0.173,实测 0.174(IP 的 162,018 条读段)。
+  s、β 是"这份 RNA-seq 对这份 eCLIP 文库"的换算常数,只从目标细胞的输入对照量,不看 IP、不用训练;目标细胞完全没有 eCLIP 时只能沿用训练细胞的,那时拆分不能信。
+  用了 K562 自己的以后,拆分的水平接近了(0.219 对 0.181),但也只是和猜常数持平(在 HepG2 上是 +0.070)。
+- 不依赖模型的读数:K562 里 IP 的跨接缝读段前体占 17.4%(160,956 条),输入对照 16.6%(43,312 条),比值比 1.05(18,744 个内含子);HepG2 是 1.41。
+  也就是 RBFOX2 相对输入对照偏向前体的程度,在 K562 里比在 HepG2 里弱。
+- K562 的 c_i ÷ c_e(6 – 7)比 HepG2 的(38 / 29)小 5 倍左右,拆开看是两个各约 2.3 倍的因素相乘:
+  RNA-seq(K562 那份里内含子信号相对外显子更高)和 eCLIP(K562 的 IP 和输入对照里前体都更少)。
+  这两个方向相反(RNA-seq 说 K562 里前体更多,eCLIP 说更少),不可能都是细胞本身的差别,至少有一个来自实验流程。
+  所以 c_i ÷ c_e 适合在同一种细胞的不同蛋白之间比,不能直接跨细胞比。
+
+## 8. 和重写之前相比,数据上有意改的几处
+
+新的数据准备代码先原样复现了旧数据(13,484 个基因的每个数组、s、β 都一致),新的训练代码复现了旧模型(同一个种子,各项相关系数相差不超过 0.001,"2 倍以内的基因"差 0.3 个百分点)。
+在此之后有意改了四处,所以现在的数字和以前的略有不同:
+
+| 改了什么 | 原因 | 影响 |
+|---|---|---|
+| 跨接缝读段的位置上移 1 nt | 交联计数用的是"读段 5' 端的前一个碱基",这类读段以前用的是 5' 端本身,差 1 nt(2026-11-18 检查时发现,约好重新打包时改) | 99.7% 的读段只是挪了 1 nt |
+| 判断接缝读段用的注释,每个细胞系只用自己的 RNA-seq | 以前 HepG2 的也用了 K562 的 RNA-seq;现在 HepG2 的模型完全没碰过 K562 的数据,跨细胞系的检验更干净 | s 1.68 → 1.65,β 0.399 → 0.395 |
+| 去掉"歧义区间"这一道筛选 | 和另一道筛选重复,而且旧实现把链弄错了 | 多用了万分之二的读段 |
+| 数据集里不再存输入对照的逐位置计数 | 现在的模型不用 | 无 |
+
+评估的口径也统一了:形状两项在交联不少于 100 的 1,486 个测试基因上算(以前是其中 998 个),总数在全部 2,706 个测试基因上算。
+同一个旧模型(三个种子的集成),窗口 PCC 旧口径 0.463、新口径 0.460;每个基因的 PCC 旧口径 0.706、新口径 0.681。
+
+重写时去掉的功能:带输入对照的模型、总数输出的可选版本(读别的蛋白的 eCLIP)、训练时抽转录本、拼接转录本、网页浏览器、bigWig 导出。它们的代码在 `old_code_20261202.tar.gz` 里;旧的结果和模型权重已经删除。
+
+## 9. 环境
+
+conda 环境 `gens2f`(`gens2f_env_export.yaml`、`gens2f_requirements.txt`)。motif 那一步用 `external/DRG`、`external/TISM` 和 `memelite`。

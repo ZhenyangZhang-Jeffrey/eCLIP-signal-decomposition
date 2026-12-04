@@ -4,68 +4,89 @@
  "model": "direct",
  "seeds": 1,
  "limit": 0,
- "peaks": 30,
- "genes": 15,
- "seqlets": 12,
- "seqlets_raising_signal": 7,
- "peaks_with_seqlet": 11,
- "clusters": 2,
- "clusters_with_2_or_more_seqlets": 1,
- "tism_vs_ism": {
-  "pearson_all_positions_and_bases": 0.901384413615342,
-  "pearson_per_peak_median": 0.9205870382294179,
-  "pearson_per_peak_min": 0.7304606330689039
+ "peaks": 61,
+ "genes": 43,
+ "by_region": {
+  "intron": {
+   "peaks": 30,
+   "genes": 15,
+   "seqlets": 10,
+   "peaks_with_seqlet": 9,
+   "peaks_without_family_seqlet": 30,
+   "median_pre_share": 1.0
+  },
+  "exon": {
+   "peaks": 31,
+   "genes": 28,
+   "seqlets": 27,
+   "peaks_with_seqlet": 22,
+   "peaks_without_family_seqlet": 31,
+   "median_pre_share": 0.36453960801319757
+  }
  },
- "largest_crop_error": 9.5367431640625e-07,
+ "seqlets": 37,
+ "seqlets_raising_signal": 29,
+ "peaks_with_seqlet": 31,
+ "clusters": 2,
+ "clusters_with_2_or_more_seqlets": 2,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8930237961688077,
+  "pearson_per_peak_median": 0.9055928640409404,
+  "pearson_per_peak_min": 0.7168134622121533
+ },
+ "largest_crop_error": 1.496459684613427e-06,
  "family": "PABPN",
  "top_cluster": {
-  "cluster": 0,
-  "seqlets": 11,
-  "peaks": 10,
-  "effect": 0.0436,
-  "consensus": "UUUUU",
-  "match": "RALYL",
+  "cluster": 1,
+  "seqlets": 32,
+  "exon_seqlets": 23,
+  "peaks": 29,
+  "effect": 0.0911,
+  "consensus": "UUUUUUU",
+  "match": "RBM15B",
   "evidence": "inferred",
-  "q": 8.08e-14,
-  "tomtom_q": 0.00113,
+  "q": 1.02e-16,
+  "tomtom_q": 0.00119,
   "matches_family": false
  },
  "comparison": {
-  "clusters_with_match": 2,
+  "clusters_with_match": 1,
   "clusters_matching_family": 0,
-  "median_proteins_significant_by_drg": 86.5,
-  "median_proteins_significant_by_tomtom": 19.5
+  "median_proteins_significant_by_drg": 84.5,
+  "median_proteins_significant_by_tomtom": 22.0
  },
  "peaks_without_family_seqlet": {
-  "peaks": 30,
+  "peaks": 61,
   "share": 1.0,
-  "without_any_seqlet": 19,
+  "without_any_seqlet": 30,
   "carry_instead": [
    {
-    "cluster": 0,
-    "seqlets": 11,
-    "peaks": 10,
-    "effect": 0.0436,
-    "consensus": "UUUUU",
-    "match": "RALYL",
+    "cluster": 1,
+    "seqlets": 32,
+    "exon_seqlets": 23,
+    "peaks": 29,
+    "effect": 0.0911,
+    "consensus": "UUUUUUU",
+    "match": "RBM15B",
     "evidence": "inferred",
-    "q": 8.08e-14,
-    "tomtom_q": 0.00113,
+    "q": 1.02e-16,
+    "tomtom_q": 0.00119,
     "matches_family": false,
-    "peaks_without_family_seqlet": 10
+    "peaks_without_family_seqlet": 29
    },
    {
-    "cluster": 1,
-    "seqlets": 1,
-    "peaks": 1,
-    "effect": 0.113,
-    "consensus": "GGGGG",
-    "match": "RBM24",
-    "evidence": "direct",
-    "q": 1.1e-17,
-    "tomtom_q": 0.0657,
+    "cluster": 0,
+    "seqlets": 5,
+    "exon_seqlets": 4,
+    "peaks": 4,
+    "effect": 0.075,
+    "consensus": "GGGG",
+    "match": "no match",
+    "evidence": "",
+    "q": null,
+    "tomtom_q": null,
     "matches_family": false,
-    "peaks_without_family_seqlet": 1
+    "peaks_without_family_seqlet": 4
    }
   ]
  },
