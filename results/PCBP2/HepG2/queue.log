@@ -128,3 +128,137 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mi
 }
 -> /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/motifs/
 === 2026-12-04 03:13:41 PCBP2 mine: done
+=== 2026-12-04 11:50:16 PCBP2: download and prep
+PCBP2 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-04 11:50:16 PCBP2: train supervisor seeds 0
+=== 2026-12-04 12:42:37 PCBP2: scripts/evaluate.py --rbp PCBP2 --cell HepG2 --model supervisor
+PCBP2 HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.756       0.965
+total: Pearson (log)                   0.791       0.960
+total: genes within 2-fold               43%         87%
+profile: window PCC                    0.443       0.180
+profile: per-gene PCC, 100 nt          0.783       0.679
+
+genes for totals 2,706; windows 35,835; genes for the per-gene PCC 1,455
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/supervisor/metrics.txt
+=== 2026-12-04 12:43:04 PCBP2: scripts/ci_ce.py --rbp PCBP2 --cell HepG2 --model supervisor
+{
+ "rbp": "PCBP2",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 1,
+ "crosslinks": 5939208.0,
+ "pre_share": 0.9060777270009533,
+ "pooled": {
+  "c_i": 0.027450134314855153,
+  "c_e": 0.0007291598100578467,
+  "ratio": 37.646252489803906
+ },
+ "median": {
+  "genes": 7231,
+  "c_i": 0.025484003082943317,
+  "c_e": 0.0003916470845372765,
+  "ratio": 64.06879694586519
+ },
+ "ip_vs_input": {
+  "ip_reads": 26669,
+  "ip_pre_fraction": 0.12823877910682815,
+  "input_reads": 36435,
+  "input_pre_fraction": 0.13846576094414711,
+  "odds_ratio": 1.1510982865909285,
+  "paired_introns": 5470
+ },
+ "trained_constants": {
+  "c_i": 0.0252745180366738,
+  "c_e": 0.00047353265108540654,
+  "b": 0.25664481235663317,
+  "ratio": 53.374393463134766
+ },
+ "split_check": {
+  "reads": 4518,
+  "observed_pre_fraction": 0.10624169986719788,
+  "model_pre_fraction": 0.5329494493908856,
+  "gain_over_constant": -0.6296696732338487
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/supervisor/ci_ce.json
+=== 2026-12-04 12:44:12 PCBP2: scripts/motifs.py --rbp PCBP2 --cell HepG2 --model supervisor
+[peaks] 1,256 reproducible intronic peaks in 239 test genes  (6 s)
+  100/1,256 peaks  TISM 0 s  ISM 2 s
+  200/1,256 peaks  TISM 1 s  ISM 4 s
+  300/1,256 peaks  TISM 1 s  ISM 7 s
+  400/1,256 peaks  TISM 1 s  ISM 9 s
+  500/1,256 peaks  TISM 1 s  ISM 11 s
+  600/1,256 peaks  TISM 1 s  ISM 13 s
+  700/1,256 peaks  TISM 2 s  ISM 15 s
+  800/1,256 peaks  TISM 2 s  ISM 17 s
+  900/1,256 peaks  TISM 2 s  ISM 20 s
+  1,000/1,256 peaks  TISM 2 s  ISM 22 s
+  1,100/1,256 peaks  TISM 2 s  ISM 24 s
+  1,200/1,256 peaks  TISM 3 s  ISM 26 s
+[attributions] 1,256 peaks, 1 seeds; TISM 3 s, ISM 28 s; largest crop error 1.7e-06  (36 s)
+719 extracted pwms from attributions of shape (1256, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+719 form 12 clusters
+12
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+2 1
+3 1
+6 1
+18 1
+39 1
+44 1
+58 1
+87 1
+91 1
+96 1
+136 1
+139 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (3 s)
+12
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/supervisor/motifs/clusters_pfm.meme
+[matches] 12 cluster motifs against 624 CisBP-RNA motifs  (5 s)
+{
+ "peaks": 1256,
+ "seqlets": 719,
+ "clusters": 12,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8745610565701343,
+  "pearson_per_peak_median": 0.8820948292086047,
+  "pearson_per_peak_min": 0.4288974250481782
+ },
+ "top_cluster": {
+  "cluster": 4,
+  "seqlets": 139,
+  "peaks": 114,
+  "effect": -0.212,
+  "consensus": "UUUUUUUUUUUU",
+  "match": "ELAVL1",
+  "evidence": "direct",
+  "q": 1.93e-17,
+  "tomtom_q": 0.00297,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 9,
+  "clusters_matching_family": 6,
+  "median_proteins_significant_by_drg": 79.0,
+  "median_proteins_significant_by_tomtom": 4.5
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/supervisor/motifs/
+=== 2026-12-04 12:45:07 PCBP2 supervisor: done

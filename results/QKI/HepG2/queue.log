@@ -142,3 +142,126 @@ QKI / HepG2:都在,无需下载 / everything is in place
 [mixing] 已存在,跳过 / exists, skipped
 [dataset] 已存在,跳过 / exists, skipped
 === 2026-12-04 09:50:41 QKI: train supervisor seeds 0
+=== 2026-12-04 10:46:19 QKI: scripts/evaluate.py --rbp QKI --cell HepG2 --model supervisor
+QKI HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.907       0.982
+total: Pearson (log)                   0.914       0.975
+total: genes within 2-fold               64%         96%
+profile: window PCC                    0.458       0.179
+profile: per-gene PCC, 100 nt          0.683       0.530
+
+genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/metrics.txt
+=== 2026-12-04 10:46:48 QKI: scripts/ci_ce.py --rbp QKI --cell HepG2 --model supervisor
+{
+ "rbp": "QKI",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 1,
+ "crosslinks": 7532528.0,
+ "pre_share": 0.9562776646615332,
+ "pooled": {
+  "c_i": 0.036743053979649415,
+  "c_e": 0.0004304965735959083,
+  "ratio": 85.35039819884561
+ },
+ "median": {
+  "genes": 7476,
+  "c_i": 0.031427065734493206,
+  "c_e": 0.0003855409873457754,
+  "ratio": 78.37504835187457
+ },
+ "ip_vs_input": {
+  "ip_reads": 30828,
+  "ip_pre_fraction": 0.16254703516283897,
+  "input_reads": 70015,
+  "input_pre_fraction": 0.1197172034564022,
+  "odds_ratio": 1.424970051359777,
+  "paired_introns": 10298
+ },
+ "trained_constants": {
+  "c_i": 0.03171662398642994,
+  "c_e": 0.00044244597665965557,
+  "b": 0.21316087946411244,
+  "ratio": 71.68473815917969
+ },
+ "split_check": {
+  "reads": 4492,
+  "observed_pre_fraction": 0.15405164737310775,
+  "model_pre_fraction": 0.4344443224037155,
+  "gain_over_constant": -0.22029455842134293
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/ci_ce.json
+=== 2026-12-04 10:47:57 QKI: scripts/motifs.py --rbp QKI --cell HepG2 --model supervisor
+[peaks] 1,822 reproducible intronic peaks in 353 test genes  (6 s)
+  100/1,822 peaks  TISM 0 s  ISM 2 s
+  200/1,822 peaks  TISM 1 s  ISM 4 s
+  300/1,822 peaks  TISM 1 s  ISM 7 s
+  400/1,822 peaks  TISM 1 s  ISM 9 s
+  500/1,822 peaks  TISM 1 s  ISM 11 s
+  600/1,822 peaks  TISM 1 s  ISM 13 s
+  700/1,822 peaks  TISM 2 s  ISM 16 s
+  800/1,822 peaks  TISM 2 s  ISM 18 s
+  900/1,822 peaks  TISM 2 s  ISM 20 s
+  1,000/1,822 peaks  TISM 2 s  ISM 22 s
+  1,100/1,822 peaks  TISM 3 s  ISM 25 s
+  1,200/1,822 peaks  TISM 3 s  ISM 27 s
+  1,300/1,822 peaks  TISM 3 s  ISM 29 s
+  1,400/1,822 peaks  TISM 3 s  ISM 31 s
+  1,500/1,822 peaks  TISM 3 s  ISM 34 s
+  1,600/1,822 peaks  TISM 4 s  ISM 36 s
+  1,700/1,822 peaks  TISM 4 s  ISM 38 s
+  1,800/1,822 peaks  TISM 4 s  ISM 40 s
+[attributions] 1,822 peaks, 1 seeds; TISM 4 s, ISM 41 s; largest crop error 3.3e-06  (53 s)
+2010 extracted pwms from attributions of shape (1822, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+2010 form 9 clusters
+9
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 2
+2 1
+35 1
+43 1
+104 1
+239 1
+355 1
+1230 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (3 s)
+9
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/clusters_pfm.meme
+[matches] 9 cluster motifs against 624 CisBP-RNA motifs  (3 s)
+{
+ "peaks": 1822,
+ "seqlets": 2010,
+ "clusters": 9,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.771456348800704,
+  "pearson_per_peak_median": 0.8385686225298805,
+  "pearson_per_peak_min": 0.34974702749183206
+ },
+ "top_cluster": {
+  "cluster": 3,
+  "seqlets": 1230,
+  "peaks": 1009,
+  "effect": 0.702,
+  "consensus": "CUAAC",
+  "match": "QKI",
+  "evidence": "inferred",
+  "q": 5.49e-11,
+  "tomtom_q": 0.00446,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 7,
+  "clusters_matching_family": 5,
+  "median_proteins_significant_by_drg": 79.0,
+  "median_proteins_significant_by_tomtom": 2.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/
+=== 2026-12-04 10:49:06 QKI supervisor: done

@@ -5,7 +5,7 @@
 #   (b) 用这个拆分算出来的 c_i、c_e(算法和 ci_ce.py 相同)
 # What the choice of s / beta (training cell's or target cell's) does to the pre / mature split at the target cell's junction
 # reads and to c_i / c_e, for a model trained on one cell line and applied to another. Same formulas as scripts/ci_ce.py.
-# 用法 / usage: python transfer_split_check.py [--device cuda] [--limit N] [--runs validate,mine:source,mine:target,supervisor:source]
+# 用法 / usage: python transfer_split_check.py [--device cuda] [--limit N] [--runs validate,mine:source,mine:target,direct:source]
 import argparse, json, math, os, sys
 import numpy as np, pandas as pd, torch
 sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
@@ -64,7 +64,7 @@ def run(src, cell, model, const, device, limit=0):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", default="cuda"); ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--runs", default="validate,mine:source,mine:target,supervisor:source")
+    ap.add_argument("--runs", default="validate,mine:source,mine:target,direct:source")
     a = ap.parse_args()
     res = {}
     for r in a.runs.split(","):
