@@ -1,0 +1,86 @@
+{
+ "rbp": "IGF2BP3",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "limit": 0,
+ "peaks": 91,
+ "genes": 40,
+ "seqlets": 50,
+ "seqlets_raising_signal": 25,
+ "peaks_with_seqlet": 35,
+ "clusters": 3,
+ "clusters_with_2_or_more_seqlets": 3,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.9207703589053534,
+  "pearson_per_peak_median": 0.9156831610012879,
+  "pearson_per_peak_min": 0.6854193984873537
+ },
+ "largest_crop_error": 1.9073486328125e-06,
+ "family": "IGF2BP",
+ "top_cluster": {
+  "cluster": 0,
+  "seqlets": 28,
+  "peaks": 24,
+  "effect": -0.167,
+  "consensus": "UUUUU",
+  "match": "RALYL",
+  "evidence": "inferred",
+  "q": 1.56e-08,
+  "tomtom_q": 0.0614,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 2,
+  "clusters_matching_family": 0,
+  "median_proteins_significant_by_drg": 83.0,
+  "median_proteins_significant_by_tomtom": 15.0
+ },
+ "peaks_without_family_seqlet": {
+  "peaks": 91,
+  "share": 1.0,
+  "without_any_seqlet": 56,
+  "carry_instead": [
+   {
+    "cluster": 0,
+    "seqlets": 28,
+    "peaks": 24,
+    "effect": -0.167,
+    "consensus": "UUUUU",
+    "match": "RALYL",
+    "evidence": "inferred",
+    "q": 1.56e-08,
+    "tomtom_q": 0.0614,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 24
+   },
+   {
+    "cluster": 1,
+    "seqlets": 16,
+    "peaks": 15,
+    "effect": 0.249,
+    "consensus": "GGGGGC",
+    "match": "no match",
+    "evidence": "",
+    "q": null,
+    "tomtom_q": null,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 15
+   },
+   {
+    "cluster": 2,
+    "seqlets": 6,
+    "peaks": 6,
+    "effect": 0.0422,
+    "consensus": "GGGGGGGG",
+    "match": "ILF2",
+    "evidence": "direct",
+    "q": 1.59e-09,
+    "tomtom_q": 0.0678,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 6
+   }
+  ]
+ },
+ "database": "Database Build 2.00 (site footer: 'Last updated: 7-5-2025'; files inside the archives are dated 2025-05-07)"
+}

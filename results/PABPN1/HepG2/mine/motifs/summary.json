@@ -1,0 +1,99 @@
+{
+ "rbp": "PABPN1",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "limit": 0,
+ "peaks": 30,
+ "genes": 15,
+ "seqlets": 15,
+ "seqlets_raising_signal": 9,
+ "peaks_with_seqlet": 14,
+ "clusters": 4,
+ "clusters_with_2_or_more_seqlets": 3,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8942994254386462,
+  "pearson_per_peak_median": 0.9123973695548296,
+  "pearson_per_peak_min": 0.6746215937272879
+ },
+ "largest_crop_error": 9.5367431640625e-07,
+ "family": "PABPN",
+ "top_cluster": {
+  "cluster": 0,
+  "seqlets": 10,
+  "peaks": 10,
+  "effect": 0.0126,
+  "consensus": "UUUUUUUUUAU",
+  "match": "HNRNPCL1",
+  "evidence": "direct",
+  "q": 2.47e-18,
+  "tomtom_q": 0.00224,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 2,
+  "clusters_matching_family": 0,
+  "median_proteins_significant_by_drg": 94.5,
+  "median_proteins_significant_by_tomtom": 0.5
+ },
+ "peaks_without_family_seqlet": {
+  "peaks": 30,
+  "share": 1.0,
+  "without_any_seqlet": 16,
+  "carry_instead": [
+   {
+    "cluster": 0,
+    "seqlets": 10,
+    "peaks": 10,
+    "effect": 0.0126,
+    "consensus": "UUUUUUUUUAU",
+    "match": "HNRNPCL1",
+    "evidence": "direct",
+    "q": 2.47e-18,
+    "tomtom_q": 0.00224,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 10
+   },
+   {
+    "cluster": 2,
+    "seqlets": 2,
+    "peaks": 2,
+    "effect": 0.112,
+    "consensus": "GGCGCCCGC",
+    "match": "no match",
+    "evidence": "",
+    "q": null,
+    "tomtom_q": null,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 2
+   },
+   {
+    "cluster": 1,
+    "seqlets": 2,
+    "peaks": 1,
+    "effect": 0.0045,
+    "consensus": "GGGGGGGGG",
+    "match": "RBM24",
+    "evidence": "direct",
+    "q": 3.05e-06,
+    "tomtom_q": 0.0085,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 1
+   },
+   {
+    "cluster": 3,
+    "seqlets": 1,
+    "peaks": 1,
+    "effect": 0.096,
+    "consensus": "UAGG",
+    "match": "no match",
+    "evidence": "",
+    "q": null,
+    "tomtom_q": null,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 1
+   }
+  ]
+ },
+ "database": "Database Build 2.00 (site footer: 'Last updated: 7-5-2025'; files inside the archives are dated 2025-05-07)"
+}

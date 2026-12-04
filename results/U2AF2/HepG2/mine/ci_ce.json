@@ -1,0 +1,33 @@
+{
+ "rbp": "U2AF2",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 8523063.0,
+ "pre_share": 0.9062086717504658,
+ "pooled": {
+  "c_i": 0.03939801998801477,
+  "c_e": 0.0010449222538936281,
+  "ratio": 37.70425966258102
+ },
+ "median": {
+  "genes": 8810,
+  "c_i": 0.038469339347523085,
+  "c_e": 0.0012759263754164962,
+  "ratio": 30.082293734777437
+ },
+ "ip_vs_input": {
+  "ip_reads": 62908,
+  "ip_pre_fraction": 0.4331245628536911,
+  "input_reads": 70191,
+  "input_pre_fraction": 0.1463577951589235,
+  "odds_ratio": 4.157083696240547,
+  "paired_introns": 16289
+ },
+ "split_check": {
+  "reads": 9349,
+  "observed_pre_fraction": 0.4601561664349128,
+  "model_pre_fraction": 0.4686499646635335,
+  "gain_over_constant": 0.007832686271588063
+ }
+}

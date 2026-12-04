@@ -1,0 +1,3 @@
+ratio k_K562 / k_HepG2 = 4.566; genes 2,908; stored track reproduced with ratio 1: 2,908
+median within-gene SD of the track (usable positions): intron old 0.956 new 0.719 | exon old 0.750 new 0.670
+HepG2 test genes: intron 0.950 | exon 0.616

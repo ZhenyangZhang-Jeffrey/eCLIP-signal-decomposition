@@ -1,0 +1,30 @@
+{
+ "rbp": "PABPN1",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "total": {
+  "model": {
+   "genes": 2706,
+   "spearman": 0.8180860888522484,
+   "pearson_log": 0.8387963891492232,
+   "within_2fold": 0.551440329218107
+  },
+  "replicates": {
+   "genes": 2706,
+   "spearman": 0.9642029155053071,
+   "pearson_log": 0.9600265701594108,
+   "within_2fold": 0.9116589625064201
+  }
+ },
+ "profile": {
+  "windows": 29894,
+  "window_pcc": 0.3764203944269303,
+  "window_pcc_replicates": 0.14509594879585636,
+  "genes": 1523,
+  "gene_pcc_100nt": 0.7159181833428606,
+  "gene_pcc_100nt_replicates": 0.5569276305190151
+ }
+}

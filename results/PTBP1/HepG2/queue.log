@@ -1,0 +1,280 @@
+=== 2026-12-03 14:23:15 PTBP1: download and prep
+PTBP1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 7,139,310  rep2 4,295,767  merged 11,435,077  (17s)
+[labels] rep1 215,303  rep2 156,105  SMInput 169,051  (48s)
+[mixing] s = 2.1 (log s = 0.7417), beta = 0.4429, 20,448 junctions, label_delta = -0.190 +0.076 +0.104 -0.065 -0.668  (1s)
+[dataset] genes 13,484 (n_xl >= 100: 8,753), 635.0 Mb, crosslinks 8,634,322, label reads 76,238  (49s)
+=== 2026-12-03 14:25:11 PTBP1: train mine seeds 0
+=== 2026-12-03 15:37:07 PTBP1: download and prep
+PTBP1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-03 17:19:38 PTBP1: train mine seeds 0
+=== 2026-12-03 18:16:19 PTBP1: scripts/evaluate.py --rbp PTBP1 --cell HepG2 --model mine
+PTBP1 HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.918       0.980
+total: Pearson (log)                   0.918       0.975
+total: genes within 2-fold               71%         95%
+profile: window PCC                    0.420       0.166
+profile: per-gene PCC, 100 nt          0.760       0.629
+
+genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/metrics.txt
+=== 2026-12-03 18:16:48 PTBP1: scripts/ci_ce.py --rbp PTBP1 --cell HepG2 --model mine
+{
+ "rbp": "PTBP1",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 7664269.0,
+ "pre_share": 0.8429976927258549,
+ "pooled": {
+  "c_i": 0.03295699521677093,
+  "c_e": 0.0015729045457170685,
+  "ratio": 20.952953125166427
+ },
+ "median": {
+  "genes": 8338,
+  "c_i": 0.028179819736814597,
+  "c_e": 0.001731572148373784,
+  "ratio": 15.802261116443951
+ },
+ "ip_vs_input": {
+  "ip_reads": 85568,
+  "ip_pre_fraction": 0.22510751682872102,
+  "input_reads": 39864,
+  "input_pre_fraction": 0.23570138470800722,
+  "odds_ratio": 0.9615692447428356,
+  "paired_introns": 14300
+ },
+ "split_check": {
+  "reads": 11619,
+  "observed_pre_fraction": 0.22919356226869783,
+  "model_pre_fraction": 0.2556279439654022,
+  "gain_over_constant": 0.029794526051905024
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/ci_ce.json
+=== 2026-12-03 18:17:57 PTBP1: scripts/motifs.py --rbp PTBP1 --cell HepG2 --model mine
+[peaks] 1,412 reproducible intronic peaks in 302 test genes  (6 s)
+  100/1,412 peaks  TISM 0 s  ISM 2 s
+  200/1,412 peaks  TISM 1 s  ISM 4 s
+  300/1,412 peaks  TISM 1 s  ISM 7 s
+  400/1,412 peaks  TISM 1 s  ISM 9 s
+  500/1,412 peaks  TISM 1 s  ISM 11 s
+  600/1,412 peaks  TISM 1 s  ISM 13 s
+  700/1,412 peaks  TISM 2 s  ISM 15 s
+  800/1,412 peaks  TISM 2 s  ISM 18 s
+  900/1,412 peaks  TISM 2 s  ISM 20 s
+  1,000/1,412 peaks  TISM 2 s  ISM 22 s
+  1,100/1,412 peaks  TISM 2 s  ISM 24 s
+  1,200/1,412 peaks  TISM 3 s  ISM 27 s
+  1,300/1,412 peaks  TISM 3 s  ISM 29 s
+  1,400/1,412 peaks  TISM 3 s  ISM 31 s
+[attributions] 1,412 peaks, 1 seeds; TISM 3 s, ISM 31 s; largest crop error 2.9e-06  (42 s)
+641 extracted pwms from attributions of shape (1412, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+641 form 13 clusters
+13
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 1
+2 1
+3 1
+5 2
+9 1
+11 1
+14 1
+48 1
+72 1
+78 1
+183 1
+210 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+13
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 13 cluster motifs against 624 CisBP-RNA motifs  (6 s)
+{
+ "peaks": 1412,
+ "seqlets": 641,
+ "clusters": 13,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.880395981016635,
+  "pearson_per_peak_median": 0.8998444724590967,
+  "pearson_per_peak_min": 0.5733165356570057
+ },
+ "top_cluster": {
+  "cluster": 1,
+  "seqlets": 210,
+  "peaks": 178,
+  "effect": -0.172,
+  "consensus": "UUUUUUU",
+  "match": "PTBP1",
+  "evidence": "direct",
+  "q": 4.92e-07,
+  "tomtom_q": 0.0358,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 10,
+  "clusters_matching_family": 5,
+  "median_proteins_significant_by_drg": 79.0,
+  "median_proteins_significant_by_tomtom": 2.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/
+=== 2026-12-03 18:18:58 PTBP1 mine: done
+=== 2026-12-04 03:13:43 PTBP1: download and prep
+PTBP1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-04 03:13:43 PTBP1: train supervisor seeds 0
+=== 2026-12-04 04:09:42 PTBP1: scripts/evaluate.py --rbp PTBP1 --cell HepG2 --model supervisor
+PTBP1 HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.841       0.980
+total: Pearson (log)                   0.865       0.975
+total: genes within 2-fold               55%         95%
+profile: window PCC                    0.420       0.166
+profile: per-gene PCC, 100 nt          0.758       0.629
+
+genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/metrics.txt
+=== 2026-12-04 04:10:11 PTBP1: scripts/ci_ce.py --rbp PTBP1 --cell HepG2 --model supervisor
+{
+ "rbp": "PTBP1",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 1,
+ "crosslinks": 7664269.0,
+ "pre_share": 0.9057392354966182,
+ "pooled": {
+  "c_i": 0.03540987586262736,
+  "c_e": 0.0009443376186265205,
+  "ratio": 37.497051016699714
+ },
+ "median": {
+  "genes": 8338,
+  "c_i": 0.031578585358916465,
+  "c_e": 0.0008443333409760951,
+  "ratio": 35.95903207408048
+ },
+ "ip_vs_input": {
+  "ip_reads": 85568,
+  "ip_pre_fraction": 0.22510751682872102,
+  "input_reads": 39864,
+  "input_pre_fraction": 0.23570138470800722,
+  "odds_ratio": 0.9615692447428356,
+  "paired_introns": 14300
+ },
+ "trained_constants": {
+  "c_i": 0.032065196708377375,
+  "c_e": 0.0009239063365384936,
+  "b": 0.38974870950172047,
+  "ratio": 34.706111907958984
+ },
+ "split_check": {
+  "reads": 11619,
+  "observed_pre_fraction": 0.22919356226869783,
+  "model_pre_fraction": 0.5338805293868948,
+  "gain_over_constant": -0.2559669745077494
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/ci_ce.json
+=== 2026-12-04 04:11:19 PTBP1: scripts/motifs.py --rbp PTBP1 --cell HepG2 --model supervisor
+[peaks] 1,412 reproducible intronic peaks in 302 test genes  (6 s)
+  100/1,412 peaks  TISM 0 s  ISM 2 s
+  200/1,412 peaks  TISM 1 s  ISM 4 s
+  300/1,412 peaks  TISM 1 s  ISM 7 s
+  400/1,412 peaks  TISM 1 s  ISM 9 s
+  500/1,412 peaks  TISM 1 s  ISM 11 s
+  600/1,412 peaks  TISM 1 s  ISM 13 s
+  700/1,412 peaks  TISM 2 s  ISM 15 s
+  800/1,412 peaks  TISM 2 s  ISM 18 s
+  900/1,412 peaks  TISM 2 s  ISM 20 s
+  1,000/1,412 peaks  TISM 2 s  ISM 22 s
+  1,100/1,412 peaks  TISM 2 s  ISM 24 s
+  1,200/1,412 peaks  TISM 3 s  ISM 26 s
+  1,300/1,412 peaks  TISM 3 s  ISM 29 s
+  1,400/1,412 peaks  TISM 3 s  ISM 31 s
+[attributions] 1,412 peaks, 1 seeds; TISM 3 s, ISM 31 s; largest crop error 2.5e-06  (41 s)
+749 extracted pwms from attributions of shape (1412, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+749 form 16 clusters
+16
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 2
+3 2
+5 1
+7 1
+8 1
+11 2
+17 1
+21 1
+26 1
+34 1
+83 1
+213 1
+305 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+16
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/clusters_pfm.meme
+[matches] 16 cluster motifs against 624 CisBP-RNA motifs  (6 s)
+{
+ "peaks": 1412,
+ "seqlets": 749,
+ "clusters": 16,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8776339947774747,
+  "pearson_per_peak_median": 0.9003884072956627,
+  "pearson_per_peak_min": 0.5924268884768982
+ },
+ "top_cluster": {
+  "cluster": 3,
+  "seqlets": 305,
+  "peaks": 265,
+  "effect": -0.0491,
+  "consensus": "UUUUUUUUUUU",
+  "match": "PTBP1",
+  "evidence": "direct",
+  "q": 8.86e-09,
+  "tomtom_q": 0.0368,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 11,
+  "clusters_matching_family": 4,
+  "median_proteins_significant_by_drg": 95.5,
+  "median_proteins_significant_by_tomtom": 2.5
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/
+=== 2026-12-04 04:12:20 PTBP1 supervisor: done

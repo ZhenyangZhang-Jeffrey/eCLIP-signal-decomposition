@@ -1,0 +1,78 @@
+[mine seed 0] train 4,760 genes (315 Mb), inner 1,190; R = 396; parameters 266,002
+  ep  0 | shape/xl 9.9816 | label/read 0.5598 | inner 4.8686 * | 126s
+  ep  1 | shape/xl 9.7476 | label/read 0.5505 | inner 4.8698   | 125s
+  ep  2 | shape/xl 9.6974 | label/read 0.5485 | inner 4.8677 * | 125s
+  ep  3 | shape/xl 9.6890 | label/read 0.5461 | inner 4.8644 * | 125s
+  ep  4 | shape/xl 9.6540 | label/read 0.5427 | inner 4.8603 * | 125s
+  ep  5 | shape/xl 9.6351 | label/read 0.5402 | inner 4.8583 * | 125s
+  ep  6 | shape/xl 9.6228 | label/read 0.5399 | inner 4.8553 * | 125s
+  ep  7 | shape/xl 9.6156 | label/read 0.5392 | inner 4.8521 * | 125s
+  ep  8 | shape/xl 9.5923 | label/read 0.5440 | inner 4.8514 * | 126s
+  ep  9 | shape/xl 9.5868 | label/read 0.5403 | inner 4.8501 * | 125s
+  ep 10 | shape/xl 9.5754 | label/read 0.5385 | inner 4.8486 * | 125s
+  ep 11 | shape/xl 9.5691 | label/read 0.5403 | inner 4.8468 * | 125s
+  ep 12 | shape/xl 9.5620 | label/read 0.5398 | inner 4.8469   | 125s
+  ep 13 | shape/xl 9.5492 | label/read 0.5388 | inner 4.8463 * | 125s
+  ep 14 | shape/xl 9.5418 | label/read 0.5415 | inner 4.8463   | 125s
+  ep 15 | shape/xl 9.5408 | label/read 0.5397 | inner 4.8464   | 125s
+  ep 16 | shape/xl 9.5334 | label/read 0.5394 | inner 4.8453 * | 125s
+  ep 17 | shape/xl 9.5277 | label/read 0.5401 | inner 4.8452 * | 125s
+  ep 18 | shape/xl 9.5228 | label/read 0.5365 | inner 4.8456   | 125s
+  ep 19 | shape/xl 9.5183 | label/read 0.5384 | inner 4.8456   | 126s
+  ep 20 | shape/xl 9.5165 | label/read 0.5392 | inner 4.8445 * | 126s
+  ep 21 | shape/xl 9.5120 | label/read 0.5388 | inner 4.8445 * | 126s
+  ep 22 | shape/xl 9.5088 | label/read 0.5387 | inner 4.8445   | 126s
+  ep 23 | shape/xl 9.5089 | label/read 0.5398 | inner 4.8442 * | 126s
+[mine seed 0] best epoch 23, 50.1 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/RBFOX2/HepG2/mine/seed0
+[mine seed 1] train 4,760 genes (315 Mb), inner 1,190; R = 396; parameters 266,002
+  ep  0 | shape/xl 9.9564 | label/read 0.5513 | inner 4.8725 * | 126s
+  ep  1 | shape/xl 9.7317 | label/read 0.5470 | inner 4.8669 * | 126s
+  ep  2 | shape/xl 9.6886 | label/read 0.5479 | inner 4.8666 * | 126s
+  ep  3 | shape/xl 9.6732 | label/read 0.5460 | inner 4.8643 * | 125s
+  ep  4 | shape/xl 9.6438 | label/read 0.5395 | inner 4.8611 * | 125s
+  ep  5 | shape/xl 9.6455 | label/read 0.5416 | inner 4.8582 * | 126s
+  ep  6 | shape/xl 9.6314 | label/read 0.5429 | inner 4.8554 * | 126s
+  ep  7 | shape/xl 9.6039 | label/read 0.5414 | inner 4.8537 * | 126s
+  ep  8 | shape/xl 9.5976 | label/read 0.5381 | inner 4.8517 * | 126s
+  ep  9 | shape/xl 9.5831 | label/read 0.5423 | inner 4.8511 * | 126s
+  ep 10 | shape/xl 9.5787 | label/read 0.5453 | inner 4.8502 * | 126s
+  ep 11 | shape/xl 9.5657 | label/read 0.5417 | inner 4.8495 * | 126s
+  ep 12 | shape/xl 9.5559 | label/read 0.5420 | inner 4.8480 * | 126s
+  ep 13 | shape/xl 9.5497 | label/read 0.5380 | inner 4.8481   | 125s
+  ep 14 | shape/xl 9.5420 | label/read 0.5386 | inner 4.8474 * | 126s
+  ep 15 | shape/xl 9.5402 | label/read 0.5420 | inner 4.8468 * | 126s
+  ep 16 | shape/xl 9.5310 | label/read 0.5412 | inner 4.8460 * | 125s
+  ep 17 | shape/xl 9.5261 | label/read 0.5420 | inner 4.8452 * | 126s
+  ep 18 | shape/xl 9.5236 | label/read 0.5396 | inner 4.8455   | 126s
+  ep 19 | shape/xl 9.5203 | label/read 0.5411 | inner 4.8455   | 126s
+  ep 20 | shape/xl 9.5165 | label/read 0.5394 | inner 4.8454   | 126s
+  ep 21 | shape/xl 9.5121 | label/read 0.5419 | inner 4.8453   | 126s
+  ep 22 | shape/xl 9.5099 | label/read 0.5393 | inner 4.8451 * | 126s
+  ep 23 | shape/xl 9.5102 | label/read 0.5395 | inner 4.8450 * | 126s
+[mine seed 1] best epoch 23, 50.2 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/RBFOX2/HepG2/mine/seed1
+[mine seed 2] train 4,760 genes (315 Mb), inner 1,190; R = 396; parameters 266,002
+  ep  0 | shape/xl 9.9695 | label/read 0.5532 | inner 4.8765 * | 125s
+  ep  1 | shape/xl 9.7561 | label/read 0.5489 | inner 4.8634 * | 125s
+  ep  2 | shape/xl 9.6954 | label/read 0.5516 | inner 4.8668   | 126s
+  ep  3 | shape/xl 9.6702 | label/read 0.5441 | inner 4.8632 * | 126s
+  ep  4 | shape/xl 9.6443 | label/read 0.5453 | inner 4.8585 * | 126s
+  ep  5 | shape/xl 9.6365 | label/read 0.5454 | inner 4.8562 * | 126s
+  ep  6 | shape/xl 9.6155 | label/read 0.5423 | inner 4.8532 * | 126s
+  ep  7 | shape/xl 9.6105 | label/read 0.5427 | inner 4.8520 * | 126s
+  ep  8 | shape/xl 9.5900 | label/read 0.5426 | inner 4.8503 * | 125s
+  ep  9 | shape/xl 9.5880 | label/read 0.5399 | inner 4.8489 * | 126s
+  ep 10 | shape/xl 9.5798 | label/read 0.5420 | inner 4.8481 * | 126s
+  ep 11 | shape/xl 9.5711 | label/read 0.5411 | inner 4.8472 * | 125s
+  ep 12 | shape/xl 9.5598 | label/read 0.5414 | inner 4.8468 * | 126s
+  ep 13 | shape/xl 9.5513 | label/read 0.5406 | inner 4.8462 * | 126s
+  ep 14 | shape/xl 9.5438 | label/read 0.5387 | inner 4.8450 * | 126s
+  ep 15 | shape/xl 9.5388 | label/read 0.5413 | inner 4.8443 * | 125s
+  ep 16 | shape/xl 9.5316 | label/read 0.5412 | inner 4.8440 * | 126s
+  ep 17 | shape/xl 9.5277 | label/read 0.5434 | inner 4.8434 * | 126s
+  ep 18 | shape/xl 9.5224 | label/read 0.5400 | inner 4.8431 * | 126s
+  ep 19 | shape/xl 9.5187 | label/read 0.5411 | inner 4.8429 * | 125s
+  ep 20 | shape/xl 9.5138 | label/read 0.5416 | inner 4.8422 * | 126s
+  ep 21 | shape/xl 9.5096 | label/read 0.5407 | inner 4.8421 * | 125s
+  ep 22 | shape/xl 9.5102 | label/read 0.5422 | inner 4.8416 * | 126s
+  ep 23 | shape/xl 9.5079 | label/read 0.5391 | inner 4.8417   | 125s
+[mine seed 2] best epoch 22, 50.2 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/RBFOX2/HepG2/mine/seed2

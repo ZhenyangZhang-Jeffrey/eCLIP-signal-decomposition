@@ -1,0 +1,10 @@
+QKI HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.943       0.982
+total: Pearson (log)                   0.942       0.975
+total: genes within 2-fold               78%         96%
+profile: window PCC                    0.458       0.179
+profile: per-gene PCC, 100 nt          0.672       0.530
+
+genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503

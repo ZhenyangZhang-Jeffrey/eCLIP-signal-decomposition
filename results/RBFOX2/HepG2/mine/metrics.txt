@@ -1,0 +1,10 @@
+RBFOX2 HepG2, model mine (3 seeds), test genes
+
+                                       model  replicates
+total: Spearman                        0.910       0.967
+total: Pearson (log)                   0.909       0.964
+total: genes within 2-fold               69%         90%
+profile: window PCC                    0.460       0.216
+profile: per-gene PCC, 100 nt          0.684       0.620
+
+genes for totals 2,706; windows 36,278; genes for the per-gene PCC 1,397

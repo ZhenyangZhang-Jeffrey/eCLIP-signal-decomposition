@@ -1,0 +1,33 @@
+{
+ "rbp": "HNRNPK",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 4818625.0,
+ "pre_share": 0.9087173714846117,
+ "pooled": {
+  "c_i": 0.022335847904820037,
+  "c_e": 0.0005749589786474519,
+  "ratio": 38.847724332200976
+ },
+ "median": {
+  "genes": 6807,
+  "c_i": 0.021624933050567036,
+  "c_e": 0.0005589044097119179,
+  "ratio": 42.11753322236287
+ },
+ "ip_vs_input": {
+  "ip_reads": 15417,
+  "ip_pre_fraction": 0.2962962962962963,
+  "input_reads": 23993,
+  "input_pre_fraction": 0.20276747384653857,
+  "odds_ratio": 1.7565971840253998,
+  "paired_introns": 3986
+ },
+ "split_check": {
+  "reads": 1177,
+  "observed_pre_fraction": 0.32795242141036535,
+  "model_pre_fraction": 0.3095989060495486,
+  "gain_over_constant": 0.07944964991181103
+ }
+}

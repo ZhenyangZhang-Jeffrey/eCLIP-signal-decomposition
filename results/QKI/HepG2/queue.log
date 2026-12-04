@@ -1,0 +1,144 @@
+=== 2026-12-04 00:11:37 QKI: download and prep
+QKI / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 6,465,103  rep2 4,012,436  merged 10,477,539  (16s)
+[labels] rep1 99,876  rep2 47,030  SMInput 243,445  (43s)
+[mixing] s = 1.21 (log s = 0.1895), beta = 0.4968, 27,503 junctions, label_delta = -0.065 +0.036 +0.006 +0.028 -0.632  (1s)
+[dataset] genes 13,484 (n_xl >= 100: 7,907), 635.0 Mb, crosslinks 8,009,625, label reads 29,181  (48s)
+=== 2026-12-04 00:13:25 QKI: train mine seeds 0
+=== 2026-12-04 01:09:33 QKI: scripts/evaluate.py --rbp QKI --cell HepG2 --model mine
+QKI HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.943       0.982
+total: Pearson (log)                   0.942       0.975
+total: genes within 2-fold               78%         96%
+profile: window PCC                    0.458       0.179
+profile: per-gene PCC, 100 nt          0.672       0.530
+
+genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/metrics.txt
+=== 2026-12-04 01:10:02 QKI: scripts/ci_ce.py --rbp QKI --cell HepG2 --model mine
+{
+ "rbp": "QKI",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 7532528.0,
+ "pre_share": 0.9143876469995654,
+ "pooled": {
+  "c_i": 0.03513351395059632,
+  "c_e": 0.0008429518766291698,
+  "ratio": 41.67914554160511
+ },
+ "median": {
+  "genes": 7476,
+  "c_i": 0.029051045058888406,
+  "c_e": 0.0008292455589501808,
+  "ratio": 33.565364260304634
+ },
+ "ip_vs_input": {
+  "ip_reads": 30828,
+  "ip_pre_fraction": 0.16254703516283897,
+  "input_reads": 70015,
+  "input_pre_fraction": 0.1197172034564022,
+  "odds_ratio": 1.424970051359777,
+  "paired_introns": 10298
+ },
+ "split_check": {
+  "reads": 4492,
+  "observed_pre_fraction": 0.15405164737310775,
+  "model_pre_fraction": 0.14261792263162262,
+  "gain_over_constant": 0.03695576764684794
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/ci_ce.json
+=== 2026-12-04 01:11:10 QKI: scripts/motifs.py --rbp QKI --cell HepG2 --model mine
+[peaks] 1,822 reproducible intronic peaks in 353 test genes  (6 s)
+  100/1,822 peaks  TISM 0 s  ISM 2 s
+  200/1,822 peaks  TISM 1 s  ISM 4 s
+  300/1,822 peaks  TISM 1 s  ISM 7 s
+  400/1,822 peaks  TISM 1 s  ISM 9 s
+  500/1,822 peaks  TISM 1 s  ISM 11 s
+  600/1,822 peaks  TISM 1 s  ISM 13 s
+  700/1,822 peaks  TISM 2 s  ISM 16 s
+  800/1,822 peaks  TISM 2 s  ISM 18 s
+  900/1,822 peaks  TISM 2 s  ISM 20 s
+  1,000/1,822 peaks  TISM 2 s  ISM 22 s
+  1,100/1,822 peaks  TISM 3 s  ISM 25 s
+  1,200/1,822 peaks  TISM 3 s  ISM 27 s
+  1,300/1,822 peaks  TISM 3 s  ISM 29 s
+  1,400/1,822 peaks  TISM 3 s  ISM 31 s
+  1,500/1,822 peaks  TISM 3 s  ISM 33 s
+  1,600/1,822 peaks  TISM 4 s  ISM 36 s
+  1,700/1,822 peaks  TISM 4 s  ISM 38 s
+  1,800/1,822 peaks  TISM 4 s  ISM 40 s
+[attributions] 1,822 peaks, 1 seeds; TISM 4 s, ISM 41 s; largest crop error 3.8e-06  (53 s)
+2105 extracted pwms from attributions of shape (1822, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+2105 form 9 clusters
+9
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 1
+3 1
+27 1
+30 1
+84 1
+223 1
+236 1
+364 1
+1137 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (3 s)
+9
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 9 cluster motifs against 624 CisBP-RNA motifs  (3 s)
+{
+ "peaks": 1822,
+ "seqlets": 2105,
+ "clusters": 9,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.7725821810990554,
+  "pearson_per_peak_median": 0.8369929541418323,
+  "pearson_per_peak_min": 0.2709019093616478
+ },
+ "top_cluster": {
+  "cluster": 0,
+  "seqlets": 1137,
+  "peaks": 932,
+  "effect": 0.667,
+  "consensus": "CUAAC",
+  "match": "QKI",
+  "evidence": "inferred",
+  "q": 5.58e-11,
+  "tomtom_q": 0.00417,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 8,
+  "clusters_matching_family": 6,
+  "median_proteins_significant_by_drg": 79.0,
+  "median_proteins_significant_by_tomtom": 2.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/
+=== 2026-12-04 01:12:20 QKI mine: done
+=== 2026-12-04 09:50:41 QKI: download and prep
+QKI / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-04 09:50:41 QKI: train supervisor seeds 0

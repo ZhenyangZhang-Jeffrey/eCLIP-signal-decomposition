@@ -1,0 +1,112 @@
+{
+ "rbp": "RBFOX2",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 3,
+ "limit": 0,
+ "peaks": 2035,
+ "genes": 345,
+ "seqlets": 1432,
+ "seqlets_raising_signal": 1319,
+ "peaks_with_seqlet": 1121,
+ "clusters": 18,
+ "clusters_with_2_or_more_seqlets": 17,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.7920598747148854,
+  "pearson_per_peak_median": 0.8598539492462134,
+  "pearson_per_peak_min": 0.3466722724762606
+ },
+ "largest_crop_error": 3.5762786865234375e-06,
+ "family": "RBFOX",
+ "top_cluster": {
+  "cluster": 3,
+  "seqlets": 612,
+  "peaks": 576,
+  "effect": 0.589,
+  "consensus": "GCAUG",
+  "match": "RBFOX2",
+  "evidence": "direct",
+  "q": 3.15e-16,
+  "tomtom_q": 0.00035,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 13,
+  "clusters_matching_family": 7,
+  "median_proteins_significant_by_drg": 115.5,
+  "median_proteins_significant_by_tomtom": 6.0
+ },
+ "peaks_without_family_seqlet": {
+  "peaks": 1033,
+  "share": 0.5076167076167076,
+  "without_any_seqlet": 914,
+  "carry_instead": [
+   {
+    "cluster": 4,
+    "seqlets": 105,
+    "peaks": 102,
+    "effect": 0.177,
+    "consensus": "GGGGGGGGGGG",
+    "match": "EWSR1",
+    "evidence": "direct",
+    "q": 4.88e-13,
+    "tomtom_q": 0.0295,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 55
+   },
+   {
+    "cluster": 1,
+    "seqlets": 130,
+    "peaks": 130,
+    "effect": 0.326,
+    "consensus": "GGGGGG",
+    "match": "RBM24",
+    "evidence": "direct",
+    "q": 1.15e-10,
+    "tomtom_q": 0.0217,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 38
+   },
+   {
+    "cluster": 13,
+    "seqlets": 72,
+    "peaks": 70,
+    "effect": -0.292,
+    "consensus": "UUUUUUU",
+    "match": "SF3B4",
+    "evidence": "inferred",
+    "q": 1.66e-06,
+    "tomtom_q": 0.0186,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 20
+   },
+   {
+    "cluster": 8,
+    "seqlets": 23,
+    "peaks": 23,
+    "effect": 0.273,
+    "consensus": "CCCGGGGG",
+    "match": "RBM4",
+    "evidence": "direct",
+    "q": 4.3e-06,
+    "tomtom_q": 0.000802,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 10
+   },
+   {
+    "cluster": 15,
+    "seqlets": 4,
+    "peaks": 4,
+    "effect": 0.149,
+    "consensus": "UUUU",
+    "match": "SF3B6",
+    "evidence": "inferred",
+    "q": 1.79e-10,
+    "tomtom_q": 0.0476,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 3
+   }
+  ]
+ },
+ "database": "Database Build 2.00 (site footer: 'Last updated: 7-5-2025'; files inside the archives are dated 2025-05-07)"
+}

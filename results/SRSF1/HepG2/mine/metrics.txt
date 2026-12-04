@@ -1,0 +1,10 @@
+SRSF1 HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.913       0.958
+total: Pearson (log)                   0.909       0.955
+total: genes within 2-fold               74%         89%
+profile: window PCC                    0.433       0.172
+profile: per-gene PCC, 100 nt          0.854       0.772
+
+genes for totals 2,706; windows 57,511; genes for the per-gene PCC 1,774

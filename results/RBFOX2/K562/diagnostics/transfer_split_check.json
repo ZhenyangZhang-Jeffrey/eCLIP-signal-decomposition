@@ -1,0 +1,110 @@
+{
+ "mine:source": {
+  "trained_on": "HepG2",
+  "cell": "K562",
+  "model": "mine",
+  "s_beta_from": "source",
+  "s": 1.6494670972201628,
+  "beta": 0.395,
+  "seeds": 3,
+  "genes": 14545,
+  "crosslinks": 10740953.0,
+  "pre_share": 0.839662918857435,
+  "pre_share_of_exon_crosslinks": 0.3718332918575319,
+  "pooled": {
+   "c_i": 0.056719192424611486,
+   "c_e": 0.0062606858020740125,
+   "ratio": 9.059581365003464
+  },
+  "median": {
+   "genes": 9317,
+   "c_i": 0.05094444710207722,
+   "c_e": 0.006936519446987456,
+   "ratio": 7.544060808386337
+  },
+  "split_check": {
+   "reads": 27447,
+   "observed_pre_fraction": 0.18140416074616533,
+   "readout_offsets_target": {
+    "model_pre_fraction": 0.3408514952242509,
+    "gain_over_constant": -0.06003574547652357
+   },
+   "readout_offsets_source": {
+    "model_pre_fraction": 0.3370859925405463,
+    "gain_over_constant": -0.05906891469221354
+   }
+  }
+ },
+ "mine:target": {
+  "trained_on": "HepG2",
+  "cell": "K562",
+  "model": "mine",
+  "s_beta_from": "target",
+  "s": 1.110338833628639,
+  "beta": 0.485,
+  "seeds": 3,
+  "genes": 14545,
+  "crosslinks": 10740953.0,
+  "pre_share": 0.8081180441927412,
+  "pre_share_of_exon_crosslinks": 0.24824715734839475,
+  "pooled": {
+   "c_i": 0.054588337559004635,
+   "c_e": 0.007492419269679368,
+   "ratio": 7.28580924187131
+  },
+  "median": {
+   "genes": 9317,
+   "c_i": 0.04816429404762081,
+   "c_e": 0.008364052901401553,
+   "ratio": 5.889638594326535
+  },
+  "split_check": {
+   "reads": 27447,
+   "observed_pre_fraction": 0.18140416074616533,
+   "readout_offsets_target": {
+    "model_pre_fraction": 0.21874606903803875,
+    "gain_over_constant": 0.005283585042316241
+   },
+   "readout_offsets_source": {
+    "model_pre_fraction": 0.2170622094454111,
+    "gain_over_constant": 0.004470226183436288
+   }
+  }
+ },
+ "supervisor:source": {
+  "trained_on": "HepG2",
+  "cell": "K562",
+  "model": "supervisor",
+  "s_beta_from": "source",
+  "s": 1.6494670972201628,
+  "beta": 0.395,
+  "seeds": 3,
+  "genes": 14545,
+  "crosslinks": 10740953.0,
+  "pre_share": 0.9356134954879348,
+  "pre_share_of_exon_crosslinks": 0.7477473189612223,
+  "pooled": {
+   "c_i": 0.06320064956286792,
+   "c_e": 0.002514101365519041,
+   "ratio": 25.1384651508751
+  },
+  "median": {
+   "genes": 9317,
+   "c_i": 0.059612275303844615,
+   "c_e": 0.0021804576441511823,
+   "ratio": 29.095644656860244
+  },
+  "split_check": {
+   "reads": 27447,
+   "observed_pre_fraction": 0.18140416074616533,
+   "readout_offsets_target": {
+    "model_pre_fraction": 0.7137239451878481,
+    "gain_over_constant": -0.7709744073025029
+   },
+   "readout_offsets_source": {
+    "model_pre_fraction": 0.710246381204208,
+    "gain_over_constant": -0.7594143155894197
+   }
+  }
+ }
+}

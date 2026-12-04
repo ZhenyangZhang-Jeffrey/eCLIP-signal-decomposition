@@ -1,0 +1,30 @@
+{
+ "rbp": "HNRNPL",
+ "cell": "HepG2",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "total": {
+  "model": {
+   "genes": 2706,
+   "spearman": 0.9386820561724453,
+   "pearson_log": 0.9385126701556387,
+   "within_2fold": 0.7316628701594533
+  },
+  "replicates": {
+   "genes": 2706,
+   "spearman": 0.9789770875421696,
+   "pearson_log": 0.9739130509908157,
+   "within_2fold": 0.9021421616358325
+  }
+ },
+ "profile": {
+  "windows": 79825,
+  "window_pcc": 0.4136534075745499,
+  "window_pcc_replicates": 0.14241906318290665,
+  "genes": 1677,
+  "gene_pcc_100nt": 0.7362553588507373,
+  "gene_pcc_100nt_replicates": 0.5742198333605396
+ }
+}

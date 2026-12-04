@@ -1,0 +1,26 @@
+[mine seed 0] train 5,071 genes (352 Mb), inner 1,268; R = 396; parameters 266,002
+  ep  0 | shape/xl 10.5537 | label/read 0.3859 | inner shape/xl 10.6283 label/read 0.3342 near 4.9085 | 138s
+  ep  1 | shape/xl 10.3943 | label/read 0.3803 | inner shape/xl 10.3792 label/read 0.3283 near 4.9105 | 138s
+  ep  2 | shape/xl 10.3514 | label/read 0.3789 | inner shape/xl 10.3179 label/read 0.3265 near 4.9131 | 138s
+  ep  3 | shape/xl 10.3260 | label/read 0.3762 | inner shape/xl 10.2916 label/read 0.3259 near 4.9130 | 138s
+  ep  4 | shape/xl 10.3098 | label/read 0.3761 | inner shape/xl 10.2759 label/read 0.3257 near 4.9114 | 138s
+  ep  5 | shape/xl 10.2936 | label/read 0.3775 | inner shape/xl 10.2659 label/read 0.3259 near 4.9117 | 138s
+  ep  6 | shape/xl 10.2873 | label/read 0.3771 | inner shape/xl 10.2585 label/read 0.3259 near 4.9101 | 138s
+  ep  7 | shape/xl 10.2760 | label/read 0.3773 | inner shape/xl 10.2531 label/read 0.3258 near 4.9088 | 138s
+  ep  8 | shape/xl 10.2705 | label/read 0.3783 | inner shape/xl 10.2490 label/read 0.3255 near 4.9074 | 138s
+  ep  9 | shape/xl 10.2637 | label/read 0.3779 | inner shape/xl 10.2460 label/read 0.3253 near 4.9078 | 138s
+  ep 10 | shape/xl 10.2611 | label/read 0.3753 | inner shape/xl 10.2435 label/read 0.3252 near 4.9067 | 138s
+  ep 11 | shape/xl 10.2560 | label/read 0.3745 | inner shape/xl 10.2414 label/read 0.3253 near 4.9070 | 139s
+  ep 12 | shape/xl 10.2468 | label/read 0.3763 | inner shape/xl 10.2398 label/read 0.3251 near 4.9062 | 138s
+  ep 13 | shape/xl 10.2413 | label/read 0.3763 | inner shape/xl 10.2384 label/read 0.3249 near 4.9059 | 138s
+  ep 14 | shape/xl 10.2424 | label/read 0.3752 | inner shape/xl 10.2370 label/read 0.3247 near 4.9053 | 138s
+  ep 15 | shape/xl 10.2368 | label/read 0.3773 | inner shape/xl 10.2361 label/read 0.3244 near 4.9049 | 138s
+  ep 16 | shape/xl 10.2338 | label/read 0.3762 | inner shape/xl 10.2351 label/read 0.3245 near 4.9046 | 138s
+  ep 17 | shape/xl 10.2297 | label/read 0.3741 | inner shape/xl 10.2345 label/read 0.3245 near 4.9045 | 138s
+  ep 18 | shape/xl 10.2267 | label/read 0.3755 | inner shape/xl 10.2342 label/read 0.3245 near 4.9038 | 138s
+  ep 19 | shape/xl 10.2238 | label/read 0.3763 | inner shape/xl 10.2339 label/read 0.3245 near 4.9040 | 139s
+  ep 20 | shape/xl 10.2233 | label/read 0.3750 | inner shape/xl 10.2336 label/read 0.3246 near 4.9040 | 138s
+  ep 21 | shape/xl 10.2203 | label/read 0.3748 | inner shape/xl 10.2335 label/read 0.3246 near 4.9038 | 138s
+  ep 22 | shape/xl 10.2193 | label/read 0.3759 | inner shape/xl 10.2334 label/read 0.3246 near 4.9033 | 138s
+  ep 23 | shape/xl 10.2187 | label/read 0.3737 | inner shape/xl 10.2331 label/read 0.3245 near 4.9030 | 138s
+[mine seed 0] 24 epochs, 55.4 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/seed0

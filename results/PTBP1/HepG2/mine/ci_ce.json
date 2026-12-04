@@ -1,0 +1,33 @@
+{
+ "rbp": "PTBP1",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 7664269.0,
+ "pre_share": 0.8429976927258549,
+ "pooled": {
+  "c_i": 0.03295699521677093,
+  "c_e": 0.0015729045457170685,
+  "ratio": 20.952953125166427
+ },
+ "median": {
+  "genes": 8338,
+  "c_i": 0.028179819736814597,
+  "c_e": 0.001731572148373784,
+  "ratio": 15.802261116443951
+ },
+ "ip_vs_input": {
+  "ip_reads": 85568,
+  "ip_pre_fraction": 0.22510751682872102,
+  "input_reads": 39864,
+  "input_pre_fraction": 0.23570138470800722,
+  "odds_ratio": 0.9615692447428356,
+  "paired_introns": 14300
+ },
+ "split_check": {
+  "reads": 11619,
+  "observed_pre_fraction": 0.22919356226869783,
+  "model_pre_fraction": 0.2556279439654022,
+  "gain_over_constant": 0.029794526051905024
+ }
+}

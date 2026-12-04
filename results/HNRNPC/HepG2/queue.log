@@ -1,0 +1,593 @@
+=== 2026-12-03 14:30:05 HNRNPC: download and prep
+HNRNPC / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-03 14:30:05 HNRNPC: train mine seeds 0
+=== 2026-12-03 15:31:13 HNRNPC: scripts/evaluate.py --rbp HNRNPC --cell HepG2 --model mine
+HNRNPC HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.947       0.978
+total: Pearson (log)                   0.946       0.976
+total: genes within 2-fold               75%         91%
+profile: window PCC                    0.581       0.281
+profile: per-gene PCC, 100 nt          0.621       0.654
+
+genes for totals 2,706; windows 164,022; genes for the per-gene PCC 1,906
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/metrics.txt
+=== 2026-12-03 15:31:53 HNRNPC: scripts/ci_ce.py --rbp HNRNPC --cell HepG2 --model mine
+{
+ "rbp": "HNRNPC",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 18332934.0,
+ "pre_share": 0.9545217948367849,
+ "pooled": {
+  "c_i": 0.08926234829159264,
+  "c_e": 0.0010898353361915463,
+  "ratio": 81.90443576872988
+ },
+ "median": {
+  "genes": 9302,
+  "c_i": 0.0717305148836333,
+  "c_e": 0.001108091268550486,
+  "ratio": 64.39726904227
+ },
+ "ip_vs_input": {
+  "ip_reads": 23642,
+  "ip_pre_fraction": 0.340876406395398,
+  "input_reads": 47781,
+  "input_pre_fraction": 0.1539733366819447,
+  "odds_ratio": 2.3826782436534373,
+  "paired_introns": 7590
+ },
+ "split_check": {
+  "reads": 2929,
+  "observed_pre_fraction": 0.33458518265619663,
+  "model_pre_fraction": 0.14344943910075406,
+  "gain_over_constant": -0.1088116231006101
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/ci_ce.json
+=== 2026-12-03 15:33:02 HNRNPC: scripts/motifs.py --rbp HNRNPC --cell HepG2 --model mine
+[peaks] 7,768 reproducible intronic peaks in 935 test genes  (8 s)
+  100/7,768 peaks  TISM 0 s  ISM 2 s
+  200/7,768 peaks  TISM 0 s  ISM 4 s
+  300/7,768 peaks  TISM 1 s  ISM 7 s
+  400/7,768 peaks  TISM 1 s  ISM 9 s
+  500/7,768 peaks  TISM 1 s  ISM 11 s
+  600/7,768 peaks  TISM 1 s  ISM 13 s
+  700/7,768 peaks  TISM 2 s  ISM 15 s
+  800/7,768 peaks  TISM 2 s  ISM 18 s
+  900/7,768 peaks  TISM 2 s  ISM 20 s
+  1,000/7,768 peaks  TISM 2 s  ISM 22 s
+  1,100/7,768 peaks  TISM 2 s  ISM 24 s
+  1,200/7,768 peaks  TISM 3 s  ISM 27 s
+  1,300/7,768 peaks  TISM 3 s  ISM 29 s
+  1,400/7,768 peaks  TISM 3 s  ISM 31 s
+  1,500/7,768 peaks  TISM 3 s  ISM 33 s
+  1,600/7,768 peaks  TISM 4 s  ISM 36 s
+  1,700/7,768 peaks  TISM 4 s  ISM 38 s
+  1,800/7,768 peaks  TISM 4 s  ISM 40 s
+  1,900/7,768 peaks  TISM 4 s  ISM 42 s
+  2,000/7,768 peaks  TISM 4 s  ISM 45 s
+  2,100/7,768 peaks  TISM 5 s  ISM 47 s
+  2,200/7,768 peaks  TISM 5 s  ISM 49 s
+  2,300/7,768 peaks  TISM 5 s  ISM 51 s
+  2,400/7,768 peaks  TISM 5 s  ISM 54 s
+  2,500/7,768 peaks  TISM 5 s  ISM 56 s
+  2,600/7,768 peaks  TISM 6 s  ISM 58 s
+  2,700/7,768 peaks  TISM 6 s  ISM 60 s
+  2,800/7,768 peaks  TISM 6 s  ISM 63 s
+  2,900/7,768 peaks  TISM 6 s  ISM 65 s
+  3,000/7,768 peaks  TISM 7 s  ISM 67 s
+  3,100/7,768 peaks  TISM 7 s  ISM 69 s
+  3,200/7,768 peaks  TISM 7 s  ISM 72 s
+  3,300/7,768 peaks  TISM 7 s  ISM 74 s
+  3,400/7,768 peaks  TISM 7 s  ISM 76 s
+  3,500/7,768 peaks  TISM 8 s  ISM 78 s
+  3,600/7,768 peaks  TISM 8 s  ISM 81 s
+  3,700/7,768 peaks  TISM 8 s  ISM 83 s
+  3,800/7,768 peaks  TISM 8 s  ISM 85 s
+  3,900/7,768 peaks  TISM 9 s  ISM 87 s
+  4,000/7,768 peaks  TISM 9 s  ISM 90 s
+  4,100/7,768 peaks  TISM 9 s  ISM 92 s
+  4,200/7,768 peaks  TISM 9 s  ISM 94 s
+  4,300/7,768 peaks  TISM 9 s  ISM 96 s
+  4,400/7,768 peaks  TISM 10 s  ISM 98 s
+  4,500/7,768 peaks  TISM 10 s  ISM 101 s
+  4,600/7,768 peaks  TISM 10 s  ISM 103 s
+  4,700/7,768 peaks  TISM 10 s  ISM 105 s
+  4,800/7,768 peaks  TISM 10 s  ISM 107 s
+  4,900/7,768 peaks  TISM 11 s  ISM 110 s
+  5,000/7,768 peaks  TISM 11 s  ISM 112 s
+  5,100/7,768 peaks  TISM 11 s  ISM 114 s
+  5,200/7,768 peaks  TISM 11 s  ISM 116 s
+  5,300/7,768 peaks  TISM 12 s  ISM 119 s
+  5,400/7,768 peaks  TISM 12 s  ISM 121 s
+  5,500/7,768 peaks  TISM 12 s  ISM 123 s
+  5,600/7,768 peaks  TISM 12 s  ISM 125 s
+  5,700/7,768 peaks  TISM 12 s  ISM 128 s
+  5,800/7,768 peaks  TISM 13 s  ISM 130 s
+  5,900/7,768 peaks  TISM 13 s  ISM 132 s
+  6,000/7,768 peaks  TISM 13 s  ISM 134 s
+  6,100/7,768 peaks  TISM 13 s  ISM 136 s
+  6,200/7,768 peaks  TISM 14 s  ISM 139 s
+  6,300/7,768 peaks  TISM 14 s  ISM 141 s
+  6,400/7,768 peaks  TISM 14 s  ISM 143 s
+  6,500/7,768 peaks  TISM 14 s  ISM 145 s
+  6,600/7,768 peaks  TISM 14 s  ISM 148 s
+  6,700/7,768 peaks  TISM 15 s  ISM 150 s
+  6,800/7,768 peaks  TISM 15 s  ISM 152 s
+  6,900/7,768 peaks  TISM 15 s  ISM 154 s
+  7,000/7,768 peaks  TISM 15 s  ISM 157 s
+  7,100/7,768 peaks  TISM 15 s  ISM 159 s
+  7,200/7,768 peaks  TISM 16 s  ISM 161 s
+  7,300/7,768 peaks  TISM 16 s  ISM 163 s
+  7,400/7,768 peaks  TISM 16 s  ISM 166 s
+  7,500/7,768 peaks  TISM 16 s  ISM 168 s
+  7,600/7,768 peaks  TISM 17 s  ISM 170 s
+  7,700/7,768 peaks  TISM 17 s  ISM 172 s
+[attributions] 7,768 peaks, 1 seeds; TISM 17 s, ISM 174 s; largest crop error 2.9e-06  (211 s)
+7201 extracted pwms from attributions of shape (7768, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (4 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+7201 form 6 clusters
+6
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+9 1
+15 1
+38 1
+41 1
+766 1
+6332 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (15 s)
+6
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 6 cluster motifs against 624 CisBP-RNA motifs  (3 s)
+{
+ "peaks": 7768,
+ "seqlets": 7201,
+ "clusters": 6,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.9467312956293205,
+  "pearson_per_peak_median": 0.9523575904916786,
+  "pearson_per_peak_min": 0.79555902224042
+ },
+ "top_cluster": {
+  "cluster": 2,
+  "seqlets": 6332,
+  "peaks": 5255,
+  "effect": 0.394,
+  "consensus": "UUU",
+  "match": "HNRNPC",
+  "evidence": "direct",
+  "q": 5.95e-06,
+  "tomtom_q": 0.0524,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 5,
+  "clusters_matching_family": 1,
+  "median_proteins_significant_by_drg": 117.5,
+  "median_proteins_significant_by_tomtom": 1.5
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/
+=== 2026-12-03 15:37:07 HNRNPC mine: done
+HNRNPC HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.894       0.978
+total: Pearson (log)                   0.900       0.976
+total: genes within 2-fold               60%         91%
+profile: window PCC                    0.620       0.281
+profile: per-gene PCC, 100 nt          0.754       0.654
+
+genes for totals 2,706; windows 164,022; genes for the per-gene PCC 1,906
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/supervisor/metrics.txt
+{
+ "rbp": "HNRNPC",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 1,
+ "crosslinks": 18332934.0,
+ "pre_share": 0.9881179058721743,
+ "pooled": {
+  "c_i": 0.09240409715547974,
+  "c_e": 0.00028474136131767877,
+  "ratio": 324.5194050062394
+ },
+ "median": {
+  "genes": 9302,
+  "c_i": 0.07701600466440281,
+  "c_e": 0.0002804335746032455,
+  "ratio": 273.4725554637272
+ },
+ "ip_vs_input": {
+  "ip_reads": 23642,
+  "ip_pre_fraction": 0.340876406395398,
+  "input_reads": 47781,
+  "input_pre_fraction": 0.1539733366819447,
+  "odds_ratio": 2.3826782436534373,
+  "paired_introns": 7590
+ },
+ "trained_constants": {
+  "c_i": 0.09360688094679048,
+  "c_e": 0.00035522301914170384,
+  "b": 0.3285135392920857,
+  "ratio": 263.51580810546875
+ },
+ "split_check": {
+  "reads": 2929,
+  "observed_pre_fraction": 0.33458518265619663,
+  "model_pre_fraction": 0.6347478479050072,
+  "gain_over_constant": -0.26913884973362734
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/supervisor/ci_ce.json
+[peaks] 7,768 reproducible intronic peaks in 935 test genes  (8 s)
+  100/7,768 peaks  TISM 0 s  ISM 2 s
+  200/7,768 peaks  TISM 0 s  ISM 4 s
+  300/7,768 peaks  TISM 1 s  ISM 7 s
+  400/7,768 peaks  TISM 1 s  ISM 9 s
+  500/7,768 peaks  TISM 1 s  ISM 11 s
+  600/7,768 peaks  TISM 1 s  ISM 13 s
+  700/7,768 peaks  TISM 2 s  ISM 16 s
+  800/7,768 peaks  TISM 2 s  ISM 18 s
+  900/7,768 peaks  TISM 2 s  ISM 20 s
+  1,000/7,768 peaks  TISM 2 s  ISM 22 s
+  1,100/7,768 peaks  TISM 3 s  ISM 25 s
+  1,200/7,768 peaks  TISM 3 s  ISM 27 s
+  1,300/7,768 peaks  TISM 3 s  ISM 29 s
+  1,400/7,768 peaks  TISM 3 s  ISM 31 s
+  1,500/7,768 peaks  TISM 3 s  ISM 34 s
+  1,600/7,768 peaks  TISM 4 s  ISM 36 s
+  1,700/7,768 peaks  TISM 4 s  ISM 38 s
+  1,800/7,768 peaks  TISM 4 s  ISM 40 s
+  1,900/7,768 peaks  TISM 4 s  ISM 43 s
+  2,000/7,768 peaks  TISM 5 s  ISM 45 s
+  2,100/7,768 peaks  TISM 5 s  ISM 47 s
+  2,200/7,768 peaks  TISM 5 s  ISM 49 s
+  2,300/7,768 peaks  TISM 5 s  ISM 52 s
+  2,400/7,768 peaks  TISM 5 s  ISM 54 s
+  2,500/7,768 peaks  TISM 6 s  ISM 56 s
+  2,600/7,768 peaks  TISM 6 s  ISM 58 s
+  2,700/7,768 peaks  TISM 6 s  ISM 60 s
+  2,800/7,768 peaks  TISM 6 s  ISM 63 s
+  2,900/7,768 peaks  TISM 7 s  ISM 65 s
+  3,000/7,768 peaks  TISM 7 s  ISM 67 s
+  3,100/7,768 peaks  TISM 7 s  ISM 69 s
+  3,200/7,768 peaks  TISM 7 s  ISM 72 s
+  3,300/7,768 peaks  TISM 7 s  ISM 74 s
+  3,400/7,768 peaks  TISM 8 s  ISM 76 s
+  3,500/7,768 peaks  TISM 8 s  ISM 78 s
+  3,600/7,768 peaks  TISM 8 s  ISM 81 s
+  3,700/7,768 peaks  TISM 8 s  ISM 83 s
+  3,800/7,768 peaks  TISM 9 s  ISM 85 s
+  3,900/7,768 peaks  TISM 9 s  ISM 87 s
+  4,000/7,768 peaks  TISM 9 s  ISM 90 s
+  4,100/7,768 peaks  TISM 9 s  ISM 92 s
+  4,200/7,768 peaks  TISM 10 s  ISM 94 s
+  4,300/7,768 peaks  TISM 10 s  ISM 96 s
+  4,400/7,768 peaks  TISM 10 s  ISM 99 s
+  4,500/7,768 peaks  TISM 10 s  ISM 101 s
+  4,600/7,768 peaks  TISM 10 s  ISM 103 s
+  4,700/7,768 peaks  TISM 11 s  ISM 105 s
+  4,800/7,768 peaks  TISM 11 s  ISM 108 s
+  4,900/7,768 peaks  TISM 11 s  ISM 110 s
+  5,000/7,768 peaks  TISM 11 s  ISM 112 s
+  5,100/7,768 peaks  TISM 12 s  ISM 114 s
+  5,200/7,768 peaks  TISM 12 s  ISM 117 s
+  5,300/7,768 peaks  TISM 12 s  ISM 119 s
+  5,400/7,768 peaks  TISM 12 s  ISM 121 s
+  5,500/7,768 peaks  TISM 12 s  ISM 123 s
+  5,600/7,768 peaks  TISM 13 s  ISM 126 s
+  5,700/7,768 peaks  TISM 13 s  ISM 128 s
+  5,800/7,768 peaks  TISM 13 s  ISM 130 s
+  5,900/7,768 peaks  TISM 13 s  ISM 132 s
+  6,000/7,768 peaks  TISM 14 s  ISM 135 s
+  6,100/7,768 peaks  TISM 14 s  ISM 137 s
+  6,200/7,768 peaks  TISM 14 s  ISM 139 s
+  6,300/7,768 peaks  TISM 14 s  ISM 141 s
+  6,400/7,768 peaks  TISM 14 s  ISM 143 s
+  6,500/7,768 peaks  TISM 15 s  ISM 146 s
+  6,600/7,768 peaks  TISM 15 s  ISM 148 s
+  6,700/7,768 peaks  TISM 15 s  ISM 150 s
+  6,800/7,768 peaks  TISM 15 s  ISM 153 s
+  6,900/7,768 peaks  TISM 16 s  ISM 155 s
+  7,000/7,768 peaks  TISM 16 s  ISM 157 s
+  7,100/7,768 peaks  TISM 16 s  ISM 159 s
+  7,200/7,768 peaks  TISM 16 s  ISM 162 s
+  7,300/7,768 peaks  TISM 17 s  ISM 164 s
+  7,400/7,768 peaks  TISM 17 s  ISM 166 s
+  7,500/7,768 peaks  TISM 17 s  ISM 168 s
+  7,600/7,768 peaks  TISM 17 s  ISM 171 s
+  7,700/7,768 peaks  TISM 17 s  ISM 173 s
+[attributions] 7,768 peaks, 1 seeds; TISM 18 s, ISM 174 s; largest crop error 2.4e-06  (213 s)
+5385 extracted pwms from attributions of shape (7768, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (4 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+5385 form 67 clusters
+67
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 3
+2 7
+3 9
+4 8
+5 6
+6 3
+8 1
+9 2
+11 2
+13 1
+14 1
+16 1
+18 1
+19 1
+20 2
+22 1
+23 1
+24 1
+26 2
+27 1
+28 1
+30 1
+33 1
+40 1
+50 1
+58 1
+67 1
+87 1
+145 1
+260 1
+585 1
+840 1
+2722 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (10 s)
+67
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/supervisor/motifs/clusters_pfm.meme
+[matches] 67 cluster motifs against 624 CisBP-RNA motifs  (13 s)
+{
+ "peaks": 7768,
+ "seqlets": 5385,
+ "clusters": 67,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8263131474422987,
+  "pearson_per_peak_median": 0.884719063477967,
+  "pearson_per_peak_min": 0.37835458639340763
+ },
+ "top_cluster": {
+  "cluster": 42,
+  "seqlets": 2722,
+  "peaks": 2362,
+  "effect": 0.455,
+  "consensus": "UUU",
+  "match": "HNRNPC",
+  "evidence": "direct",
+  "q": 5.97e-06,
+  "tomtom_q": 0.0524,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 25,
+  "clusters_matching_family": 7,
+  "median_proteins_significant_by_drg": 97.0,
+  "median_proteins_significant_by_tomtom": 0.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/supervisor/motifs/
+=== 2026-12-03 17:13:14 HNRNPC mine: redo with the last-epoch weights (checkpoint rule changed to last epoch)
+=== 2026-12-03 17:13:14 HNRNPC: scripts/evaluate.py --rbp HNRNPC --cell HepG2 --model mine
+HNRNPC HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.948       0.978
+total: Pearson (log)                   0.948       0.976
+total: genes within 2-fold               75%         91%
+profile: window PCC                    0.620       0.281
+profile: per-gene PCC, 100 nt          0.749       0.654
+
+genes for totals 2,706; windows 164,022; genes for the per-gene PCC 1,906
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/metrics.txt
+=== 2026-12-03 17:13:53 HNRNPC: scripts/ci_ce.py --rbp HNRNPC --cell HepG2 --model mine
+{
+ "rbp": "HNRNPC",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 18332934.0,
+ "pre_share": 0.9553449655946388,
+ "pooled": {
+  "c_i": 0.08933932731427024,
+  "c_e": 0.001070108951291155,
+  "ratio": 83.4861975563111
+ },
+ "median": {
+  "genes": 9302,
+  "c_i": 0.07185017410125943,
+  "c_e": 0.0010651221934353263,
+  "ratio": 66.91790252961633
+ },
+ "ip_vs_input": {
+  "ip_reads": 23642,
+  "ip_pre_fraction": 0.340876406395398,
+  "input_reads": 47781,
+  "input_pre_fraction": 0.1539733366819447,
+  "odds_ratio": 2.3826782436534373,
+  "paired_introns": 7590
+ },
+ "split_check": {
+  "reads": 2929,
+  "observed_pre_fraction": 0.33458518265619663,
+  "model_pre_fraction": 0.21877406471527527,
+  "gain_over_constant": -0.02685007646441462
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/ci_ce.json
+=== 2026-12-03 17:15:02 HNRNPC: scripts/motifs.py --rbp HNRNPC --cell HepG2 --model mine
+[peaks] 7,768 reproducible intronic peaks in 935 test genes  (8 s)
+  100/7,768 peaks  TISM 0 s  ISM 2 s
+  200/7,768 peaks  TISM 0 s  ISM 4 s
+  300/7,768 peaks  TISM 1 s  ISM 7 s
+  400/7,768 peaks  TISM 1 s  ISM 9 s
+  500/7,768 peaks  TISM 1 s  ISM 11 s
+  600/7,768 peaks  TISM 1 s  ISM 13 s
+  700/7,768 peaks  TISM 2 s  ISM 15 s
+  800/7,768 peaks  TISM 2 s  ISM 18 s
+  900/7,768 peaks  TISM 2 s  ISM 20 s
+  1,000/7,768 peaks  TISM 2 s  ISM 22 s
+  1,100/7,768 peaks  TISM 2 s  ISM 24 s
+  1,200/7,768 peaks  TISM 3 s  ISM 27 s
+  1,300/7,768 peaks  TISM 3 s  ISM 29 s
+  1,400/7,768 peaks  TISM 3 s  ISM 31 s
+  1,500/7,768 peaks  TISM 3 s  ISM 33 s
+  1,600/7,768 peaks  TISM 4 s  ISM 35 s
+  1,700/7,768 peaks  TISM 4 s  ISM 38 s
+  1,800/7,768 peaks  TISM 4 s  ISM 40 s
+  1,900/7,768 peaks  TISM 4 s  ISM 42 s
+  2,000/7,768 peaks  TISM 4 s  ISM 44 s
+  2,100/7,768 peaks  TISM 5 s  ISM 47 s
+  2,200/7,768 peaks  TISM 5 s  ISM 49 s
+  2,300/7,768 peaks  TISM 5 s  ISM 51 s
+  2,400/7,768 peaks  TISM 5 s  ISM 53 s
+  2,500/7,768 peaks  TISM 6 s  ISM 55 s
+  2,600/7,768 peaks  TISM 6 s  ISM 58 s
+  2,700/7,768 peaks  TISM 6 s  ISM 60 s
+  2,800/7,768 peaks  TISM 6 s  ISM 62 s
+  2,900/7,768 peaks  TISM 6 s  ISM 64 s
+  3,000/7,768 peaks  TISM 7 s  ISM 67 s
+  3,100/7,768 peaks  TISM 7 s  ISM 69 s
+  3,200/7,768 peaks  TISM 7 s  ISM 71 s
+  3,300/7,768 peaks  TISM 7 s  ISM 73 s
+  3,400/7,768 peaks  TISM 7 s  ISM 75 s
+  3,500/7,768 peaks  TISM 8 s  ISM 78 s
+  3,600/7,768 peaks  TISM 8 s  ISM 80 s
+  3,700/7,768 peaks  TISM 8 s  ISM 82 s
+  3,800/7,768 peaks  TISM 8 s  ISM 84 s
+  3,900/7,768 peaks  TISM 9 s  ISM 86 s
+  4,000/7,768 peaks  TISM 9 s  ISM 89 s
+  4,100/7,768 peaks  TISM 9 s  ISM 91 s
+  4,200/7,768 peaks  TISM 9 s  ISM 93 s
+  4,300/7,768 peaks  TISM 9 s  ISM 95 s
+  4,400/7,768 peaks  TISM 10 s  ISM 98 s
+  4,500/7,768 peaks  TISM 10 s  ISM 100 s
+  4,600/7,768 peaks  TISM 10 s  ISM 102 s
+  4,700/7,768 peaks  TISM 10 s  ISM 104 s
+  4,800/7,768 peaks  TISM 11 s  ISM 107 s
+  4,900/7,768 peaks  TISM 11 s  ISM 109 s
+  5,000/7,768 peaks  TISM 11 s  ISM 111 s
+  5,100/7,768 peaks  TISM 11 s  ISM 113 s
+  5,200/7,768 peaks  TISM 11 s  ISM 116 s
+  5,300/7,768 peaks  TISM 12 s  ISM 118 s
+  5,400/7,768 peaks  TISM 12 s  ISM 120 s
+  5,500/7,768 peaks  TISM 12 s  ISM 122 s
+  5,600/7,768 peaks  TISM 12 s  ISM 124 s
+  5,700/7,768 peaks  TISM 13 s  ISM 127 s
+  5,800/7,768 peaks  TISM 13 s  ISM 129 s
+  5,900/7,768 peaks  TISM 13 s  ISM 131 s
+  6,000/7,768 peaks  TISM 13 s  ISM 133 s
+  6,100/7,768 peaks  TISM 13 s  ISM 136 s
+  6,200/7,768 peaks  TISM 14 s  ISM 138 s
+  6,300/7,768 peaks  TISM 14 s  ISM 140 s
+  6,400/7,768 peaks  TISM 14 s  ISM 142 s
+  6,500/7,768 peaks  TISM 14 s  ISM 145 s
+  6,600/7,768 peaks  TISM 14 s  ISM 147 s
+  6,700/7,768 peaks  TISM 15 s  ISM 149 s
+  6,800/7,768 peaks  TISM 15 s  ISM 151 s
+  6,900/7,768 peaks  TISM 15 s  ISM 153 s
+  7,000/7,768 peaks  TISM 15 s  ISM 156 s
+  7,100/7,768 peaks  TISM 16 s  ISM 158 s
+  7,200/7,768 peaks  TISM 16 s  ISM 160 s
+  7,300/7,768 peaks  TISM 16 s  ISM 162 s
+  7,400/7,768 peaks  TISM 16 s  ISM 165 s
+  7,500/7,768 peaks  TISM 16 s  ISM 167 s
+  7,600/7,768 peaks  TISM 17 s  ISM 169 s
+  7,700/7,768 peaks  TISM 17 s  ISM 171 s
+[attributions] 7,768 peaks, 1 seeds; TISM 17 s, ISM 173 s; largest crop error 2.9e-06  (209 s)
+5365 extracted pwms from attributions of shape (7768, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (4 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+5365 form 63 clusters
+63
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 1
+2 8
+3 3
+4 7
+5 2
+6 3
+7 4
+8 5
+10 2
+12 1
+14 4
+15 2
+16 1
+17 1
+18 1
+20 1
+22 2
+25 1
+31 1
+33 1
+38 1
+40 1
+42 1
+48 1
+78 1
+80 1
+141 1
+152 1
+759 1
+1107 1
+1114 1
+1294 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (10 s)
+63
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 63 cluster motifs against 624 CisBP-RNA motifs  (13 s)
+{
+ "peaks": 7768,
+ "seqlets": 5365,
+ "clusters": 63,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8287565998993658,
+  "pearson_per_peak_median": 0.8833456901125916,
+  "pearson_per_peak_min": 0.38083735825621035
+ },
+ "top_cluster": {
+  "cluster": 15,
+  "seqlets": 1294,
+  "peaks": 1212,
+  "effect": 0.422,
+  "consensus": "UUUU",
+  "match": "HNRNPC",
+  "evidence": "inferred",
+  "q": 9.22e-09,
+  "tomtom_q": 0.00373,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 22,
+  "clusters_matching_family": 8,
+  "median_proteins_significant_by_drg": 105.0,
+  "median_proteins_significant_by_tomtom": 0.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/motifs/
+=== 2026-12-03 17:19:11 HNRNPC mine: redone
+=== 2026-12-03 17:19:11 PAUSE removed, batch continues with the remaining proteins
+=== 2026-12-04 03:13:43 HNRNPC supervisor: complete, skipped

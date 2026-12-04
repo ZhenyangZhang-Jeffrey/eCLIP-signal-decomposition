@@ -1,0 +1,10 @@
+PABPN1 HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.881       0.964
+total: Pearson (log)                   0.882       0.960
+total: genes within 2-fold               65%         91%
+profile: window PCC                    0.377       0.145
+profile: per-gene PCC, 100 nt          0.718       0.557
+
+genes for totals 2,706; windows 29,894; genes for the per-gene PCC 1,523

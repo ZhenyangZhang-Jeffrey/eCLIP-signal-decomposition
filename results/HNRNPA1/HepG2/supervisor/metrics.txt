@@ -1,0 +1,10 @@
+HNRNPA1 HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.902       0.977
+total: Pearson (log)                   0.914       0.973
+total: genes within 2-fold               66%         93%
+profile: window PCC                    0.474       0.188
+profile: per-gene PCC, 100 nt          0.709       0.557
+
+genes for totals 2,706; windows 116,381; genes for the per-gene PCC 1,955

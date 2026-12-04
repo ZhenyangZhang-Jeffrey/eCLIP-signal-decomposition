@@ -1,0 +1,130 @@
+=== 2026-12-04 02:16:39 PCBP2: download and prep
+PCBP2 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 5,504,068  rep2 3,123,708  merged 8,627,776  (12s)
+[labels] rep1 101,727  rep2 34,830  SMInput 144,311  (37s)
+[mixing] s = 1.31 (log s = 0.2687), beta = 0.4766, 18,389 junctions, label_delta = +0.040 +0.037 +0.015 -0.058 -0.613  (1s)
+[dataset] genes 13,484 (n_xl >= 100: 7,701), 635.0 Mb, crosslinks 6,500,746, label reads 29,144  (47s)
+=== 2026-12-04 02:18:16 PCBP2: train mine seeds 0
+=== 2026-12-04 03:11:10 PCBP2: scripts/evaluate.py --rbp PCBP2 --cell HepG2 --model mine
+PCBP2 HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.931       0.965
+total: Pearson (log)                   0.931       0.960
+total: genes within 2-fold               76%         87%
+profile: window PCC                    0.444       0.180
+profile: per-gene PCC, 100 nt          0.779       0.679
+
+genes for totals 2,706; windows 35,835; genes for the per-gene PCC 1,455
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/metrics.txt
+=== 2026-12-04 03:11:37 PCBP2: scripts/ci_ce.py --rbp PCBP2 --cell HepG2 --model mine
+{
+ "rbp": "PCBP2",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 5939208.0,
+ "pre_share": 0.7533013682889367,
+ "pooled": {
+  "c_i": 0.022821688606714557,
+  "c_e": 0.0019152297074602903,
+  "ratio": 11.91590153276052
+ },
+ "median": {
+  "genes": 7231,
+  "c_i": 0.021479662664527933,
+  "c_e": 0.001069099351446191,
+  "ratio": 21.640030771423827
+ },
+ "ip_vs_input": {
+  "ip_reads": 26669,
+  "ip_pre_fraction": 0.12823877910682815,
+  "input_reads": 36435,
+  "input_pre_fraction": 0.13846576094414711,
+  "odds_ratio": 1.1510982865909285,
+  "paired_introns": 5470
+ },
+ "split_check": {
+  "reads": 4518,
+  "observed_pre_fraction": 0.10624169986719788,
+  "model_pre_fraction": 0.18363045404704398,
+  "gain_over_constant": 0.011973837877634175
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/ci_ce.json
+=== 2026-12-04 03:12:45 PCBP2: scripts/motifs.py --rbp PCBP2 --cell HepG2 --model mine
+[peaks] 1,256 reproducible intronic peaks in 239 test genes  (6 s)
+  100/1,256 peaks  TISM 0 s  ISM 2 s
+  200/1,256 peaks  TISM 1 s  ISM 4 s
+  300/1,256 peaks  TISM 1 s  ISM 7 s
+  400/1,256 peaks  TISM 1 s  ISM 9 s
+  500/1,256 peaks  TISM 1 s  ISM 11 s
+  600/1,256 peaks  TISM 1 s  ISM 13 s
+  700/1,256 peaks  TISM 2 s  ISM 15 s
+  800/1,256 peaks  TISM 2 s  ISM 18 s
+  900/1,256 peaks  TISM 2 s  ISM 20 s
+  1,000/1,256 peaks  TISM 2 s  ISM 22 s
+  1,100/1,256 peaks  TISM 2 s  ISM 24 s
+  1,200/1,256 peaks  TISM 3 s  ISM 27 s
+[attributions] 1,256 peaks, 1 seeds; TISM 3 s, ISM 28 s; largest crop error 1.9e-06  (37 s)
+771 extracted pwms from attributions of shape (1256, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+771 form 16 clusters
+16
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 2
+3 1
+4 2
+5 1
+15 1
+18 1
+32 1
+36 1
+55 1
+57 1
+90 1
+113 1
+137 1
+200 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (3 s)
+16
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 16 cluster motifs against 624 CisBP-RNA motifs  (5 s)
+{
+ "peaks": 1256,
+ "seqlets": 771,
+ "clusters": 16,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8424463801372623,
+  "pearson_per_peak_median": 0.8510095873198109,
+  "pearson_per_peak_min": 0.3999709296501132
+ },
+ "top_cluster": {
+  "cluster": 2,
+  "seqlets": 200,
+  "peaks": 160,
+  "effect": -0.0585,
+  "consensus": "CCCCCCCCCC",
+  "match": "PCBP2",
+  "evidence": "direct",
+  "q": 6.63e-08,
+  "tomtom_q": 0.00961,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 12,
+  "clusters_matching_family": 6,
+  "median_proteins_significant_by_drg": 92.0,
+  "median_proteins_significant_by_tomtom": 5.5
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/motifs/
+=== 2026-12-04 03:13:41 PCBP2 mine: done

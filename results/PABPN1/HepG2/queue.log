@@ -1,0 +1,219 @@
+=== 2026-12-03 22:20:36 PABPN1: download and prep
+PABPN1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 3,619,637  rep2 3,327,018  merged 6,946,655  (9s)
+[labels] rep1 257,252  rep2 266,350  SMInput 141,451  (26s)
+[mixing] s = 1.04 (log s = 0.0375), beta = 0.4721, 18,514 junctions, label_delta = -0.323 +0.126 +0.248 +0.032 -0.509  (1s)
+[dataset] genes 13,484 (n_xl >= 100: 8,025), 635.0 Mb, crosslinks 5,432,677, label reads 127,759  (48s)
+=== 2026-12-03 22:22:00 PABPN1: train mine seeds 0
+=== 2026-12-03 23:14:27 PABPN1: scripts/evaluate.py --rbp PABPN1 --cell HepG2 --model mine
+PABPN1 HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.881       0.964
+total: Pearson (log)                   0.882       0.960
+total: genes within 2-fold               65%         91%
+profile: window PCC                    0.377       0.145
+profile: per-gene PCC, 100 nt          0.718       0.557
+
+genes for totals 2,706; windows 29,894; genes for the per-gene PCC 1,523
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/mine/metrics.txt
+=== 2026-12-03 23:14:54 PABPN1: scripts/ci_ce.py --rbp PABPN1 --cell HepG2 --model mine
+{
+ "rbp": "PABPN1",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 4996703.0,
+ "pre_share": 0.566635789787729,
+ "pooled": {
+  "c_i": 0.014442355195208723,
+  "c_e": 0.0028304935629705143,
+  "ratio": 5.102415841586272
+ },
+ "median": {
+  "genes": 7642,
+  "c_i": 0.014203231418583512,
+  "c_e": 0.0030232847038821004,
+  "ratio": 4.625845782421225
+ },
+ "ip_vs_input": {
+  "ip_reads": 149631,
+  "ip_pre_fraction": 0.0475837226243225,
+  "input_reads": 38804,
+  "input_pre_fraction": 0.11841562725492218,
+  "odds_ratio": 0.40915300974786517,
+  "paired_introns": 14274
+ },
+ "split_check": {
+  "reads": 20023,
+  "observed_pre_fraction": 0.05154072816261299,
+  "model_pre_fraction": 0.09675938106906681,
+  "gain_over_constant": -0.0060513191645928666
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/mine/ci_ce.json
+=== 2026-12-03 23:16:02 PABPN1: scripts/motifs.py --rbp PABPN1 --cell HepG2 --model mine
+[peaks] 30 reproducible intronic peaks in 15 test genes  (5 s)
+[attributions] 30 peaks, 1 seeds; TISM 0 s, ISM 1 s; largest crop error 9.5e-07  (2 s)
+15 extracted pwms from attributions of shape (30, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (1 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+15 form 4 clusters
+4
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 1
+2 2
+10 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+4
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 4 cluster motifs against 624 CisBP-RNA motifs  (3 s)
+{
+ "peaks": 30,
+ "seqlets": 15,
+ "clusters": 4,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8942994254386462,
+  "pearson_per_peak_median": 0.9123973695548296,
+  "pearson_per_peak_min": 0.6746215937272879
+ },
+ "top_cluster": {
+  "cluster": 0,
+  "seqlets": 10,
+  "peaks": 10,
+  "effect": 0.0126,
+  "consensus": "UUUUUUUUUAU",
+  "match": "HNRNPCL1",
+  "evidence": "direct",
+  "q": 2.47e-18,
+  "tomtom_q": 0.00224,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 2,
+  "clusters_matching_family": 0,
+  "median_proteins_significant_by_drg": 94.5,
+  "median_proteins_significant_by_tomtom": 0.5
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/mine/motifs/
+=== 2026-12-03 23:16:18 PABPN1 mine: done
+=== 2026-12-04 08:02:59 PABPN1: download and prep
+PABPN1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-04 08:03:00 PABPN1: train supervisor seeds 0
+=== 2026-12-04 08:54:47 PABPN1: scripts/evaluate.py --rbp PABPN1 --cell HepG2 --model supervisor
+PABPN1 HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.818       0.964
+total: Pearson (log)                   0.839       0.960
+total: genes within 2-fold               55%         91%
+profile: window PCC                    0.376       0.145
+profile: per-gene PCC, 100 nt          0.716       0.557
+
+genes for totals 2,706; windows 29,894; genes for the per-gene PCC 1,523
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/supervisor/metrics.txt
+=== 2026-12-04 08:55:14 PABPN1: scripts/ci_ce.py --rbp PABPN1 --cell HepG2 --model supervisor
+{
+ "rbp": "PABPN1",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 1,
+ "crosslinks": 4996703.0,
+ "pre_share": 0.6910257043595133,
+ "pooled": {
+  "c_i": 0.017612792646080594,
+  "c_e": 0.0020180479474882647,
+  "ratio": 8.727638343777764
+ },
+ "median": {
+  "genes": 7642,
+  "c_i": 0.017368208450833207,
+  "c_e": 0.0019954277179178585,
+  "ratio": 8.370552125350473
+ },
+ "ip_vs_input": {
+  "ip_reads": 149631,
+  "ip_pre_fraction": 0.0475837226243225,
+  "input_reads": 38804,
+  "input_pre_fraction": 0.11841562725492218,
+  "odds_ratio": 0.40915300974786517,
+  "paired_introns": 14274
+ },
+ "trained_constants": {
+  "c_i": 0.01456792472823154,
+  "c_e": 0.0018712744349613786,
+  "b": 1.6472163899807768,
+  "ratio": 7.785028457641602
+ },
+ "split_check": {
+  "reads": 20023,
+  "observed_pre_fraction": 0.05154072816261299,
+  "model_pre_fraction": 0.3643452287513613,
+  "gain_over_constant": -0.3512015532255546
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/supervisor/ci_ce.json
+=== 2026-12-04 08:56:23 PABPN1: scripts/motifs.py --rbp PABPN1 --cell HepG2 --model supervisor
+[peaks] 30 reproducible intronic peaks in 15 test genes  (5 s)
+[attributions] 30 peaks, 1 seeds; TISM 0 s, ISM 1 s; largest crop error 9.5e-07  (2 s)
+12 extracted pwms from attributions of shape (30, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (1 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+12 form 2 clusters
+2
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 1
+11 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+2
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/supervisor/motifs/clusters_pfm.meme
+[matches] 2 cluster motifs against 624 CisBP-RNA motifs  (2 s)
+{
+ "peaks": 30,
+ "seqlets": 12,
+ "clusters": 2,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.901384413615342,
+  "pearson_per_peak_median": 0.9205870382294179,
+  "pearson_per_peak_min": 0.7304606330689039
+ },
+ "top_cluster": {
+  "cluster": 0,
+  "seqlets": 11,
+  "peaks": 10,
+  "effect": 0.0436,
+  "consensus": "UUUUU",
+  "match": "RALYL",
+  "evidence": "inferred",
+  "q": 8.08e-14,
+  "tomtom_q": 0.00113,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 2,
+  "clusters_matching_family": 0,
+  "median_proteins_significant_by_drg": 86.5,
+  "median_proteins_significant_by_tomtom": 19.5
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/supervisor/motifs/
+=== 2026-12-04 08:56:37 PABPN1 supervisor: done

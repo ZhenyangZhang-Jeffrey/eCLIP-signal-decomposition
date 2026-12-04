@@ -1,0 +1,30 @@
+{
+ "rbp": "U2AF2",
+ "cell": "HepG2",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "total": {
+  "model": {
+   "genes": 2706,
+   "spearman": 0.9288032507505662,
+   "pearson_log": 0.9247191654276773,
+   "within_2fold": 0.7443509082853346
+  },
+  "replicates": {
+   "genes": 2706,
+   "spearman": 0.9706219336170767,
+   "pearson_log": 0.9658727978364599,
+   "within_2fold": 0.9151658767772511
+  }
+ },
+ "profile": {
+  "windows": 62437,
+  "window_pcc": 0.5087326267802817,
+  "window_pcc_replicates": 0.23798758404413126,
+  "genes": 1759,
+  "gene_pcc_100nt": 0.7330073631459055,
+  "gene_pcc_100nt_replicates": 0.680950191364046
+ }
+}

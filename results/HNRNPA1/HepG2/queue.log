@@ -1,0 +1,262 @@
+=== 2026-12-03 21:15:02 HNRNPA1: download and prep
+HNRNPA1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 13,420,578  rep2 6,858,380  merged 20,278,958  (33s)
+[labels] rep1 172,264  rep2 80,739  SMInput 72,397  (88s)
+[mixing] s = 0.95 (log s = -0.0550), beta = 0.4988, 13,091 junctions, label_delta = +0.156 +0.050 +0.010 -0.186 -0.245  (1s)
+[dataset] genes 13,484 (n_xl >= 100: 10,102), 635.0 Mb, crosslinks 15,221,394, label reads 54,302  (51s)
+=== 2026-12-03 21:17:55 HNRNPA1: train mine seeds 0
+=== 2026-12-03 22:18:05 HNRNPA1: scripts/evaluate.py --rbp HNRNPA1 --cell HepG2 --model mine
+HNRNPA1 HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.928       0.977
+total: Pearson (log)                   0.932       0.973
+total: genes within 2-fold               73%         93%
+profile: window PCC                    0.475       0.188
+profile: per-gene PCC, 100 nt          0.698       0.557
+
+genes for totals 2,706; windows 116,381; genes for the per-gene PCC 1,955
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/mine/metrics.txt
+=== 2026-12-03 22:18:40 HNRNPA1: scripts/ci_ce.py --rbp HNRNPA1 --cell HepG2 --model mine
+{
+ "rbp": "HNRNPA1",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 14217795.0,
+ "pre_share": 0.9069918169364393,
+ "pooled": {
+  "c_i": 0.06577882336178272,
+  "c_e": 0.0017285382810046878,
+  "ratio": 38.05459450024429
+ },
+ "median": {
+  "genes": 9587,
+  "c_i": 0.05412063658055408,
+  "c_e": 0.0019270086715895214,
+  "ratio": 28.187014340157152
+ },
+ "ip_vs_input": {
+  "ip_reads": 64058,
+  "ip_pre_fraction": 0.14335446002060634,
+  "input_reads": 26243,
+  "input_pre_fraction": 0.0987310901954807,
+  "odds_ratio": 1.642245915246888,
+  "paired_introns": 7902
+ },
+ "split_check": {
+  "reads": 8644,
+  "observed_pre_fraction": 0.1532855159648311,
+  "model_pre_fraction": 0.11441402541744408,
+  "gain_over_constant": 0.03028290492967789
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/mine/ci_ce.json
+=== 2026-12-03 22:19:48 HNRNPA1: scripts/motifs.py --rbp HNRNPA1 --cell HepG2 --model mine
+[peaks] 1,008 reproducible intronic peaks in 225 test genes  (7 s)
+  100/1,008 peaks  TISM 0 s  ISM 2 s
+  200/1,008 peaks  TISM 0 s  ISM 4 s
+  300/1,008 peaks  TISM 1 s  ISM 7 s
+  400/1,008 peaks  TISM 1 s  ISM 9 s
+  500/1,008 peaks  TISM 1 s  ISM 11 s
+  600/1,008 peaks  TISM 1 s  ISM 13 s
+  700/1,008 peaks  TISM 2 s  ISM 15 s
+  800/1,008 peaks  TISM 2 s  ISM 18 s
+  900/1,008 peaks  TISM 2 s  ISM 20 s
+  1,000/1,008 peaks  TISM 2 s  ISM 22 s
+[attributions] 1,008 peaks, 1 seeds; TISM 2 s, ISM 22 s; largest crop error 3.8e-06  (29 s)
+463 extracted pwms from attributions of shape (1008, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+463 form 17 clusters
+17
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+2 4
+5 1
+11 1
+13 1
+16 1
+18 1
+20 1
+21 1
+22 1
+33 1
+54 1
+70 1
+73 1
+99 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+17
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 17 cluster motifs against 624 CisBP-RNA motifs  (5 s)
+{
+ "peaks": 1008,
+ "seqlets": 463,
+ "clusters": 17,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8048639173183574,
+  "pearson_per_peak_median": 0.8267638703763603,
+  "pearson_per_peak_min": 0.5817428066771978
+ },
+ "top_cluster": {
+  "cluster": 2,
+  "seqlets": 99,
+  "peaks": 94,
+  "effect": -0.224,
+  "consensus": "UUUUUUU",
+  "match": "AC245033.1",
+  "evidence": "inferred",
+  "q": 1.1e-09,
+  "tomtom_q": 0.0228,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 8,
+  "clusters_matching_family": 5,
+  "median_proteins_significant_by_drg": 142.0,
+  "median_proteins_significant_by_tomtom": 0.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/mine/motifs/
+=== 2026-12-03 22:20:36 HNRNPA1 mine: done
+=== 2026-12-04 07:01:00 HNRNPA1: download and prep
+HNRNPA1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-04 07:01:00 HNRNPA1: train supervisor seeds 0
+=== 2026-12-04 08:00:28 HNRNPA1: scripts/evaluate.py --rbp HNRNPA1 --cell HepG2 --model supervisor
+HNRNPA1 HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.902       0.977
+total: Pearson (log)                   0.914       0.973
+total: genes within 2-fold               66%         93%
+profile: window PCC                    0.474       0.188
+profile: per-gene PCC, 100 nt          0.709       0.557
+
+genes for totals 2,706; windows 116,381; genes for the per-gene PCC 1,955
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/supervisor/metrics.txt
+=== 2026-12-04 08:01:03 HNRNPA1: scripts/ci_ce.py --rbp HNRNPA1 --cell HepG2 --model supervisor
+{
+ "rbp": "HNRNPA1",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 1,
+ "crosslinks": 14217795.0,
+ "pre_share": 0.9543952543777663,
+ "pooled": {
+  "c_i": 0.06921671803731194,
+  "c_e": 0.0008475549785725913,
+  "ratio": 81.66634588576567
+ },
+ "median": {
+  "genes": 9587,
+  "c_i": 0.059579942722581464,
+  "c_e": 0.0007832134861412231,
+  "ratio": 74.92295372633325
+ },
+ "ip_vs_input": {
+  "ip_reads": 64058,
+  "ip_pre_fraction": 0.14335446002060634,
+  "input_reads": 26243,
+  "input_pre_fraction": 0.0987310901954807,
+  "odds_ratio": 1.642245915246888,
+  "paired_introns": 7902
+ },
+ "trained_constants": {
+  "c_i": 0.06765064136069299,
+  "c_e": 0.0009543853811919689,
+  "b": 0.42286973177050413,
+  "ratio": 70.88398742675781
+ },
+ "split_check": {
+  "reads": 8644,
+  "observed_pre_fraction": 0.1532855159648311,
+  "model_pre_fraction": 0.42392142967290475,
+  "gain_over_constant": -0.2043588325991469
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/supervisor/ci_ce.json
+=== 2026-12-04 08:02:12 HNRNPA1: scripts/motifs.py --rbp HNRNPA1 --cell HepG2 --model supervisor
+[peaks] 1,008 reproducible intronic peaks in 225 test genes  (7 s)
+  100/1,008 peaks  TISM 0 s  ISM 2 s
+  200/1,008 peaks  TISM 1 s  ISM 4 s
+  300/1,008 peaks  TISM 1 s  ISM 7 s
+  400/1,008 peaks  TISM 1 s  ISM 9 s
+  500/1,008 peaks  TISM 1 s  ISM 11 s
+  600/1,008 peaks  TISM 1 s  ISM 13 s
+  700/1,008 peaks  TISM 2 s  ISM 15 s
+  800/1,008 peaks  TISM 2 s  ISM 18 s
+  900/1,008 peaks  TISM 2 s  ISM 20 s
+  1,000/1,008 peaks  TISM 2 s  ISM 22 s
+[attributions] 1,008 peaks, 1 seeds; TISM 2 s, ISM 22 s; largest crop error 2.4e-06  (29 s)
+543 extracted pwms from attributions of shape (1008, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+543 form 15 clusters
+15
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 1
+5 1
+8 2
+10 1
+22 1
+25 1
+26 1
+29 1
+31 1
+36 1
+39 1
+82 1
+103 1
+118 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+15
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/supervisor/motifs/clusters_pfm.meme
+[matches] 15 cluster motifs against 624 CisBP-RNA motifs  (5 s)
+{
+ "peaks": 1008,
+ "seqlets": 543,
+ "clusters": 15,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8143221831288197,
+  "pearson_per_peak_median": 0.8391713199277449,
+  "pearson_per_peak_min": 0.5841938677375798
+ },
+ "top_cluster": {
+  "cluster": 4,
+  "seqlets": 118,
+  "peaks": 118,
+  "effect": 0.397,
+  "consensus": "AGGUAG",
+  "match": "no match",
+  "evidence": "",
+  "q": null,
+  "tomtom_q": null,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 7,
+  "clusters_matching_family": 3,
+  "median_proteins_significant_by_drg": 121.0,
+  "median_proteins_significant_by_tomtom": 0.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPA1/HepG2/supervisor/motifs/
+=== 2026-12-04 08:02:59 HNRNPA1 supervisor: done

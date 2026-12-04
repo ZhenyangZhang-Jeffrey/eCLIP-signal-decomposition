@@ -1,0 +1,27 @@
+supervisor constants start at {'c_i': 0.015423, 'c_e': 0.001426, 'b': 0.744803}
+[supervisor seed 0] train 5,140 genes (326 Mb), inner 1,285; R = 396; parameters 266,005
+  ep  0 | shape/xl 9.8655 | label/read 0.6227 | inner shape/xl 9.9557 label/read 0.4494 near 4.9362 | 130s
+  ep  1 | shape/xl 9.8110 | label/read 0.5892 | inner shape/xl 9.9036 label/read 0.4972 near 4.9251 | 129s
+  ep  2 | shape/xl 9.7979 | label/read 0.5476 | inner shape/xl 9.8861 label/read 0.4881 near 4.9206 | 129s
+  ep  3 | shape/xl 9.7882 | label/read 0.5326 | inner shape/xl 9.8767 label/read 0.4756 near 4.9180 | 129s
+  ep  4 | shape/xl 9.7800 | label/read 0.5359 | inner shape/xl 9.8701 label/read 0.4707 near 4.9154 | 129s
+  ep  5 | shape/xl 9.7745 | label/read 0.5322 | inner shape/xl 9.8650 label/read 0.4709 near 4.9132 | 129s
+  ep  6 | shape/xl 9.7693 | label/read 0.5355 | inner shape/xl 9.8608 label/read 0.4731 near 4.9120 | 129s
+  ep  7 | shape/xl 9.7653 | label/read 0.5428 | inner shape/xl 9.8573 label/read 0.4804 near 4.9098 | 129s
+  ep  8 | shape/xl 9.7617 | label/read 0.5522 | inner shape/xl 9.8548 label/read 0.4861 near 4.9092 | 129s
+  ep  9 | shape/xl 9.7580 | label/read 0.5547 | inner shape/xl 9.8528 label/read 0.4885 near 4.9082 | 129s
+  ep 10 | shape/xl 9.7549 | label/read 0.5578 | inner shape/xl 9.8512 label/read 0.4886 near 4.9081 | 129s
+  ep 11 | shape/xl 9.7528 | label/read 0.5582 | inner shape/xl 9.8500 label/read 0.4943 near 4.9073 | 129s
+  ep 12 | shape/xl 9.7508 | label/read 0.5582 | inner shape/xl 9.8492 label/read 0.4958 near 4.9074 | 129s
+  ep 13 | shape/xl 9.7470 | label/read 0.5710 | inner shape/xl 9.8485 label/read 0.4996 near 4.9066 | 129s
+  ep 14 | shape/xl 9.7463 | label/read 0.5650 | inner shape/xl 9.8479 label/read 0.5001 near 4.9067 | 129s
+  ep 15 | shape/xl 9.7451 | label/read 0.5705 | inner shape/xl 9.8475 label/read 0.5025 near 4.9067 | 129s
+  ep 16 | shape/xl 9.7424 | label/read 0.5750 | inner shape/xl 9.8471 label/read 0.5051 near 4.9068 | 129s
+  ep 17 | shape/xl 9.7405 | label/read 0.5756 | inner shape/xl 9.8470 label/read 0.5074 near 4.9067 | 129s
+  ep 18 | shape/xl 9.7393 | label/read 0.5800 | inner shape/xl 9.8469 label/read 0.5078 near 4.9070 | 129s
+  ep 19 | shape/xl 9.7384 | label/read 0.5793 | inner shape/xl 9.8468 label/read 0.5087 near 4.9069 | 129s
+  ep 20 | shape/xl 9.7371 | label/read 0.5815 | inner shape/xl 9.8468 label/read 0.5100 near 4.9069 | 130s
+  ep 21 | shape/xl 9.7363 | label/read 0.5855 | inner shape/xl 9.8467 label/read 0.5122 near 4.9067 | 130s
+  ep 22 | shape/xl 9.7356 | label/read 0.5819 | inner shape/xl 9.8468 label/read 0.5115 near 4.9070 | 129s
+  ep 23 | shape/xl 9.7355 | label/read 0.5833 | inner shape/xl 9.8469 label/read 0.5116 near 4.9069 | 130s
+[supervisor seed 0] 24 epochs, 51.8 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/PABPN1/HepG2/supervisor/seed0

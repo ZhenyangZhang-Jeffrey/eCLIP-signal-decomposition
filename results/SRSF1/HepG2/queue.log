@@ -1,0 +1,232 @@
+=== 2026-12-03 20:15:36 SRSF1: download and prep
+SRSF1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 5,440,098  rep2 4,025,841  merged 9,465,939  (14s)
+[labels] rep1 508,241  rep2 355,387  SMInput 92,154  (39s)
+[mixing] s = 1.31 (log s = 0.2732), beta = 0.4612, 13,035 junctions, label_delta = +0.002 +0.136 +0.104 -0.205 -0.846  (1s)
+[dataset] genes 13,484 (n_xl >= 100: 9,389), 635.0 Mb, crosslinks 7,435,910, label reads 216,948  (49s)
+=== 2026-12-03 20:17:19 SRSF1: train mine seeds 0
+=== 2026-12-03 21:12:59 SRSF1: scripts/evaluate.py --rbp SRSF1 --cell HepG2 --model mine
+SRSF1 HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.913       0.958
+total: Pearson (log)                   0.909       0.955
+total: genes within 2-fold               74%         89%
+profile: window PCC                    0.433       0.172
+profile: per-gene PCC, 100 nt          0.854       0.772
+
+genes for totals 2,706; windows 57,511; genes for the per-gene PCC 1,774
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/mine/metrics.txt
+=== 2026-12-03 21:13:29 SRSF1: scripts/ci_ce.py --rbp SRSF1 --cell HepG2 --model mine
+{
+ "rbp": "SRSF1",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 6842746.0,
+ "pre_share": 0.6733249799909024,
+ "pooled": {
+  "c_i": 0.023502043736157593,
+  "c_e": 0.0029219443442249004,
+  "ratio": 8.043289319527386
+ },
+ "median": {
+  "genes": 8981,
+  "c_i": 0.023256579089953815,
+  "c_e": 0.003973338661666636,
+  "ratio": 6.400394283979227
+ },
+ "ip_vs_input": {
+  "ip_reads": 252888,
+  "ip_pre_fraction": 0.33715716048211064,
+  "input_reads": 24365,
+  "input_pre_fraction": 0.1523086394418223,
+  "odds_ratio": 2.8587685582002664,
+  "paired_introns": 11663
+ },
+ "split_check": {
+  "reads": 37107,
+  "observed_pre_fraction": 0.2999973050906837,
+  "model_pre_fraction": 0.34874450289481096,
+  "gain_over_constant": 0.037980318909820676
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/mine/ci_ce.json
+=== 2026-12-03 21:14:37 SRSF1: scripts/motifs.py --rbp SRSF1 --cell HepG2 --model mine
+[peaks] 259 reproducible intronic peaks in 95 test genes  (6 s)
+  100/259 peaks  TISM 0 s  ISM 2 s
+  200/259 peaks  TISM 1 s  ISM 4 s
+[attributions] 259 peaks, 1 seeds; TISM 1 s, ISM 6 s; largest crop error 1.9e-06  (9 s)
+94 extracted pwms from attributions of shape (259, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+94 form 9 clusters
+9
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 1
+3 3
+4 1
+6 1
+16 1
+24 1
+34 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+9
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 9 cluster motifs against 624 CisBP-RNA motifs  (3 s)
+{
+ "peaks": 259,
+ "seqlets": 94,
+ "clusters": 9,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8859040627133267,
+  "pearson_per_peak_median": 0.88265733345821,
+  "pearson_per_peak_min": 0.741154641283981
+ },
+ "top_cluster": {
+  "cluster": 3,
+  "seqlets": 34,
+  "peaks": 31,
+  "effect": -0.206,
+  "consensus": "UUUUUUUU",
+  "match": "ELAVL2",
+  "evidence": "direct",
+  "q": 2.41e-10,
+  "tomtom_q": 0.00701,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 2,
+  "clusters_matching_family": 0,
+  "median_proteins_significant_by_drg": 128.0,
+  "median_proteins_significant_by_tomtom": 0.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/mine/motifs/
+=== 2026-12-03 21:15:02 SRSF1 mine: done
+=== 2026-12-04 06:04:00 SRSF1: download and prep
+SRSF1 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-04 06:04:00 SRSF1: train supervisor seeds 0
+=== 2026-12-04 06:58:58 SRSF1: scripts/evaluate.py --rbp SRSF1 --cell HepG2 --model supervisor
+SRSF1 HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.796       0.958
+total: Pearson (log)                   0.815       0.955
+total: genes within 2-fold               53%         89%
+profile: window PCC                    0.432       0.172
+profile: per-gene PCC, 100 nt          0.852       0.772
+
+genes for totals 2,706; windows 57,511; genes for the per-gene PCC 1,774
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/supervisor/metrics.txt
+=== 2026-12-04 06:59:27 SRSF1: scripts/ci_ce.py --rbp SRSF1 --cell HepG2 --model supervisor
+{
+ "rbp": "SRSF1",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 1,
+ "crosslinks": 6842746.0,
+ "pre_share": 0.7892932901639108,
+ "pooled": {
+  "c_i": 0.02754985479127567,
+  "c_e": 0.0018846659260284174,
+  "ratio": 14.617898276185137
+ },
+ "median": {
+  "genes": 8981,
+  "c_i": 0.027978960698183862,
+  "c_e": 0.0021101876079247183,
+  "ratio": 13.685909018745068
+ },
+ "ip_vs_input": {
+  "ip_reads": 252888,
+  "ip_pre_fraction": 0.33715716048211064,
+  "input_reads": 24365,
+  "input_pre_fraction": 0.1523086394418223,
+  "odds_ratio": 2.8587685582002664,
+  "paired_introns": 11663
+ },
+ "trained_constants": {
+  "c_i": 0.020515648013499366,
+  "c_e": 0.0015279175713658333,
+  "b": 3.3927607376356264,
+  "ratio": 13.42719554901123
+ },
+ "split_check": {
+  "reads": 37107,
+  "observed_pre_fraction": 0.2999973050906837,
+  "model_pre_fraction": 0.5138352979702818,
+  "gain_over_constant": -0.1275035278703206
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/supervisor/ci_ce.json
+=== 2026-12-04 07:00:36 SRSF1: scripts/motifs.py --rbp SRSF1 --cell HepG2 --model supervisor
+[peaks] 259 reproducible intronic peaks in 95 test genes  (6 s)
+  100/259 peaks  TISM 0 s  ISM 2 s
+  200/259 peaks  TISM 0 s  ISM 4 s
+[attributions] 259 peaks, 1 seeds; TISM 1 s, ISM 6 s; largest crop error 2.1e-06  (9 s)
+91 extracted pwms from attributions of shape (259, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+91 form 9 clusters
+9
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+1 1
+3 2
+5 2
+6 1
+14 1
+25 1
+29 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+9
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/supervisor/motifs/clusters_pfm.meme
+[matches] 9 cluster motifs against 624 CisBP-RNA motifs  (4 s)
+{
+ "peaks": 259,
+ "seqlets": 91,
+ "clusters": 9,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8878859765232517,
+  "pearson_per_peak_median": 0.8837252514224776,
+  "pearson_per_peak_min": 0.7299923125368463
+ },
+ "top_cluster": {
+  "cluster": 1,
+  "seqlets": 29,
+  "peaks": 24,
+  "effect": -0.263,
+  "consensus": "UUUUUU",
+  "match": "TIA1",
+  "evidence": "inferred",
+  "q": 1.01e-08,
+  "tomtom_q": 0.0738,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 6,
+  "clusters_matching_family": 2,
+  "median_proteins_significant_by_drg": 99.0,
+  "median_proteins_significant_by_tomtom": 3.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/HepG2/supervisor/motifs/
+=== 2026-12-04 07:01:00 SRSF1 supervisor: done

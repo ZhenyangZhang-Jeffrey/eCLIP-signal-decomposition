@@ -1,0 +1,222 @@
+=== 2026-12-03 18:18:58 IGF2BP3: download and prep
+IGF2BP3 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 4,858,646  rep2 3,339,510  merged 8,198,156  (11s)
+[labels] rep1 279,443  rep2 185,882  SMInput 51,139  (34s)
+[mixing] s = 1.47 (log s = 0.3837), beta = 0.3774, 8,269 junctions, label_delta = +0.328 +0.252 -0.037 -0.350 -0.529  (1s)
+[dataset] genes 13,484 (n_xl >= 100: 8,019), 635.0 Mb, crosslinks 6,490,093, label reads 125,015  (48s)
+=== 2026-12-03 18:20:33 IGF2BP3: train mine seeds 0
+=== 2026-12-03 19:11:08 IGF2BP3: scripts/evaluate.py --rbp IGF2BP3 --cell HepG2 --model mine
+IGF2BP3 HepG2, model mine (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.911       0.976
+total: Pearson (log)                   0.908       0.969
+total: genes within 2-fold               70%         94%
+profile: window PCC                    0.452       0.213
+profile: per-gene PCC, 100 nt          0.783       0.695
+
+genes for totals 2,706; windows 43,946; genes for the per-gene PCC 1,519
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/mine/metrics.txt
+=== 2026-12-03 19:11:36 IGF2BP3: scripts/ci_ce.py --rbp IGF2BP3 --cell HepG2 --model mine
+{
+ "rbp": "IGF2BP3",
+ "cell": "HepG2",
+ "model": "mine",
+ "seeds": 1,
+ "crosslinks": 5976060.0,
+ "pre_share": 0.5588111430396954,
+ "pooled": {
+  "c_i": 0.017034543146810615,
+  "c_e": 0.0034463952082090287,
+  "ratio": 4.942713217055241
+ },
+ "median": {
+  "genes": 7642,
+  "c_i": 0.016835740990959157,
+  "c_e": 0.0034387720962859,
+  "ratio": 5.1585087277008075
+ },
+ "ip_vs_input": {
+  "ip_reads": 163340,
+  "ip_pre_fraction": 0.1139892249295947,
+  "input_reads": 13609,
+  "input_pre_fraction": 0.23197883753398485,
+  "odds_ratio": 0.5092680095337592,
+  "paired_introns": 7213
+ },
+ "split_check": {
+  "reads": 18626,
+  "observed_pre_fraction": 0.11983249221518308,
+  "model_pre_fraction": 0.20608606872492,
+  "gain_over_constant": 0.006585503267981796
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/mine/ci_ce.json
+=== 2026-12-03 19:12:44 IGF2BP3: scripts/motifs.py --rbp IGF2BP3 --cell HepG2 --model mine
+[peaks] 91 reproducible intronic peaks in 40 test genes  (5 s)
+[attributions] 91 peaks, 1 seeds; TISM 0 s, ISM 2 s; largest crop error 1.9e-06  (4 s)
+50 extracted pwms from attributions of shape (91, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (1 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+50 form 3 clusters
+3
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+6 1
+16 1
+28 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+3
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/mine/motifs/clusters_pfm.meme
+[matches] 3 cluster motifs against 624 CisBP-RNA motifs  (3 s)
+{
+ "peaks": 91,
+ "seqlets": 50,
+ "clusters": 3,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.9207703589053534,
+  "pearson_per_peak_median": 0.9156831610012879,
+  "pearson_per_peak_min": 0.6854193984873537
+ },
+ "top_cluster": {
+  "cluster": 0,
+  "seqlets": 28,
+  "peaks": 24,
+  "effect": -0.167,
+  "consensus": "UUUUU",
+  "match": "RALYL",
+  "evidence": "inferred",
+  "q": 1.56e-08,
+  "tomtom_q": 0.0614,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 2,
+  "clusters_matching_family": 0,
+  "median_proteins_significant_by_drg": 83.0,
+  "median_proteins_significant_by_tomtom": 15.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/mine/motifs/
+=== 2026-12-03 19:13:01 IGF2BP3 mine: done
+=== 2026-12-04 04:12:20 IGF2BP3: download and prep
+IGF2BP3 / HepG2:都在,无需下载 / everything is in place
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] 已存在,跳过 / exists, skipped
+[labels] 已存在,跳过 / exists, skipped
+[mixing] 已存在,跳过 / exists, skipped
+[dataset] 已存在,跳过 / exists, skipped
+=== 2026-12-04 04:12:21 IGF2BP3: train supervisor seeds 0
+=== 2026-12-04 05:02:15 IGF2BP3: scripts/evaluate.py --rbp IGF2BP3 --cell HepG2 --model supervisor
+IGF2BP3 HepG2, model supervisor (1 seed), test genes
+
+                                       model  replicates
+total: Spearman                        0.769       0.976
+total: Pearson (log)                   0.807       0.969
+total: genes within 2-fold               45%         94%
+profile: window PCC                    0.451       0.213
+profile: per-gene PCC, 100 nt          0.776       0.695
+
+genes for totals 2,706; windows 43,946; genes for the per-gene PCC 1,519
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/supervisor/metrics.txt
+=== 2026-12-04 05:02:42 IGF2BP3: scripts/ci_ce.py --rbp IGF2BP3 --cell HepG2 --model supervisor
+{
+ "rbp": "IGF2BP3",
+ "cell": "HepG2",
+ "model": "supervisor",
+ "seeds": 1,
+ "crosslinks": 5976060.0,
+ "pre_share": 0.5999614601403993,
+ "pooled": {
+  "c_i": 0.018288950581035822,
+  "c_e": 0.0031249449869834548,
+  "ratio": 5.8525672154921216
+ },
+ "median": {
+  "genes": 7642,
+  "c_i": 0.018380011040582407,
+  "c_e": 0.002714074300261866,
+  "ratio": 6.713345768441206
+ },
+ "ip_vs_input": {
+  "ip_reads": 163340,
+  "ip_pre_fraction": 0.1139892249295947,
+  "input_reads": 13609,
+  "input_pre_fraction": 0.23197883753398485,
+  "odds_ratio": 0.5092680095337592,
+  "paired_introns": 7213
+ },
+ "trained_constants": {
+  "c_i": 0.013055287301174445,
+  "c_e": 0.0022653546184301376,
+  "b": 0.9646294487562272,
+  "ratio": 5.763021469116211
+ },
+ "split_check": {
+  "reads": 18626,
+  "observed_pre_fraction": 0.11983249221518308,
+  "model_pre_fraction": 0.26904818933508223,
+  "gain_over_constant": -0.08758092297622017
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/supervisor/ci_ce.json
+=== 2026-12-04 05:03:51 IGF2BP3: scripts/motifs.py --rbp IGF2BP3 --cell HepG2 --model supervisor
+[peaks] 91 reproducible intronic peaks in 40 test genes  (5 s)
+[attributions] 91 peaks, 1 seeds; TISM 0 s, ISM 2 s; largest crop error 1.3e-06  (4 s)
+53 extracted pwms from attributions of shape (91, 1, 101)
+Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+[seqlets] DRG run_extract_motifs_from_attributionmaps.py  (1 s)
+/home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+53 form 5 clusters
+5
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+3 1
+6 1
+8 1
+11 1
+25 1
+[clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
+5
+Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/supervisor/motifs/clusters_pfm.meme
+[matches] 5 cluster motifs against 624 CisBP-RNA motifs  (4 s)
+{
+ "peaks": 91,
+ "seqlets": 53,
+ "clusters": 5,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.9194613137578372,
+  "pearson_per_peak_median": 0.9158338450921583,
+  "pearson_per_peak_min": 0.5946197848622943
+ },
+ "top_cluster": {
+  "cluster": 1,
+  "seqlets": 25,
+  "peaks": 21,
+  "effect": -0.269,
+  "consensus": "UAUUAU",
+  "match": "HNRNPD",
+  "evidence": "direct",
+  "q": 0.000535,
+  "tomtom_q": 0.0199,
+  "matches_family": false
+ },
+ "comparison": {
+  "clusters_with_match": 5,
+  "clusters_matching_family": 0,
+  "median_proteins_significant_by_drg": 88.0,
+  "median_proteins_significant_by_tomtom": 9.0
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/supervisor/motifs/
+=== 2026-12-04 05:04:09 IGF2BP3 supervisor: done

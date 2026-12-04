@@ -1,0 +1,19 @@
+{
+ "total": {
+  "genes": 2908,
+  "spearman": 0.7529439686074305,
+  "pearson_log": 0.7508983948603953,
+  "within_2fold": 0.42801890846583585
+ },
+ "windows": 76416,
+ "window_pcc_hepg2_data": 0.08943550155028657,
+ "window_pcc_replicates": 0.13735566590767948,
+ "windows_without_hepg2_crosslinks": 0.17073649497487436,
+ "genes": 1806,
+ "gene_pcc100_hepg2_data": 0.4080864263995355,
+ "gene_pcc100_replicates": 0.5359175975514543,
+ "hepg2_split_of_k562_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}
