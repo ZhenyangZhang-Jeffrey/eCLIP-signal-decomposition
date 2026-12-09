@@ -1,0 +1,10 @@
+PTBP1 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+
+                                       model  replicates
+total: Spearman                        0.938       0.976
+total: Pearson (log)                   0.930       0.972
+total: genes within 2-fold               79%         97%
+profile: window PCC                    0.413       0.189
+profile: per-gene PCC, 100 nt          0.727       0.611
+
+genes for totals 2,908; windows 23,005; genes for the per-gene PCC 1,310

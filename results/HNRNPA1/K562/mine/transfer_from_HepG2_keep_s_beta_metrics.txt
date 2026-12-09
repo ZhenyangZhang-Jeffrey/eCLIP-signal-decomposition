@@ -1,0 +1,10 @@
+HNRNPA1 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.906       0.991
+total: Pearson (log)                   0.905       0.981
+total: genes within 2-fold               66%         99%
+profile: window PCC                    0.401       0.157
+profile: per-gene PCC, 100 nt          0.635       0.489
+
+genes for totals 2,908; windows 50,135; genes for the per-gene PCC 1,615

@@ -1,0 +1,194 @@
+=== 2026-12-09 11:17:01 QKI: download and prep
+  下载 / downloading ENCFF698BKX (114 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_rep1.ENCFF698BKX.bam
+  rep1: QKI_K562/QKI_K562_rep1.ENCFF698BKX.bam
+  下载 / downloading ENCFF012WMS (252 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_rep2.ENCFF012WMS.bam
+  rep2: QKI_K562/QKI_K562_rep2.ENCFF012WMS.bam
+  下载 / downloading ENCFF070RME (448 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_SMInput.ENCFF070RME.bam
+  SMInput: QKI_K562/QKI_K562_SMInput.ENCFF070RME.bam
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 1,050,390  rep2 2,204,551  merged 3,254,941  (5s)
+[labels] rep1 20,348  rep2 46,972  SMInput 170,654  (34s)
+[mixing] s = 0.78 (log s = -0.2543), beta = 0.4882, 22,191 junctions, label_delta = -0.103 +0.002 +0.021 +0.077 -0.539  (1s)
+[dataset] genes 14,545 (n_xl >= 100: 4,894), 656.4 Mb, crosslinks 2,467,980, label reads 6,442  (48s)
+=== 2026-12-09 11:19:36 QKI: evaluate.py --model direct 
+QKI K562, model direct (1 seed, trained on HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.922       0.967
+total: Pearson (log)                   0.919       0.971
+total: genes within 2-fold               71%        100%
+profile: window PCC                    0.302       0.139
+profile: per-gene PCC, 100 nt          0.504       0.358
+
+genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/direct/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:20:01 QKI: ci_ce.py --model direct 
+{
+ "rbp": "QKI",
+ "cell": "K562",
+ "model": "direct",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 2299683.0,
+ "pre_share": 0.9589568287686496,
+ "pooled": {
+  "c_i": 0.013869131918906309,
+  "c_e": 0.0003431262972546087,
+  "ratio": 40.41990377850593
+ },
+ "median": {
+  "genes": 4611,
+  "c_i": 0.014681339051349074,
+  "c_e": 0.00033623934097154256,
+  "ratio": 44.33812338875189
+ },
+ "ip_vs_input": {
+  "ip_reads": 14764,
+  "ip_pre_fraction": 0.1759685722026551,
+  "input_reads": 48044,
+  "input_pre_fraction": 0.11997335775539089,
+  "odds_ratio": 1.434507916864571,
+  "paired_introns": 6185
+ },
+ "trained_constants": {
+  "c_i": 0.03171662398642994,
+  "c_e": 0.00044244597665965557,
+  "b": 0.21316087946411244,
+  "ratio": 71.68473815917969
+ },
+ "split_check": {
+  "reads": 919,
+  "observed_pre_fraction": 0.16539717083786726,
+  "model_pre_fraction": 0.5903249933097897,
+  "gain_over_constant": -0.4712769226912021
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/direct/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:21:10 QKI: evaluate.py --model mine --keep-s-beta
+QKI K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.905       0.967
+total: Pearson (log)                   0.902       0.971
+total: genes within 2-fold               69%        100%
+profile: window PCC                    0.303       0.139
+profile: per-gene PCC, 100 nt          0.500       0.358
+
+genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 11:21:35 QKI: ci_ce.py --model mine --keep-s-beta
+{
+ "rbp": "QKI",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "crosslinks": 2299683.0,
+ "pre_share": 0.8852310220610886,
+ "pooled": {
+  "c_i": 0.012802855619098412,
+  "c_e": 0.0009594837157659577,
+  "ratio": 13.34348400991659
+ },
+ "median": {
+  "genes": 4611,
+  "c_i": 0.013186623732367519,
+  "c_e": 0.00102391585802485,
+  "ratio": 12.743003729318302
+ },
+ "ip_vs_input": {
+  "ip_reads": 14764,
+  "ip_pre_fraction": 0.1759685722026551,
+  "input_reads": 48044,
+  "input_pre_fraction": 0.11997335775539089,
+  "odds_ratio": 1.434507916864571,
+  "paired_introns": 6185
+ },
+ "split_check": {
+  "reads": 919,
+  "observed_pre_fraction": 0.16539717083786726,
+  "model_pre_fraction": 0.2078993346579802,
+  "gain_over_constant": 0.017065119116325633
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 11:22:45 QKI: evaluate.py --model mine 
+QKI K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+
+                                       model  replicates
+total: Spearman                        0.912       0.967
+total: Pearson (log)                   0.908       0.971
+total: genes within 2-fold               71%        100%
+profile: window PCC                    0.303       0.139
+profile: per-gene PCC, 100 nt          0.512       0.358
+
+genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/mine/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:23:10 QKI: ci_ce.py --model mine 
+{
+ "rbp": "QKI",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 2299683.0,
+ "pre_share": 0.8756362693839075,
+ "pooled": {
+  "c_i": 0.01266408931949348,
+  "c_e": 0.0010396971071883092,
+  "ratio": 12.180556463931538
+ },
+ "median": {
+  "genes": 4611,
+  "c_i": 0.013014103999321494,
+  "c_e": 0.0011224003885522736,
+  "ratio": 11.444019826404539
+ },
+ "ip_vs_input": {
+  "ip_reads": 14764,
+  "ip_pre_fraction": 0.1759685722026551,
+  "input_reads": 48044,
+  "input_pre_fraction": 0.11997335775539089,
+  "odds_ratio": 1.434507916864571,
+  "paired_introns": 6185
+ },
+ "split_check": {
+  "reads": 919,
+  "observed_pre_fraction": 0.16539717083786726,
+  "model_pre_fraction": 0.15446043719705604,
+  "gain_over_constant": 0.023109502969498485
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/mine/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:24:20 QKI: reference
+{
+ "rbp": "QKI",
+ "cell": "K562",
+ "data_of": "HepG2",
+ "total": {
+  "genes": 2908,
+  "spearman": 0.7958988842186168,
+  "pearson_log": 0.788936638133183,
+  "within_2fold": 0.5882005899705015
+ },
+ "windows": 9166,
+ "window_pcc": 0.20594858970362814,
+ "window_pcc_replicates": 0.1393628693342472,
+ "windows_without_source_crosslinks": 0.06185904429413048,
+ "genes": 896,
+ "gene_pcc_100nt": 0.5279326186454394,
+ "gene_pcc_100nt_replicates": 0.3581622071616538,
+ "source_split_of_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}
+=== 2026-12-09 11:24:28 QKI: done

@@ -1,0 +1,30 @@
+{
+ "rbp": "RBFOX2",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 3,
+ "total": {
+  "model": {
+   "genes": 2908,
+   "spearman": 0.8661385814593904,
+   "pearson_log": 0.8752234837020457,
+   "within_2fold": 0.5427589170605931
+  },
+  "replicates": {
+   "genes": 2908,
+   "spearman": 0.984007407225924,
+   "pearson_log": 0.9776784201647393,
+   "within_2fold": 0.95
+  }
+ },
+ "profile": {
+  "windows": 76415,
+  "window_pcc": 0.23508540742258105,
+  "window_pcc_replicates": 0.1373568652178598,
+  "genes": 1857,
+  "gene_pcc_100nt": 0.389612496906875,
+  "gene_pcc_100nt_replicates": 0.5359175975514543
+ }
+}

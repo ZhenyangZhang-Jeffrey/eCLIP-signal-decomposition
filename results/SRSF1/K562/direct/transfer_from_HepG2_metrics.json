@@ -1,0 +1,30 @@
+{
+ "rbp": "SRSF1",
+ "cell": "K562",
+ "model": "direct",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "total": {
+  "model": {
+   "genes": 2908,
+   "spearman": 0.8987667520164502,
+   "pearson_log": 0.8836787102037078,
+   "within_2fold": 0.6515218350242611
+  },
+  "replicates": {
+   "genes": 2908,
+   "spearman": 0.9651086405478759,
+   "pearson_log": 0.9620510900563762,
+   "within_2fold": 0.8764498234997479
+  }
+ },
+ "profile": {
+  "windows": 41656,
+  "window_pcc": 0.3127800271920439,
+  "window_pcc_replicates": 0.14921428716878285,
+  "genes": 1703,
+  "gene_pcc_100nt": 0.7276385107309068,
+  "gene_pcc_100nt_replicates": 0.6373226066365765
+ }
+}

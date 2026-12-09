@@ -174,10 +174,12 @@ def to(batch, device):
 # 读训练好的模型:results/<蛋白>/<细胞系>/<模型>/seed*/best.pt,有几个种子就是几个成员的集成。
 # mixing_from:模型用到另一个细胞系时给它,s、β 和检出校正换成那个细胞系自己量出来的。
 #   它们是"那份 RNA-seq 对那份 eCLIP 文库"的换算常数,只从输入对照量,不随权重走;沿用训练细胞的会把拆分算错。
+#   keep_s_beta=True:s、β 仍用训练细胞系的("只换 RNA-seq"的迁移);检出校正照样用目标细胞系的,它是目标文库读段的性质,只用在读数上。
 # Trained models of a protein x cell line x model: every seed*/best.pt found is one ensemble member.
 # mixing_from: when the models are applied to another cell line, s, beta and the detection offsets are that cell line's own
-# (they calibrate its RNA-seq against its eCLIP library from the input control and do not travel with the weights).
-def load_models(rbp, cell, name, device="cuda", seeds=None, mixing_from=None):
+# (they calibrate its RNA-seq against its eCLIP library from the input control and do not travel with the weights);
+# keep_s_beta=True keeps the training cell line's s and beta (a transfer that swaps the RNA-seq only), the detection offsets stay the target's.
+def load_models(rbp, cell, name, device="cuda", seeds=None, mixing_from=None, keep_s_beta=False):
     paths = sorted(glob.glob(f"{C.result_dir(rbp, cell, name)}/seed*/best.pt"))
     if seeds is not None:
         paths = [p for p in paths if int(os.path.basename(os.path.dirname(p))[4:]) in set(seeds)]
@@ -187,7 +189,7 @@ def load_models(rbp, cell, name, device="cuda", seeds=None, mixing_from=None):
     for p in paths:
         m = build(name, mx)
         m.load_state_dict(torch.load(p, map_location="cpu"))
-        if mixing_from and hasattr(m, "log_s"):     # s、β 存在 best.pt 里,读完权重再换 / s and beta are stored in best.pt, so set them after loading
+        if mixing_from and hasattr(m, "log_s") and not keep_s_beta:   # s、β 存在 best.pt 里,读完权重再换 / s and beta are stored in best.pt, so set them after loading
             m.log_s.fill_(float(mx["log2_s"]) * np.log(2.0)); m.beta.fill_(float(mx["beta"]))
         models.append(m.to(device).eval())
     return models

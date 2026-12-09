@@ -1,0 +1,22 @@
+{
+ "rbp": "QKI",
+ "cell": "K562",
+ "data_of": "HepG2",
+ "total": {
+  "genes": 2908,
+  "spearman": 0.7958988842186168,
+  "pearson_log": 0.788936638133183,
+  "within_2fold": 0.5882005899705015
+ },
+ "windows": 9166,
+ "window_pcc": 0.20594858970362814,
+ "window_pcc_replicates": 0.1393628693342472,
+ "windows_without_source_crosslinks": 0.06185904429413048,
+ "genes": 896,
+ "gene_pcc_100nt": 0.5279326186454394,
+ "gene_pcc_100nt_replicates": 0.3581622071616538,
+ "source_split_of_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}

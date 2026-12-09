@@ -1,4 +1,4 @@
-RBFOX2 K562, model mine (3 seeds, trained on HepG2), test genes
+RBFOX2 K562, model mine (3 seeds, trained on HepG2, s and beta of K562), test genes
 
                                        model  replicates
 total: Spearman                        0.858       0.984

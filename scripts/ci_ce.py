@@ -6,12 +6,15 @@
 #   不按文库大小归一,所以跨蛋白只比 c_i ÷ c_e。导师的模型另外给出它自己训练出来的 c_i、c_e。
 #   不依赖模型的一个读数:IP 的接缝读段里前体的比例,相对 SMInput 高或低多少倍(按内含子配对的 Mantel-Haenszel 比值比)。
 #   顺带核对拆分:测试基因的接缝读段上,模型的 q 对实测的前体比例。
-# 输出 / output: results/<蛋白>/<细胞系>/<模型>/ci_ce.json、ci_ce_genes.parquet
+#   跨细胞系(--trained-on HepG2 --cell K562 [--keep-s-beta],含义同 evaluate.py):模型来自训练的细胞系,交联、接缝读段、RNA-seq 都是目标细胞系的。
+# 输出 / output: results/<蛋白>/<细胞系>/<模型>/ci_ce.json、ci_ce_genes.parquet(跨细胞系时文件名前加 transfer_from_<细胞系>_[keep_s_beta_])
 #   --scatter:把所有蛋白的结果收到一起,画 c_i 对 c_e 的散点图 -> results/ci_ce_scatter/(ci_ce.tsv、ci_ce_<模型>.png;导师的模型多一格 trained)
 # c_i and c_e (crosslinks per unit of pre-mRNA / mature mRNA) from the model's split of the observed crosslinks, pooled and as
 # per-gene medians, not normalised by library size; a model-free readout (pre fraction of junction reads, IP against SMInput);
 # --scatter collects every protein into one c_i-against-c_e plot.
+# With --trained-on the model of another cell line is applied (same meaning of --keep-s-beta as in evaluate.py); the scatter ignores those files.
 # 用法 / usage: python scripts/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mine      python scripts/ci_ce.py --scatter
+#               python scripts/ci_ce.py --rbp RBFOX2 --cell K562 --model mine --trained-on HepG2 [--keep-s-beta]
 import argparse, glob, json, os, sys
 
 import numpy as np
@@ -48,7 +51,8 @@ def ip_vs_input(rbp, cell):
 
 
 def run(a):
-    models = D.load_models(a.rbp, a.cell, a.model, a.device)
+    src = a.trained_on or a.cell
+    models = D.load_models(a.rbp, src, a.model, a.device, mixing_from=a.cell if a.trained_on else None, keep_s_beta=a.keep_s_beta)
     T = D.gene_table(a.rbp, a.cell)
     delta = models[0].label_delta.double()
     rows, lab = [], []
@@ -70,7 +74,8 @@ def run(a):
     ok = G.modelled & (G.N_pre > 0) & (G.N_mat > 0) & G.c_i.notna() & G.c_e.notna()
     pooled = dict(c_i=float(G.N_pre.sum() / G.x_pre.sum()), c_e=float(G.N_mat.sum() / G.x_mat.sum()))
     pooled["ratio"] = pooled["c_i"] / pooled["c_e"]
-    out = dict(rbp=a.rbp, cell=a.cell, model=a.model, seeds=len(models), crosslinks=float(G.N.sum()), pre_share=float(G.N_pre.sum() / G.N.sum()),
+    out = dict(rbp=a.rbp, cell=a.cell, model=a.model, trained_on=src, mixing_from=src if a.keep_s_beta else a.cell, seeds=len(models),
+               crosslinks=float(G.N.sum()), pre_share=float(G.N_pre.sum() / G.N.sum()),
                pooled=pooled, median=dict(genes=int(ok.sum()), c_i=float(G.c_i[ok].median()), c_e=float(G.c_e[ok].median()), ratio=float((G.c_i / G.c_e)[ok].median())),
                ip_vs_input=ip_vs_input(a.rbp, a.cell))
     if a.model == "direct":                                           # 导师的模型自己训练出来的常数(几个种子取平均)/ the model's own constants
@@ -84,10 +89,11 @@ def run(a):
     out["split_check"] = dict(reads=int(n), observed_pre_fraction=float(obs), model_pre_fraction=float((Lb.n * Lb.q).sum() / n),
                               gain_over_constant=float(-(obs * np.log(obs) + (1 - obs) * np.log1p(-obs)) - nll))
     d = C.mk(C.result_dir(a.rbp, a.cell, a.model))
-    json.dump(out, open(f"{d}/ci_ce.json", "w"), indent=1)
-    G.to_parquet(f"{d}/ci_ce_genes.parquet", index=False)
+    pre = (f"transfer_from_{src}_" if a.trained_on else "") + ("keep_s_beta_" if a.keep_s_beta else "")
+    json.dump(out, open(f"{d}/{pre}ci_ce.json", "w"), indent=1)
+    G.to_parquet(f"{d}/{pre}ci_ce_genes.parquet", index=False)
     print(json.dumps(out, indent=1))
-    print(f"-> {d}/ci_ce.json")
+    print(f"-> {d}/{pre}ci_ce.json")
 
 
 def scatter():
@@ -136,9 +142,13 @@ def scatter():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--rbp"); ap.add_argument("--cell"); ap.add_argument("--model", choices=C.MODELS)
+    ap.add_argument("--trained-on", default=None, help="模型是在哪个细胞系上训练的;不给 = 同一个 / cell line the model was trained on, default = the same")
+    ap.add_argument("--keep-s-beta", action="store_true", help="跨细胞系时 s、β 沿用训练细胞系的(只换 RNA-seq)/ transfer with the training cell line's s and beta")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--scatter", action="store_true", help="汇总所有蛋白并画图 / collect all proteins and plot")
     a = ap.parse_args()
+    if a.keep_s_beta and not (a.trained_on and a.model == "mine"):
+        ap.error("--keep-s-beta 只用于 --model mine 加 --trained-on / only with --model mine and --trained-on")
     if a.scatter:
         scatter()
     elif a.rbp and a.cell and a.model:

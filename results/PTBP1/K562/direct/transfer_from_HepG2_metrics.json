@@ -1,0 +1,30 @@
+{
+ "rbp": "PTBP1",
+ "cell": "K562",
+ "model": "direct",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "total": {
+  "model": {
+   "genes": 2908,
+   "spearman": 0.8827014093714255,
+   "pearson_log": 0.8913266850607986,
+   "within_2fold": 0.5807407407407408
+  },
+  "replicates": {
+   "genes": 2908,
+   "spearman": 0.9761329581600865,
+   "pearson_log": 0.9720504194812245,
+   "within_2fold": 0.9696782178217822
+  }
+ },
+ "profile": {
+  "windows": 23005,
+  "window_pcc": 0.4137001301682365,
+  "window_pcc_replicates": 0.18907749026526832,
+  "genes": 1310,
+  "gene_pcc_100nt": 0.7186516886249519,
+  "gene_pcc_100nt_replicates": 0.6111893090085969
+ }
+}

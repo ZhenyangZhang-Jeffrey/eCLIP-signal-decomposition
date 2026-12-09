@@ -2,13 +2,15 @@
 # 从 ENCODE 下载 prep.py 要用的文件,并登记到 encode_files.json(已登记且文件在的不动)。
 #   python scripts/download.py --cell K562                 RNA-seq:registry 里写的那个实验的两个 BAM 和两个 RSEM 转录本定量表
 #   python scripts/download.py --rbp RBFOX2 --cell K562    eCLIP:查出这个蛋白在这个细胞系的实验,下两个重复和 input 对照的 BAM
+#     这个蛋白在这个细胞系有不止一个 eCLIP 实验时,加 --experiment ENCSR... 指定用哪一个(如 K562 的 HNRNPK、SRSF1)
 # 新细胞系先在 encode_files.json 的 rnaseq 里写上 "<细胞系>": {"experiment": "<total RNA-seq 实验号>"}。
 # 请求里只有 Accept: application/json,不带任何身份信息;下载后核对 md5,BAM 建索引。
 #
 # Download from ENCODE what prep.py needs and register it in encode_files.json (entries whose file exists are left alone).
 # --cell: the two alignment BAMs and the two RSEM transcript quantifications of the RNA-seq experiment named in the registry
 # (a new cell line needs "<cell>": {"experiment": "<total RNA-seq accession>"} there first). --rbp --cell: the eCLIP experiment
-# of the protein in the cell line is looked up, the BAMs of its two replicates and of its input control are fetched.
+# of the protein in the cell line is looked up, the BAMs of its two replicates and of its input control are fetched
+# (--experiment ENCSR... picks one when the protein has several eCLIP experiments in the cell line).
 # Requests carry only "Accept: application/json"; every download is checked against its md5, BAM files are indexed.
 import argparse, hashlib, json, os, sys, urllib.error, urllib.parse, urllib.request
 
@@ -49,11 +51,14 @@ def rnaseq_files(cell, reg):                    # RNA-seq 实验里和注释版�
             | {f"rsem/rep{n}": (rsem[n], f"rnaseq_quant/{cell}_rsem_rep{n}.{rsem[n]['accession']}.tsv") for n in (1, 2)})
 
 
-def eclip_files(rbp, cell):                     # 这个蛋白 x 细胞系的 eCLIP 实验:两个重复和 input 对照的比对 BAM / the eCLIP experiment of the protein in the cell line: alignment BAMs of both replicates and of the input control
+def eclip_files(rbp, cell, experiment=None):                   # 这个蛋白 x 细胞系的 eCLIP 实验:两个重复和 input 对照的比对 BAM / the eCLIP experiment of the protein in the cell line: alignment BAMs of both replicates and of the input control
     q = urllib.parse.urlencode({"type": "Experiment", "assay_title": "eCLIP", "target.label": rbp, "biosample_ontology.term_name": cell, "status": "released", "format": "json", "frame": "object"})
     hits = get(f"/search/?{q}")["@graph"]
+    if experiment:                              # 几个实验里指定的那一个 / the one named among several
+        hits = [h for h in hits if h["accession"] == experiment]
     if len(hits) != 1 or len(hits[0].get("possible_controls", [])) != 1:
-        sys.exit(f"{rbp} / {cell}:应当恰好一个 eCLIP 实验和一个对照实验,找到 / expected one eCLIP experiment with one control, found " + str([(h["accession"], h.get("possible_controls")) for h in hits]))
+        sys.exit(f"{rbp} / {cell}:应当恰好一个 eCLIP 实验和一个对照实验(有几个时用 --experiment 指定),找到 / expected one eCLIP experiment with one control "
+                 "(pick one with --experiment), found " + str([(h["accession"], h.get("possible_controls")) for h in hits]))
     ip = by_replicate(get(f"{hits[0]['@id']}?frame=embedded")["files"], f"{hits[0]['accession']} BAM", file_format="bam", output_type="alignments")
     ctl = by_replicate(get(f"{hits[0]['possible_controls'][0]}?frame=embedded")["files"], "control BAM", file_format="bam", output_type="alignments")
     if set(ip) != {1, 2} or len(ctl) != 1:
@@ -88,6 +93,7 @@ def main():
     ap = argparse.ArgumentParser(description="下载 ENCODE 文件并登记 / download ENCODE files and register them: download.py --cell CELL [--rbp RBP]")
     ap.add_argument("--cell", required=True, help="细胞系,如 K562 / cell line")
     ap.add_argument("--rbp", help="蛋白;不给就只下这个细胞系的 RNA-seq / protein; without it only the RNA-seq files of the cell line")
+    ap.add_argument("--experiment", help="这个蛋白在这个细胞系有几个 eCLIP 实验时,用哪一个(ENCSR...)/ which eCLIP experiment when there are several")
     a = ap.parse_args()
     reg = config.registry()
     # 已登记且文件在的条目;全都在就不用联网 / entries that are registered with their file in place; nothing is fetched when none is lacking
@@ -97,7 +103,7 @@ def main():
     lacking = [k for k, rel in have.items() if not (rel and os.path.exists(config.raw(rel)))]
     if not lacking:
         return print(f"{a.rbp or 'RNA-seq'} / {a.cell}:都在,无需下载 / everything is in place")
-    found = eclip_files(a.rbp, a.cell) if a.rbp else rnaseq_files(a.cell, reg)
+    found = eclip_files(a.rbp, a.cell, a.experiment) if a.rbp else rnaseq_files(a.cell, reg)
     for k in lacking:
         f, rel = found[k]
         fetch(f, rel)

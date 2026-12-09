@@ -1,0 +1,35 @@
+{
+ "rbp": "RBFOX2",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 3,
+ "crosslinks": 10740953.0,
+ "pre_share": 0.8081180441927412,
+ "pooled": {
+  "c_i": 0.054588337559004635,
+  "c_e": 0.007492419269679368,
+  "ratio": 7.28580924187131
+ },
+ "median": {
+  "genes": 9317,
+  "c_i": 0.04816429404762081,
+  "c_e": 0.008364052901401553,
+  "ratio": 5.889638594326535
+ },
+ "ip_vs_input": {
+  "ip_reads": 160956,
+  "ip_pre_fraction": 0.174091055940754,
+  "input_reads": 43312,
+  "input_pre_fraction": 0.16591244920576284,
+  "odds_ratio": 1.0478003261529165,
+  "paired_introns": 18744
+ },
+ "split_check": {
+  "reads": 27447,
+  "observed_pre_fraction": 0.18140416074616533,
+  "model_pre_fraction": 0.2187460688692346,
+  "gain_over_constant": 0.005283585101259203
+ }
+}

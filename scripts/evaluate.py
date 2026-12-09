@@ -5,13 +5,18 @@
 #                     (b) 基因:每个基因按 100 nt 一格,预测对实测的 Pearson,对基因取中位数(交联 >= 50 的基因)
 #   形状两项只在交联不少于 100 的测试基因上算(和训练形状用的门槛相同);每一项旁边给出参照:两个实验重复互相比。
 # 跨细胞系(--trained-on HepG2 --cell K562):用在 HepG2 上训练的模型,换成 K562 的 RNA-seq 输入,在 K562 的 eCLIP 上评估。
-#   权重来自训练的细胞系;s、β 用目标细胞系自己的(它的 mixing.json,从它的输入对照量)。
-# 输出 / output: results/<蛋白>/<细胞系>/<模型>/metrics.json、metrics.txt、genes.parquet(跨细胞系时文件名前加 transfer_from_<细胞系>_)
+#   权重(导师的模型还有 c_i、c_e、b)来自训练的细胞系。我的模型的 s、β 有两种做法:
+#     默认             换 RNA-seq,s、β 也换成目标细胞系自己的(它的 mixing.json,从它的输入对照重新量)
+#     --keep-s-beta    只换 RNA-seq,s、β 沿用训练细胞系的(目标细胞系完全没有 eCLIP 输入对照时只能这样)
+#   导师的模型没有 s、β,它的迁移就是"只换 RNA-seq"。
+# 输出 / output: results/<蛋白>/<细胞系>/<模型>/metrics.json、metrics.txt、genes.parquet
+#   (跨细胞系时文件名前加 transfer_from_<细胞系>_;带 --keep-s-beta 时是 transfer_from_<细胞系>_keep_s_beta_)
 # Evaluate a model on test genes: correlation of gene totals and correlation of individual profiles (enriched 300-nt windows and
 # per-gene 100-nt bins), each with the replicate-against-replicate reference; --trained-on evaluates a model on another cell line
-# (weights from the training cell line; s and beta are the target cell line's own).
+# (weights from the training cell line; s and beta of "mine" are the target cell line's own by default, the training cell line's
+# with --keep-s-beta = only the RNA-seq is swapped; "direct" has no s / beta, its constants c_i, c_e, b come with the weights).
 # 用法 / usage: python scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mine
-#               python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine --trained-on HepG2
+#               python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine --trained-on HepG2 [--keep-s-beta]
 import argparse, json, os, sys
 
 import numpy as np
@@ -97,10 +102,13 @@ def main():
     ap.add_argument("--rbp", required=True); ap.add_argument("--cell", required=True)
     ap.add_argument("--model", required=True, choices=C.MODELS)
     ap.add_argument("--trained-on", default=None, help="模型是在哪个细胞系上训练的;不给 = 同一个 / cell line the model was trained on, default = the same")
+    ap.add_argument("--keep-s-beta", action="store_true", help="跨细胞系时 s、β 沿用训练细胞系的(只换 RNA-seq)/ transfer with the training cell line's s and beta")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
+    if a.keep_s_beta and not (a.trained_on and a.model == "mine"):
+        ap.error("--keep-s-beta 只用于 --model mine 加 --trained-on / only with --model mine and --trained-on")
     src = a.trained_on or a.cell
-    models = D.load_models(a.rbp, src, a.model, a.device, mixing_from=a.cell if a.trained_on else None)
+    models = D.load_models(a.rbp, src, a.model, a.device, mixing_from=a.cell if a.trained_on else None, keep_s_beta=a.keep_s_beta)
     T = D.gene_table(a.rbp, a.cell)
     test = T[T.split == "test"].reset_index(drop=True)
     G, W = run(a.rbp, a.cell, models, test, a.device)
@@ -111,14 +119,15 @@ def main():
     rest = T[T.split != "test"]
     scale = rest.N_rep1.sum() / rest.N_rep2.sum()
     Gm = G[G.modelled]
-    out = dict(rbp=a.rbp, cell=a.cell, model=a.model, trained_on=src, mixing_from=a.cell, seeds=len(models),
+    out = dict(rbp=a.rbp, cell=a.cell, model=a.model, trained_on=src, mixing_from=src if a.keep_s_beta else a.cell, seeds=len(models),
                total=dict(model=total_metrics(G.N, G.pred_total), replicates=total_metrics(G.N_rep1, G.N_rep2 * scale)),
                profile=dict(windows=int(len(W)), window_pcc=float(W.model.mean()), window_pcc_replicates=float(W.replicates.mean()),
                             genes=int(Gm.pcc100.notna().sum()), gene_pcc_100nt=float(Gm.pcc100.median()), gene_pcc_100nt_replicates=float(Gm.rep100.median())))
     d = C.mk(C.result_dir(a.rbp, a.cell, a.model))
-    pre = f"transfer_from_{src}_" if a.trained_on else ""
+    pre = (f"transfer_from_{src}_" if a.trained_on else "") + ("keep_s_beta_" if a.keep_s_beta else "")
     t, p = out["total"], out["profile"]
-    txt = [f"{a.rbp} {a.cell}, model {a.model} ({len(models)} seed{'s' if len(models) > 1 else ''}" + (f", trained on {src}" if a.trained_on else "") + "), test genes",
+    how = f", trained on {src}" + (f", s and beta of {out['mixing_from']}" if a.model == "mine" else "") if a.trained_on else ""
+    txt = [f"{a.rbp} {a.cell}, model {a.model} ({len(models)} seed{'s' if len(models) > 1 else ''}{how}), test genes",
            "", f"{'':<34}{'model':>10}{'replicates':>12}",
            f"{'total: Spearman':<34}{t['model']['spearman']:>10.3f}{t['replicates']['spearman']:>12.3f}",
            f"{'total: Pearson (log)':<34}{t['model']['pearson_log']:>10.3f}{t['replicates']['pearson_log']:>12.3f}",

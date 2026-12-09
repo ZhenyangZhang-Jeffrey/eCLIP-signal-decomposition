@@ -1,0 +1,22 @@
+{
+ "rbp": "PTBP1",
+ "cell": "K562",
+ "data_of": "HepG2",
+ "total": {
+  "genes": 2908,
+  "spearman": 0.7830162013737254,
+  "pearson_log": 0.7695873459610065,
+  "within_2fold": 0.6108641975308642
+ },
+ "windows": 23005,
+ "window_pcc": 0.23134421420280665,
+ "window_pcc_replicates": 0.18907749026526835,
+ "windows_without_source_crosslinks": 0.08115627037600522,
+ "genes": 1285,
+ "gene_pcc_100nt": 0.7180264693017654,
+ "gene_pcc_100nt_replicates": 0.6111893090085969,
+ "source_split_of_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}

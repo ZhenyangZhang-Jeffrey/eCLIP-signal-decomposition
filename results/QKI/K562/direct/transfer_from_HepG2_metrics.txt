@@ -1,0 +1,10 @@
+QKI K562, model direct (1 seed, trained on HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.922       0.967
+total: Pearson (log)                   0.919       0.971
+total: genes within 2-fold               71%        100%
+profile: window PCC                    0.302       0.139
+profile: per-gene PCC, 100 nt          0.504       0.358
+
+genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911

@@ -1,0 +1,10 @@
+SRSF1 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+
+                                       model  replicates
+total: Spearman                        0.896       0.965
+total: Pearson (log)                   0.897       0.962
+total: genes within 2-fold               67%         88%
+profile: window PCC                    0.313       0.149
+profile: per-gene PCC, 100 nt          0.731       0.637
+
+genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703

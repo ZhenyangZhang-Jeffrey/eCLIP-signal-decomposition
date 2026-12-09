@@ -1,0 +1,22 @@
+{
+ "rbp": "HNRNPC",
+ "cell": "K562",
+ "data_of": "HepG2",
+ "total": {
+  "genes": 2908,
+  "spearman": 0.8234757204691697,
+  "pearson_log": 0.8139976822566815,
+  "within_2fold": 0.5300546448087432
+ },
+ "windows": 143054,
+ "window_pcc": 0.24261955059806153,
+ "window_pcc_replicates": 0.17609698882145441,
+ "windows_without_source_crosslinks": 0.06102590630111706,
+ "genes": 1924,
+ "gene_pcc_100nt": 0.5779207254986364,
+ "gene_pcc_100nt_replicates": 0.6012634124611256,
+ "source_split_of_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}

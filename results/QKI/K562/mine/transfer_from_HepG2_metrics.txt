@@ -1,0 +1,10 @@
+QKI K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+
+                                       model  replicates
+total: Spearman                        0.912       0.967
+total: Pearson (log)                   0.908       0.971
+total: genes within 2-fold               71%        100%
+profile: window PCC                    0.303       0.139
+profile: per-gene PCC, 100 nt          0.512       0.358
+
+genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911

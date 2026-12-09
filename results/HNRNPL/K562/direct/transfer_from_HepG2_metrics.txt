@@ -1,0 +1,10 @@
+HNRNPL K562, model direct (1 seed, trained on HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.922       0.991
+total: Pearson (log)                   0.922       0.987
+total: genes within 2-fold               65%         99%
+profile: window PCC                    0.371       0.167
+profile: per-gene PCC, 100 nt          0.642       0.623
+
+genes for totals 2,908; windows 88,800; genes for the per-gene PCC 1,690

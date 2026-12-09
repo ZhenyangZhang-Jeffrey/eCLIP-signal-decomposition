@@ -1,0 +1,194 @@
+=== 2026-12-09 11:56:32 SRSF1: download and prep
+  下载 / downloading ENCFF696TJG (281 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_rep1.ENCFF696TJG.bam
+  rep1: SRSF1_K562/SRSF1_K562_rep1.ENCFF696TJG.bam
+  下载 / downloading ENCFF664EPV (447 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_rep2.ENCFF664EPV.bam
+  rep2: SRSF1_K562/SRSF1_K562_rep2.ENCFF664EPV.bam
+  下载 / downloading ENCFF563VJQ (302 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_SMInput.ENCFF563VJQ.bam
+  SMInput: SRSF1_K562/SRSF1_K562_SMInput.ENCFF563VJQ.bam
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 3,195,098  rep2 5,146,223  merged 8,341,321  (13s)
+[labels] rep1 246,949  rep2 339,512  SMInput 95,305  (35s)
+[mixing] s = 0.71 (log s = -0.3374), beta = 0.4193, 14,902 junctions, label_delta = -0.027 -0.083 +0.121 -0.104 -0.238  (1s)
+[dataset] genes 14,545 (n_xl >= 100: 8,970), 656.4 Mb, crosslinks 6,243,701, label reads 98,718  (50s)
+=== 2026-12-09 11:59:40 SRSF1: evaluate.py --model direct 
+SRSF1 K562, model direct (1 seed, trained on HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.899       0.965
+total: Pearson (log)                   0.884       0.962
+total: genes within 2-fold               65%         88%
+profile: window PCC                    0.313       0.149
+profile: per-gene PCC, 100 nt          0.728       0.637
+
+genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/K562/direct/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 12:00:08 SRSF1: ci_ce.py --model direct 
+{
+ "rbp": "SRSF1",
+ "cell": "K562",
+ "model": "direct",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 5758489.0,
+ "pre_share": 0.8682452388475517,
+ "pooled": {
+  "c_i": 0.031443667861317914,
+  "c_e": 0.002758163322885774,
+  "ratio": 11.400219704328261
+ },
+ "median": {
+  "genes": 8603,
+  "c_i": 0.034152497412782194,
+  "c_e": 0.002627949362467685,
+  "ratio": 13.441985578598544
+ },
+ "ip_vs_input": {
+  "ip_reads": 174145,
+  "ip_pre_fraction": 0.3542335410146717,
+  "input_reads": 23168,
+  "input_pre_fraction": 0.13876899171270718,
+  "odds_ratio": 3.356072904140145,
+  "paired_introns": 13038
+ },
+ "trained_constants": {
+  "c_i": 0.020515648013499366,
+  "c_e": 0.0015279175713658333,
+  "b": 3.3927607376356264,
+  "ratio": 13.42719554901123
+ },
+ "split_check": {
+  "reads": 17612,
+  "observed_pre_fraction": 0.3827503974562798,
+  "model_pre_fraction": 0.6613522240556544,
+  "gain_over_constant": -0.2229625459584429
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/K562/direct/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 12:01:18 SRSF1: evaluate.py --model mine --keep-s-beta
+SRSF1 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.898       0.965
+total: Pearson (log)                   0.897       0.962
+total: genes within 2-fold               68%         88%
+profile: window PCC                    0.312       0.149
+profile: per-gene PCC, 100 nt          0.728       0.637
+
+genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 12:01:47 SRSF1: ci_ce.py --model mine --keep-s-beta
+{
+ "rbp": "SRSF1",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "crosslinks": 5758489.0,
+ "pre_share": 0.7460038456039473,
+ "pooled": {
+  "c_i": 0.027016672358113628,
+  "c_e": 0.005317173141080115,
+  "ratio": 5.081021746195298
+ },
+ "median": {
+  "genes": 8603,
+  "c_i": 0.02879677929817155,
+  "c_e": 0.006413008960644529,
+  "ratio": 4.59594846474495
+ },
+ "ip_vs_input": {
+  "ip_reads": 174145,
+  "ip_pre_fraction": 0.3542335410146717,
+  "input_reads": 23168,
+  "input_pre_fraction": 0.13876899171270718,
+  "odds_ratio": 3.356072904140145,
+  "paired_introns": 13038
+ },
+ "split_check": {
+  "reads": 17612,
+  "observed_pre_fraction": 0.3827503974562798,
+  "model_pre_fraction": 0.41244551287206904,
+  "gain_over_constant": 0.028951770120894227
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 12:02:57 SRSF1: evaluate.py --model mine 
+SRSF1 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+
+                                       model  replicates
+total: Spearman                        0.896       0.965
+total: Pearson (log)                   0.897       0.962
+total: genes within 2-fold               67%         88%
+profile: window PCC                    0.313       0.149
+profile: per-gene PCC, 100 nt          0.731       0.637
+
+genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/K562/mine/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 12:03:26 SRSF1: ci_ce.py --model mine 
+{
+ "rbp": "SRSF1",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 5758489.0,
+ "pre_share": 0.7069250896091176,
+ "pooled": {
+  "c_i": 0.02560142771413964,
+  "c_e": 0.0061352505338524935,
+  "ratio": 4.172841446796435
+ },
+ "median": {
+  "genes": 8603,
+  "c_i": 0.02695449103075288,
+  "c_e": 0.007518920239655268,
+  "ratio": 3.642566369870967
+ },
+ "ip_vs_input": {
+  "ip_reads": 174145,
+  "ip_pre_fraction": 0.3542335410146717,
+  "input_reads": 23168,
+  "input_pre_fraction": 0.13876899171270718,
+  "odds_ratio": 3.356072904140145,
+  "paired_introns": 13038
+ },
+ "split_check": {
+  "reads": 17612,
+  "observed_pre_fraction": 0.3827503974562798,
+  "model_pre_fraction": 0.3200270598319639,
+  "gain_over_constant": 0.021510869211226136
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/SRSF1/K562/mine/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 12:04:36 SRSF1: reference
+{
+ "rbp": "SRSF1",
+ "cell": "K562",
+ "data_of": "HepG2",
+ "total": {
+  "genes": 2908,
+  "spearman": 0.7670702924730355,
+  "pearson_log": 0.7473810675841975,
+  "within_2fold": 0.5460961623290692
+ },
+ "windows": 41656,
+ "window_pcc": 0.18151440657152237,
+ "window_pcc_replicates": 0.14921428716878285,
+ "windows_without_source_crosslinks": 0.052933550989053196,
+ "genes": 1658,
+ "gene_pcc_100nt": 0.747233897989235,
+ "gene_pcc_100nt_replicates": 0.6373226066365765,
+ "source_split_of_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}
+=== 2026-12-09 12:04:49 SRSF1: done

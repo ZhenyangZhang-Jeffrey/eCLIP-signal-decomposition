@@ -1,0 +1,30 @@
+{
+ "rbp": "QKI",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "total": {
+  "model": {
+   "genes": 2908,
+   "spearman": 0.9052150319421148,
+   "pearson_log": 0.902185351940181,
+   "within_2fold": 0.6861356932153392
+  },
+  "replicates": {
+   "genes": 2908,
+   "spearman": 0.9667033181148186,
+   "pearson_log": 0.970635943885589,
+   "within_2fold": 0.9973285841495992
+  }
+ },
+ "profile": {
+  "windows": 9166,
+  "window_pcc": 0.3027741999676589,
+  "window_pcc_replicates": 0.1393628693342472,
+  "genes": 911,
+  "gene_pcc_100nt": 0.4997840554727354,
+  "gene_pcc_100nt_replicates": 0.3581622071616538
+ }
+}

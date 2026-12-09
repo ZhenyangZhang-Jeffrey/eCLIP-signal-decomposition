@@ -1,0 +1,194 @@
+=== 2026-12-09 11:24:28 PTBP1: download and prep
+  下载 / downloading ENCFF765BPN (197 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_rep1.ENCFF765BPN.bam
+  rep1: PTBP1_K562/PTBP1_K562_rep1.ENCFF765BPN.bam
+  下载 / downloading ENCFF659RKW (300 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_rep2.ENCFF659RKW.bam
+  rep2: PTBP1_K562/PTBP1_K562_rep2.ENCFF659RKW.bam
+  下载 / downloading ENCFF791AGL (542 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_SMInput.ENCFF791AGL.bam
+  SMInput: PTBP1_K562/PTBP1_K562_SMInput.ENCFF791AGL.bam
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 2,287,304  rep2 3,531,815  merged 5,819,119  (8s)
+[labels] rep1 70,226  rep2 115,290  SMInput 183,017  (38s)
+[mixing] s = 1.04 (log s = 0.0401), beta = 0.4740, 22,164 junctions, label_delta = -0.264 -0.010 +0.071 +0.052 -0.432  (1s)
+[dataset] genes 14,545 (n_xl >= 100: 7,016), 656.4 Mb, crosslinks 4,354,671, label reads 25,275  (49s)
+=== 2026-12-09 11:27:24 PTBP1: evaluate.py --model direct 
+PTBP1 K562, model direct (1 seed, trained on HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.883       0.976
+total: Pearson (log)                   0.891       0.972
+total: genes within 2-fold               58%         97%
+profile: window PCC                    0.414       0.189
+profile: per-gene PCC, 100 nt          0.719       0.611
+
+genes for totals 2,908; windows 23,005; genes for the per-gene PCC 1,310
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/K562/direct/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:27:50 PTBP1: ci_ce.py --model direct 
+{
+ "rbp": "PTBP1",
+ "cell": "K562",
+ "model": "direct",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 3860182.0,
+ "pre_share": 0.9358453007463777,
+ "pooled": {
+  "c_i": 0.022719255380691694,
+  "c_e": 0.0009002878190717321,
+  "ratio": 25.235546787822855
+ },
+ "median": {
+  "genes": 6661,
+  "c_i": 0.022601764466758958,
+  "c_e": 0.0008129349229905411,
+  "ratio": 28.334596501983324
+ },
+ "ip_vs_input": {
+  "ip_reads": 45983,
+  "ip_pre_fraction": 0.1926364091077137,
+  "input_reads": 44418,
+  "input_pre_fraction": 0.1648881084245126,
+  "odds_ratio": 1.2992224301714599,
+  "paired_introns": 13013
+ },
+ "trained_constants": {
+  "c_i": 0.032065196708377375,
+  "c_e": 0.0009239063365384936,
+  "b": 0.38974870950172047,
+  "ratio": 34.706111907958984
+ },
+ "split_check": {
+  "reads": 4256,
+  "observed_pre_fraction": 0.18162593984962405,
+  "model_pre_fraction": 0.6774248914631295,
+  "gain_over_constant": -0.6359892595058656
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/K562/direct/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:29:00 PTBP1: evaluate.py --model mine --keep-s-beta
+PTBP1 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.926       0.976
+total: Pearson (log)                   0.920       0.972
+total: genes within 2-fold               76%         97%
+profile: window PCC                    0.414       0.189
+profile: per-gene PCC, 100 nt          0.720       0.611
+
+genes for totals 2,908; windows 23,005; genes for the per-gene PCC 1,310
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 11:29:27 PTBP1: ci_ce.py --model mine --keep-s-beta
+{
+ "rbp": "PTBP1",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "crosslinks": 3860182.0,
+ "pre_share": 0.8503331202816672,
+ "pooled": {
+  "c_i": 0.02064330002291183,
+  "c_e": 0.0021002868113559328,
+  "ratio": 9.828800481580245
+ },
+ "median": {
+  "genes": 6661,
+  "c_i": 0.01996277837751645,
+  "c_e": 0.0022298499991613764,
+  "ratio": 8.610799777362052
+ },
+ "ip_vs_input": {
+  "ip_reads": 45983,
+  "ip_pre_fraction": 0.1926364091077137,
+  "input_reads": 44418,
+  "input_pre_fraction": 0.1648881084245126,
+  "odds_ratio": 1.2992224301714599,
+  "paired_introns": 13013
+ },
+ "split_check": {
+  "reads": 4256,
+  "observed_pre_fraction": 0.18162593984962405,
+  "model_pre_fraction": 0.29549242685026295,
+  "gain_over_constant": -0.0168156109753847
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 11:30:37 PTBP1: evaluate.py --model mine 
+PTBP1 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+
+                                       model  replicates
+total: Spearman                        0.938       0.976
+total: Pearson (log)                   0.930       0.972
+total: genes within 2-fold               79%         97%
+profile: window PCC                    0.413       0.189
+profile: per-gene PCC, 100 nt          0.727       0.611
+
+genes for totals 2,908; windows 23,005; genes for the per-gene PCC 1,310
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/K562/mine/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:31:03 PTBP1: ci_ce.py --model mine 
+{
+ "rbp": "PTBP1",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 3860182.0,
+ "pre_share": 0.8175766723218971,
+ "pooled": {
+  "c_i": 0.019848080870805362,
+  "c_e": 0.0025599605599250686,
+  "ratio": 7.753276039294264
+ },
+ "median": {
+  "genes": 6661,
+  "c_i": 0.018785999377532975,
+  "c_e": 0.0027635912668889985,
+  "ratio": 6.477205451562159
+ },
+ "ip_vs_input": {
+  "ip_reads": 45983,
+  "ip_pre_fraction": 0.1926364091077137,
+  "input_reads": 44418,
+  "input_pre_fraction": 0.1648881084245126,
+  "odds_ratio": 1.2992224301714599,
+  "paired_introns": 13013
+ },
+ "split_check": {
+  "reads": 4256,
+  "observed_pre_fraction": 0.18162593984962405,
+  "model_pre_fraction": 0.16636351579172468,
+  "gain_over_constant": 0.01965127326251953
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/K562/mine/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:32:13 PTBP1: reference
+{
+ "rbp": "PTBP1",
+ "cell": "K562",
+ "data_of": "HepG2",
+ "total": {
+  "genes": 2908,
+  "spearman": 0.7830162013737254,
+  "pearson_log": 0.7695873459610065,
+  "within_2fold": 0.6108641975308642
+ },
+ "windows": 23005,
+ "window_pcc": 0.23134421420280665,
+ "window_pcc_replicates": 0.18907749026526835,
+ "windows_without_source_crosslinks": 0.08115627037600522,
+ "genes": 1285,
+ "gene_pcc_100nt": 0.7180264693017654,
+ "gene_pcc_100nt_replicates": 0.6111893090085969,
+ "source_split_of_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}
+=== 2026-12-09 11:32:24 PTBP1: done

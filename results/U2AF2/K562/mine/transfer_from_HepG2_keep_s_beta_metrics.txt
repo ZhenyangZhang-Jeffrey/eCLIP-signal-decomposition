@@ -1,0 +1,10 @@
+U2AF2 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.886       0.970
+total: Pearson (log)                   0.883       0.965
+total: genes within 2-fold               59%         88%
+profile: window PCC                    0.529       0.315
+profile: per-gene PCC, 100 nt          0.719       0.772
+
+genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687

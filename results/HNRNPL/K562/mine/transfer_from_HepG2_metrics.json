@@ -1,0 +1,30 @@
+{
+ "rbp": "HNRNPL",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "total": {
+  "model": {
+   "genes": 2908,
+   "spearman": 0.9075324812372911,
+   "pearson_log": 0.9072362042174791,
+   "within_2fold": 0.6334679228353521
+  },
+  "replicates": {
+   "genes": 2908,
+   "spearman": 0.9911596846834989,
+   "pearson_log": 0.9870230861530555,
+   "within_2fold": 0.9874245472837022
+  }
+ },
+ "profile": {
+  "windows": 88800,
+  "window_pcc": 0.3714660627342904,
+  "window_pcc_replicates": 0.16732910324154357,
+  "genes": 1690,
+  "gene_pcc_100nt": 0.6505774319207906,
+  "gene_pcc_100nt_replicates": 0.6233391394785014
+ }
+}

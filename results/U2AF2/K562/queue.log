@@ -1,0 +1,194 @@
+=== 2026-12-09 11:32:24 U2AF2: download and prep
+  下载 / downloading ENCFF835KXL (327 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_rep1.ENCFF835KXL.bam
+  rep1: U2AF2_K562/U2AF2_K562_rep1.ENCFF835KXL.bam
+  下载 / downloading ENCFF936JSP (474 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_rep2.ENCFF936JSP.bam
+  rep2: U2AF2_K562/U2AF2_K562_rep2.ENCFF936JSP.bam
+  下载 / downloading ENCFF227TON (161 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_SMInput.ENCFF227TON.bam
+  SMInput: U2AF2_K562/U2AF2_K562_SMInput.ENCFF227TON.bam
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 4,648,730  rep2 6,857,127  merged 11,505,857  (16s)
+[labels] rep1 514,843  rep2 711,349  SMInput 79,525  (46s)
+[mixing] s = 0.67 (log s = -0.4016), beta = 0.3971, 12,258 junctions, label_delta = +0.050 +0.067 +0.001 -0.052 -0.846  (1s)
+[dataset] genes 14,545 (n_xl >= 100: 8,888), 656.4 Mb, crosslinks 8,887,936, label reads 42,121  (50s)
+=== 2026-12-09 11:35:41 U2AF2: evaluate.py --model direct 
+U2AF2 K562, model direct (1 seed, trained on HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.881       0.970
+total: Pearson (log)                   0.884       0.965
+total: genes within 2-fold               55%         88%
+profile: window PCC                    0.529       0.315
+profile: per-gene PCC, 100 nt          0.721       0.772
+
+genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/direct/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:36:11 U2AF2: ci_ce.py --model direct 
+{
+ "rbp": "U2AF2",
+ "cell": "K562",
+ "model": "direct",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 8219412.0,
+ "pre_share": 0.9653879937524255,
+ "pooled": {
+  "c_i": 0.04990279740349904,
+  "c_e": 0.001034219311760687,
+  "ratio": 48.25165884646166
+ },
+ "median": {
+  "genes": 8507,
+  "c_i": 0.051696195195307305,
+  "c_e": 0.000831333089021301,
+  "ratio": 65.20858153509944
+ },
+ "ip_vs_input": {
+  "ip_reads": 68991,
+  "ip_pre_fraction": 0.43262164630169153,
+  "input_reads": 21486,
+  "input_pre_fraction": 0.13562319650004653,
+  "odds_ratio": 5.067275541741385,
+  "paired_introns": 8114
+ },
+ "trained_constants": {
+  "c_i": 0.04411120780815292,
+  "c_e": 0.0005700936308130622,
+  "b": 0.30113637197928256,
+  "ratio": 77.37537384033203
+ },
+ "split_check": {
+  "reads": 8195,
+  "observed_pre_fraction": 0.44063453325198293,
+  "model_pre_fraction": 0.7625191724506025,
+  "gain_over_constant": -0.39954903098074523
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/direct/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:37:21 U2AF2: evaluate.py --model mine --keep-s-beta
+U2AF2 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.886       0.970
+total: Pearson (log)                   0.883       0.965
+total: genes within 2-fold               59%         88%
+profile: window PCC                    0.529       0.315
+profile: per-gene PCC, 100 nt          0.719       0.772
+
+genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 11:37:51 U2AF2: ci_ce.py --model mine --keep-s-beta
+{
+ "rbp": "U2AF2",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "crosslinks": 8219412.0,
+ "pre_share": 0.8996895147814247,
+ "pooled": {
+  "c_i": 0.04650671426695169,
+  "c_e": 0.002997313713717636,
+  "ratio": 15.516131679545936
+ },
+ "median": {
+  "genes": 8507,
+  "c_i": 0.047790166174462724,
+  "c_e": 0.00306124685360637,
+  "ratio": 16.19536402582318
+ },
+ "ip_vs_input": {
+  "ip_reads": 68991,
+  "ip_pre_fraction": 0.43262164630169153,
+  "input_reads": 21486,
+  "input_pre_fraction": 0.13562319650004653,
+  "odds_ratio": 5.067275541741385,
+  "paired_introns": 8114
+ },
+ "split_check": {
+  "reads": 8195,
+  "observed_pre_fraction": 0.44063453325198293,
+  "model_pre_fraction": 0.5267496969491473,
+  "gain_over_constant": -0.02847259544681857
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 11:39:01 U2AF2: evaluate.py --model mine 
+U2AF2 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+
+                                       model  replicates
+total: Spearman                        0.895       0.970
+total: Pearson (log)                   0.893       0.965
+total: genes within 2-fold               62%         88%
+profile: window PCC                    0.529       0.315
+profile: per-gene PCC, 100 nt          0.722       0.772
+
+genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/mine/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:39:32 U2AF2: ci_ce.py --model mine 
+{
+ "rbp": "U2AF2",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 8219412.0,
+ "pre_share": 0.8777190254321635,
+ "pooled": {
+  "c_i": 0.04537101661383473,
+  "c_e": 0.003653799911348285,
+  "ratio": 12.417488016494154
+ },
+ "median": {
+  "genes": 8507,
+  "c_i": 0.04654931417800544,
+  "c_e": 0.003808606887277149,
+  "ratio": 12.732177627260205
+ },
+ "ip_vs_input": {
+  "ip_reads": 68991,
+  "ip_pre_fraction": 0.43262164630169153,
+  "input_reads": 21486,
+  "input_pre_fraction": 0.13562319650004653,
+  "odds_ratio": 5.067275541741385,
+  "paired_introns": 8114
+ },
+ "split_check": {
+  "reads": 8195,
+  "observed_pre_fraction": 0.44063453325198293,
+  "model_pre_fraction": 0.4404133536305445,
+  "gain_over_constant": -0.0028520258588334846
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/mine/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:40:42 U2AF2: reference
+{
+ "rbp": "U2AF2",
+ "cell": "K562",
+ "data_of": "HepG2",
+ "total": {
+  "genes": 2908,
+  "spearman": 0.7957022098605744,
+  "pearson_log": 0.7826392820331424,
+  "within_2fold": 0.5398190045248868
+ },
+ "windows": 62913,
+ "window_pcc": 0.30500677826579786,
+ "window_pcc_replicates": 0.31467292206014114,
+ "windows_without_source_crosslinks": 0.04952871425619506,
+ "genes": 1659,
+ "gene_pcc_100nt": 0.7593030833837947,
+ "gene_pcc_100nt_replicates": 0.7721821087789252,
+ "source_split_of_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}
+=== 2026-12-09 11:40:56 U2AF2: done

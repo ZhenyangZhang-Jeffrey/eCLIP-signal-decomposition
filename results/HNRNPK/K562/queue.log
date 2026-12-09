@@ -1,0 +1,194 @@
+=== 2026-12-09 11:49:25 HNRNPK: download and prep
+  下载 / downloading ENCFF894NKS (187 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_rep1.ENCFF894NKS.bam
+  rep1: HNRNPK_K562/HNRNPK_K562_rep1.ENCFF894NKS.bam
+  下载 / downloading ENCFF405ESF (276 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_rep2.ENCFF405ESF.bam
+  rep2: HNRNPK_K562/HNRNPK_K562_rep2.ENCFF405ESF.bam
+  下载 / downloading ENCFF399CEH (223 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_SMInput.ENCFF399CEH.bam
+  SMInput: HNRNPK_K562/HNRNPK_K562_SMInput.ENCFF399CEH.bam
+[transcripts] 已存在,跳过 / exists, skipped
+[annotation] 已存在,跳过 / exists, skipped
+[intron_w] 已存在,跳过 / exists, skipped
+[coverage] 已存在,跳过 / exists, skipped
+[depth_per_tpm] 已存在,跳过 / exists, skipped
+[unambiguous] 已存在,跳过 / exists, skipped
+[crosslinks] rep1 1,952,294  rep2 2,885,666  merged 4,837,960  (7s)
+[labels] rep1 28,271  rep2 51,064  SMInput 52,498  (19s)
+[mixing] s = 0.97 (log s = -0.0349), beta = 0.3739, 8,812 junctions, label_delta = -0.231 -0.160 +0.276 -0.107 -0.589  (1s)
+[dataset] genes 14,545 (n_xl >= 100: 6,493), 656.4 Mb, crosslinks 3,455,354, label reads 4,965  (48s)
+=== 2026-12-09 11:51:36 HNRNPK: evaluate.py --model direct 
+HNRNPK K562, model direct (1 seed, trained on HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.824       0.973
+total: Pearson (log)                   0.838       0.970
+total: genes within 2-fold               47%         96%
+profile: window PCC                    0.305       0.140
+profile: per-gene PCC, 100 nt          0.633       0.565
+
+genes for totals 2,908; windows 18,821; genes for the per-gene PCC 1,229
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPK/K562/direct/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:52:02 HNRNPK: ci_ce.py --model direct 
+{
+ "rbp": "HNRNPK",
+ "cell": "K562",
+ "model": "direct",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 3168167.0,
+ "pre_share": 0.9769595403532916,
+ "pooled": {
+  "c_i": 0.01946555955522958,
+  "c_e": 0.0002653654171567459,
+  "ratio": 73.35379177811883
+ },
+ "median": {
+  "genes": 6091,
+  "c_i": 0.021189438386203206,
+  "c_e": 0.00022028378694178294,
+  "ratio": 96.51430504405148
+ },
+ "ip_vs_input": {
+  "ip_reads": 11011,
+  "ip_pre_fraction": 0.22368540550358731,
+  "input_reads": 11960,
+  "input_pre_fraction": 0.20066889632107024,
+  "odds_ratio": 1.0944699024896238,
+  "paired_introns": 2212
+ },
+ "trained_constants": {
+  "c_i": 0.022851380208479988,
+  "c_e": 0.00014416514022741467,
+  "b": 0.40712485495850714,
+  "ratio": 158.50836181640625
+ },
+ "split_check": {
+  "reads": 840,
+  "observed_pre_fraction": 0.24523809523809523,
+  "model_pre_fraction": 0.7989505395426234,
+  "gain_over_constant": -0.9809720710461032
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPK/K562/direct/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:53:11 HNRNPK: evaluate.py --model mine --keep-s-beta
+HNRNPK K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+
+                                       model  replicates
+total: Spearman                        0.914       0.973
+total: Pearson (log)                   0.914       0.970
+total: genes within 2-fold               74%         96%
+profile: window PCC                    0.305       0.140
+profile: per-gene PCC, 100 nt          0.625       0.565
+
+genes for totals 2,908; windows 18,821; genes for the per-gene PCC 1,229
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPK/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 11:53:37 HNRNPK: ci_ce.py --model mine --keep-s-beta
+{
+ "rbp": "HNRNPK",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "HepG2",
+ "seeds": 1,
+ "crosslinks": 3168167.0,
+ "pre_share": 0.882144643404278,
+ "pooled": {
+  "c_i": 0.017576407602614884,
+  "c_e": 0.0013573833311805767,
+  "ratio": 12.948742775062591
+ },
+ "median": {
+  "genes": 6091,
+  "c_i": 0.018577378529389472,
+  "c_e": 0.0011362882791375296,
+  "ratio": 16.609847287489114
+ },
+ "ip_vs_input": {
+  "ip_reads": 11011,
+  "ip_pre_fraction": 0.22368540550358731,
+  "input_reads": 11960,
+  "input_pre_fraction": 0.20066889632107024,
+  "odds_ratio": 1.0944699024896238,
+  "paired_introns": 2212
+ },
+ "split_check": {
+  "reads": 840,
+  "observed_pre_fraction": 0.24523809523809523,
+  "model_pre_fraction": 0.33046481320937765,
+  "gain_over_constant": 0.011177470655782451
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPK/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 11:54:47 HNRNPK: evaluate.py --model mine 
+HNRNPK K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+
+                                       model  replicates
+total: Spearman                        0.918       0.973
+total: Pearson (log)                   0.918       0.970
+total: genes within 2-fold               75%         96%
+profile: window PCC                    0.305       0.140
+profile: per-gene PCC, 100 nt          0.634       0.565
+
+genes for totals 2,908; windows 18,821; genes for the per-gene PCC 1,229
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPK/K562/mine/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:55:13 HNRNPK: ci_ce.py --model mine 
+{
+ "rbp": "HNRNPK",
+ "cell": "K562",
+ "model": "mine",
+ "trained_on": "HepG2",
+ "mixing_from": "K562",
+ "seeds": 1,
+ "crosslinks": 3168167.0,
+ "pre_share": 0.8713154134544571,
+ "pooled": {
+  "c_i": 0.017360639178418638,
+  "c_e": 0.0014821075409916908,
+  "ratio": 11.713481443325284
+ },
+ "median": {
+  "genes": 6091,
+  "c_i": 0.018229125304520245,
+  "c_e": 0.001258235771288608,
+  "ratio": 15.0016069454752
+ },
+ "ip_vs_input": {
+  "ip_reads": 11011,
+  "ip_pre_fraction": 0.22368540550358731,
+  "input_reads": 11960,
+  "input_pre_fraction": 0.20066889632107024,
+  "odds_ratio": 1.0944699024896238,
+  "paired_introns": 2212
+ },
+ "split_check": {
+  "reads": 840,
+  "observed_pre_fraction": 0.24523809523809523,
+  "model_pre_fraction": 0.27874784245558615,
+  "gain_over_constant": 0.028582449194379134
+ }
+}
+-> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPK/K562/mine/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:56:22 HNRNPK: reference
+{
+ "rbp": "HNRNPK",
+ "cell": "K562",
+ "data_of": "HepG2",
+ "total": {
+  "genes": 2908,
+  "spearman": 0.7753054502870498,
+  "pearson_log": 0.768703354289804,
+  "within_2fold": 0.5668502754131197
+ },
+ "windows": 18821,
+ "window_pcc": 0.14896692954946125,
+ "window_pcc_replicates": 0.13968220401313175,
+ "windows_without_source_crosslinks": 0.08772116253121513,
+ "genes": 1205,
+ "gene_pcc_100nt": 0.6067860692893556,
+ "gene_pcc_100nt_replicates": 0.5646693591451016,
+ "source_split_of_test_genes": {
+  "test": 2320,
+  "absent": 588
+ }
+}
+=== 2026-12-09 11:56:32 HNRNPK: done
