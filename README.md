@@ -1,6 +1,6 @@
 # eCLIP 分解模型:代码和结果说明
 
-更新日期 2026-12-02。这一天代码整体重写过一次,只保留导师任务清单上的三块工作。公式写成纯文本。
+更新日期 2026-12-09(第 7.5、7.6 节是 12-04、12-09 加的)。2026-12-02 代码整体重写过一次,只保留导师任务清单上的三块工作。公式写成纯文本。
 
 ## 1. 这套代码做什么
 
@@ -24,6 +24,8 @@ processed/rnaseq/<细胞系>/         只和细胞系有关的中间数据(由 R
 processed/eclip/<蛋白>/<细胞系>/   一个"蛋白 × 细胞系"的中间数据和打包好的数据集
 results/<蛋白>/<细胞系>/<模型>/    结果。模型 = mine(我的)或 direct(导师的)
 results/ci_ce_scatter/             不同蛋白的 c_i、c_e 汇总表和散点图
+results/cisbp_check/               motif 和 CisBP-RNA 里已知序列的逐个对照:表和并排的字母图(第 7.6 节)
+drafts/                            还没并入正式流程的草稿程序(画图、核对)
 external/                          实验室的 DRG、TISM 两个代码仓库(motif 那一步要用)
 CURRENT_MODEL.md                   模型从头讲一遍(给没有生物背景的读者)
 SUPERVISOR_SKETCH_VS_CURRENT.md    导师的结构和我的结构的详细对比
@@ -151,7 +153,7 @@ c_i、c_e 没有按文库大小归一,所以不同蛋白之间只有比值 c_i �
 
 ## 7. 结果
 
-7.1 – 7.4 是 RBFOX2,两个模型各三个种子的集成,2026-12-02 训练;7.5 是 12 个蛋白的汇总。7.1、7.3、7.4 在测试基因上算(训练时没见过);7.2 的 c_i、c_e 是对全部基因的汇总。
+7.1 – 7.4 是 RBFOX2,两个模型各三个种子的集成,2026-12-02 训练;7.5 是 12 个蛋白的汇总;7.6 是 motif 和 CisBP-RNA 上已知序列的逐个对照。7.1、7.3、7.4 在测试基因上算(训练时没见过);7.2 的 c_i、c_e 是对全部基因的汇总。
 
 ### 7.1 HepG2:总数和形状
 
@@ -348,13 +350,55 @@ RBFOX2(三个种子)加上 11 个新蛋白(各一个种子,种子 0),两个模�
 | IGF2BP3 | 91 + 375 | GGGGGGGGG(100,ARGLU1) | 0 / 206 | UUUUAAU(90,HNRNPD) | 0 / 220 |
 | PABPN1 | 30 + 31 | UUUUUUUUUU(33,ELAVL1) | 0 / 39 | UUUUUUU(32,RBM15B) | 0 / 37 |
 
-- 找到了已知 motif 的:QKI(CUAAC)、HNRNPC(U 串)、HNRNPL(CA 重复)、RBFOX2(GCAUG)、PCBP2(C 串)、PTBP1(U / CU 串)。两个模型结论相同。
+- 找到了已知 motif 的:QKI(CUAAC)、HNRNPC(U 串)、HNRNPL(CA 重复)、RBFOX2(GCAUG)、PCBP2(C 串)。PTBP1 找到的是 U / CU 串,和已知的同类但不特异。两个模型结论相同。和每个蛋白自己的已知序列的逐个对照见 7.6。
 - HNRNPK:最大的类是 C 串,这是 HNRNPK 已知的偏好,但 CisBP-RNA 里和它最像的是同样结合 C 串的 PCBP 家族,所以"本家族"的数字很小。
 - HNRNPA1:最大的类是 AGGGAG / AGGUAG 这类含 AGG 的序列,和 HNRNPA1 已知的 UAGG 相近,但多数没有在数据库里显著匹配上。
 - U2AF2:U 串匹配 U2AF2 自己;另外几类(UCCAGG、UUUGCAGG)是内含子末端"多嘧啶 + AG"的样子,数据库里没有对应的 motif。
-- SRSF1、IGF2BP3、PABPN1 主要结合外显子,原来只取内含子峰时峰太少(259、91、30 个)。加上外显子峰以后是 729、466、61 个,但仍然没有找到它们自己的 motif:最大的类是 G 串和 U 串这种到处都有的重复序列。SRSF1 有几小类含 GGA 的序列(GGA、GAGG、UGGA,各 11 – 19 个 seqlet),和文献里 SRSF1 偏好富含 GA 的序列一致,但数量少,数据库里也没有显著匹配,只能算线索。
+- SRSF1、IGF2BP3、PABPN1 主要结合外显子,原来只取内含子峰时峰太少(259、91、30 个)。加上外显子峰以后是 729、466、61 个,但仍然没有找到它们自己的 motif:最大的类是 G 串和 U 串这种到处都有的重复序列。SRSF1 有几小类含 GGA 的序列(GGA、GAGG、UGGA,各 11 – 19 个 seqlet),和 CisBP-RNA 里 SRSF1 的已知序列(GGAGGA,见 7.6)一致,但数量少,数据库里也没有显著匹配,只能算线索。
 - 外显子峰的信号里前体占多少(每个蛋白的中位数):我的模型 0.13 – 0.36(U2AF2 是 0.79),导师的模型 0.30 – 0.93。也就是导师的模型把外显子上的峰也大多算给了前体。
 - 改之前(只取内含子峰)的 motif 结果留在 `results/queue/motifs_intron_only/`。
+
+### 7.6 HepG2:motif 和 CisBP-RNA 上已知序列的逐个对照(2026-12-09)
+
+7.5 里的"本家族"是按名字算的(名字去掉末尾数字后相同),比较宽。这里更严格:每一类 motif 只和 CisBP-RNA 里**这个蛋白自己**登记的 motif 比。
+
+- 每个蛋白在 CisBP-RNA 里有 2 – 10 个带矩阵的 motif(不同实验测的)。比对时全部都用,取最像的一条;表里"已知序列"一栏写的是其中有代表性的一条和它的编号。
+- "对上" = 两种比对算法(DRG 的和 memelite 的 tomtom,就是 `motifs.py` 用的那个函数)都显著(q ≤ 0.1)。
+- "模型找到的最大一类" = 让预测信号变高的类里 seqlet 最多的一类。
+- "对上的占比" = 让预测信号变高的 seqlet 里,属于"对上"的类的比例。例:RBFOX2(我的模型)有 1,410 个让信号变高的 seqlet,其中 1,129 个在对上的 7 类里(都是 GCAUG 的各种写法),1,129 ÷ 1,410 = 80%。
+- "排第几" = 拿最大的那一类去和数据库里带矩阵的 269 个蛋白逐个比,这个蛋白自己排第几(按 tomtom 的 p 值,1 = 最像)。
+- 结论的标准:"一样" = 最大的一类显著对上,而且自己排在前 3;"不一样" = 对上的占比不到 5%,而且自己排在 10 名以外;其余算"相近 / 部分一样"。两个模型按这个标准得到的结论相同。
+
+| 蛋白 | CisBP-RNA 里的已知序列(编号) | 模型找到的最大一类:我的 / 导师的 | 对上的占比:我的 / 导师的 | 自己的 motif 排第几:我的 / 导师的 | 结论 |
+|---|---|---|---|---|---|
+| RBFOX2 | GCAUG(M00780) | GCAUG / GCAUG | 80% / 80% | 3 / 3 | 一样 |
+| QKI | ACUAACA(M00068) | CUAAC / CUAAC | 100% / 100% | 1 / 1 | 一样 |
+| HNRNPL | ACACACA(M00049) | CACACUU / ACAC | 68% / 61% | 1 / 1 | 一样 |
+| PCBP2 | CCUUCCC(M00065) | CCCCCCC / UUCCC | 71% / 83% | 3 / 2 | 一样 |
+| HNRNPC | UUUUU(M00735) | UUUU / UUU | 93% / 94% | 1 / 1 | 一样,但不特异 |
+| U2AF2 | UUUUUUC(M00099) | UCCAGG / UUUUU | 29% / 29% | 236 / 15 | 部分一样 |
+| PTBP1 | CUUUUCU(M00249) | UUUUUUUUUUUU / UUUUUUUUUUUU | 98% / 91% | 9 / 32 | 相近 |
+| HNRNPA1 | UAGGGA(M00469) | AGGGAG / AGGUAG | 3% / 12% | 2 / 5 | 相近,未达显著 |
+| HNRNPK | CCAACCC(M00048)、GCCCA(M00744) | CCCC / CCCC | 7% / 2% | 8 / 8 | 相近,更像 PCBP 家族 |
+| SRSF1 | GGAGGAA(M00125) | GGGGGGGG / GGGGGGG | 3% / 0% | 33 / 19 | 不一样 |
+| IGF2BP3 | ACAAACA(M00185) | GGGGGGGGG / CGGGGGGGGG | 0% / 0% | 230 / 218 | 不一样 |
+| PABPN1 | AGAAGAC(M00170) | UUUUUUUUUU / UUUUUUU | 0% / 0% | 233 / 225 | 不一样 |
+
+![左:CisBP-RNA 里这个蛋白自己的 motif;右:我的模型找到的、让信号变高的最大一类](results/cisbp_check/side_by_side_mine.png)
+
+图:每个蛋白一行,左边是 CisBP-RNA 里这个蛋白自己的 motif(取和右边最像的一条),右边是我的模型找到的、让信号变高的最大一类;字母越高,这个位置越确定。导师的模型的图是 `results/cisbp_check/side_by_side_direct.png`。
+
+- 12 个蛋白里 5 个一样,4 个相近或部分一样,3 个不一样。
+- 一样的 5 个:RBFOX2、QKI、HNRNPL 的序列有特点,对上了就是强证据。HNRNPC 和 PCBP2 是单一碱基的重复:数据库里有 25 – 35 个蛋白都能和 HNRNPC 的 U 串显著对上,所以这只说明方向对,不能单凭它证明就是这个蛋白。RBFOX2 排第 3,是因为前两名是同家族、motif 相同的 RBFOX1 等。
+- PTBP1:已知序列是 U 里夹着 C。让信号变高的 seqlet 里 91% 含 C(导师的模型 90%;碱基组成 U 71%、C 24%),是同一类;但矩阵比对上有别的蛋白比它更像(自己排第 9 / 第 32)。
+- U2AF2:U 串那几类和已知的一样(其中一类里自己排第 1)。另外几类(UCCAGG、CAG、CAGG,是内含子末端"多嘧啶 + AG"的样子)在 CisBP-RNA 里没有对应的 motif;我的模型里最大的一类正好是这种,所以表里排第 236。
+- HNRNPA1:最大的一类 AGGGAG 和已知的 UAGGGA 核心相同,自己排第 2,但没有达到显著(tomtom 的 q = 0.18)。已知序列开头的 U 在结果里没有体现:这些 seqlet 的 AGG 前面是 U 的占 25%(导师的模型 19%),而峰附近所有 AGG 前面是 U 的占 19%。导师的模型里有一类 UAGGGAG(50 个 seqlet)显著对上。
+- HNRNPK:都富含 C,但 CisBP-RNA 里 HNRNPK 的序列带 A(CCAACCC、GCCCA),找到的是纯 C 串,数据库里最像的是 PCBP 家族。
+- SRSF1:主要是 G 串和 U 串。我的模型里有几小类 GGA / GAGG / GAAG / UGGAGGAC(共 35 个 seqlet),最像的确实是 SRSF1 自己(排第 1 – 2),但只有 5 个 seqlet 的那一类达到显著;其余太短。
+- IGF2BP3、PABPN1:完全没有对上。PABPN1 只有 61 个峰。
+- 读"对上的占比"时注意三点:它数的是 seqlet,不是峰;"对上"是整类一起判的,差一点没达到显著的类整类不算(HNRNPA1 就是这样);占比高不等于特异(PTBP1),要和"排第几"一起看。
+
+文件:`results/cisbp_check/`(`own_motif_check.tsv` 每一类一行,`summary.tsv` 每个蛋白 × 模型一行,两张图)。程序还是草稿,没有并入正式流程:`drafts/cisbp_own_motif_check.py`(算表)、`drafts/cisbp_side_by_side.py`(画图)。
 
 ## 8. 和重写之前相比,数据上有意改的几处
 
