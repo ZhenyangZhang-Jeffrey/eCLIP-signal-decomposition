@@ -26,7 +26,8 @@ results/<蛋白>/<细胞系>/<模型>/    结果。模型 = mine(我的)或 dire
 results/ci_ce_scatter/             不同蛋白的 c_i、c_e 汇总表和散点图
 results/cisbp_check/               motif 和 CisBP-RNA 里已知序列的逐个对照:表和并排的字母图(第 7.6 节)
 results/transfer_K562/             HepG2 上训练的模型换到 K562:9 个蛋白 × 三种设置的总表(第 7.4 节)
-results/slides/                    幻灯片 Results 部分的五张图(PDF 和 PNG,140 mm 宽)和画图用到的数据;画图程序是草稿 drafts/slide_figures.py
+results/slides/                    幻灯片 Results 部分的 15 张图,按小标题编号 fig20 – fig24(PDF 和 PNG,140 mm 宽),data/ 里是画图用到的数据;
+                                   画图程序是草稿 drafts/slide_figures.py,要跑模型的数据提取是 drafts/slide_figures_data.py
 drafts/                            还没并入正式流程的草稿程序(画图、核对)
 external/                          实验室的 DRG、TISM 两个代码仓库(motif 那一步要用)
 CURRENT_MODEL.md                   模型从头讲一遍(给没有生物背景的读者)
