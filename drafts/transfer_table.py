@@ -1,13 +1,12 @@
 #!/usr/bin/env python
-# 汇总跨细胞系迁移的结果(只读结果文件,不用 GPU):每个蛋白 x 三种设置一行。
-#   direct_rnaseq_only  导师的模型,只换 RNA-seq        mine_rnaseq_only  我的模型,只换 RNA-seq(s、β 沿用训练细胞系的)
-#   mine_own_s_beta     我的模型,换 RNA-seq 并用目标细胞系自己的 s、β
-#   rep_*  = 目标细胞系两个重复互相比;data_* = 直接拿训练细胞系的实测当预测;home_* = 同一个模型在训练细胞系自己的测试基因上
-# One row per protein x transfer setting, collected from the result files: the model's readouts, the replicate reference (rep_),
-# the training cell line's data used as the prediction (data_) and the same model at home (home_).
-#   naive_spearman / home_naive_spearman = 不用模型:测试基因的实测总数对"内含子 TPM x 基因长度"的 Spearman(目标细胞系 / 训练细胞系)
-#   (model-free: Spearman of the observed test-gene totals with intron TPM x gene length, target / training cell line)
-# 用法 / usage: python drafts/transfer_table.py [--cell K562 --trained-on HepG2]  ->  results/transfer_<细胞系>/summary.tsv
+# Collects the transfer results (result files only, no GPU): one row per protein x setting.
+#   direct_rnaseq_only  direct model, RNA-seq swapped
+#   mine_rnaseq_only    mixing model, RNA-seq swapped (s, beta of the training cell line)
+#   mine_own_s_beta     mixing model, RNA-seq swapped, s and beta of the target cell line
+# rep_* = the target's two replicates against each other; data_* = the training cell line's data used as the prediction;
+# home_* = the same model on the test genes of its training cell line; naive_spearman / home_naive_spearman = model-free:
+# Spearman of the observed test-gene totals with intron TPM x gene length (target / training cell line).
+# Usage: python drafts/transfer_table.py [--cell K562 --trained-on HepG2]  ->  results/transfer_<cell>/summary.tsv
 import argparse, glob, json, os, sys
 import pandas as pd
 from scipy.stats import spearmanr
@@ -20,7 +19,7 @@ SET = (("direct_rnaseq_only", "direct", ""), ("mine_rnaseq_only", "mine", "keep_
 load = lambda p: json.load(open(p)) if os.path.exists(p) else None
 
 
-def naive(rbp, cell):                       # 不用模型的对照 / the model-free comparison
+def naive(rbp, cell):                       # the model-free comparison
     t = (lambda T: T[T.split == "test"])(D.gene_table(rbp, cell))
     return float(spearmanr(t.N, t.tpm_intron * (t.n_intron + t.n_exon)).statistic)
 

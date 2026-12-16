@@ -1,15 +1,13 @@
 #!/usr/bin/env python
-# 新代码的几项必须成立的检查(用随机造的小基因,不依赖真实数据),改代码后先跑这个:
-#   T1 负链:读进来以后和手工反向互补一致;成熟序列的坐标映射自洽
-#   T2 远离接缝(> R)的外显子位置,两支的得分完全相同(主干里没有跨位置的操作)
-#   T3 补零、同一个 batch 里放别的基因,都不改变一个基因的输出
-#   T4 份额在每一段内和为 1;内含子位置的前体比例 q = 1;整个基因的份额和损失与手算一致
-#   T5 把一个基因的 λ 整体乘一个数,损失不变(我的模型);导师的模型两条形状各自和为 1,加权后的总和 = 预测总数
-#   T6 接缝读段的损失与手算一致;留出的基因不带标记
-#   T7 总数回归:特征逐项与手算一致;集成 = 成员预测总数的平均
-# Invariants of the new code on small random genes: strand handling, far-from-junction identity of the two branches, padding and
-# batch independence, normalisation and q, scale invariance / the supervisor's two softmaxes, the label loss, the total output.
-# 用法 / usage: python scripts/tests/test_model.py
+# Invariants of the code on small random genes (no real data needed); run after changing the code:
+#   T1 minus strand: the loaded gene equals the hand-made reverse complement; the coordinate map of the mature sequence is consistent
+#   T2 exon positions further than R from a junction get identical scores in both branches (no cross-position operation in the trunk)
+#   T3 padding and other genes in the batch do not change a gene's output
+#   T4 shares sum to 1 within every segment; q = 1 in introns; whole-gene shares and loss equal the hand computation
+#   T5 scaling a gene's lambda leaves the loss unchanged (mine); direct: each profile sums to 1, the weighted sum is the predicted total
+#   T6 the junction-read loss equals the hand computation; held-out genes carry no labels
+#   T7 total regression: features equal the hand computation; ensemble = mean of the members' predicted totals
+# Usage: python scripts/tests/test_model.py
 import os, sys, tempfile
 
 import numpy as np
@@ -23,7 +21,7 @@ import model as Mo
 MIX = dict(log2_s=0.748, beta=0.399, label_delta=[0.1, 0.3, 0.0, -0.2, -0.8])
 
 
-def make_gene(path, rng, strand, exons):   # exons: [(start, end), ...] 基因内坐标,基因组方向 / gene coordinates, genomic orientation
+def make_gene(path, rng, strand, exons):   # exons: [(start, end), ...] in gene coordinates, genomic orientation
     L = exons[-1][1]
     is_exon = np.zeros(L, bool)
     for s, e in exons:
@@ -56,9 +54,9 @@ def main():
     # T1
     z, it = np.load(f"{tmp}/gB.npz"), ds[1]
     assert np.array_equal(it["seq_pre"], D.COMP[z["seq_pre"]][::-1]) and np.array_equal(it["is_exon"], z["is_exon"][::-1])
-    assert np.array_equal(it["seq_pre"][it["mat_index"]], it["seq_mat"]), "成熟序列的坐标映射不自洽"
+    assert np.array_equal(it["seq_pre"][it["mat_index"]], it["seq_mat"]), "the coordinate map of the mature sequence is inconsistent"
     assert np.isclose(it["c_obs"].sum(), z["xl_cnt"].sum()) and it["c_obs"][len(z["seq_pre"]) - 1 - z["xl_pos"][0]] > 0
-    print("  T1 负链和坐标映射 / strand and coordinate map: ok")
+    print("  T1 strand and coordinate map: ok")
     mine, sup = Mo.build("mine", dict(MIX)).eval(), Mo.build("direct", dict(MIX)).eval()
     with torch.no_grad():
         for m in (mine, sup):
@@ -68,17 +66,17 @@ def main():
         o, os_ = mine(b), sup(b)
     # T2
     far = b["valid"] & b["is_exon"] & (b["d_junc"] > R)
-    assert far.any() and float((o["logf_pre"] - o["logf_mat"]).abs()[far].max()) < 1e-4, "远离接缝处两支不相同"
+    assert far.any() and float((o["logf_pre"] - o["logf_mat"]).abs()[far].max()) < 1e-4, "the two branches differ away from junctions"
     near = b["valid"] & b["is_exon"] & (b["d_junc"] <= 20)
     assert float((o["logf_pre"] - o["logf_mat"]).abs()[near].mean()) > 1e-3
-    print(f"  T2 远端两支相同 / branches identical beyond R: max diff {float((o['logf_pre'] - o['logf_mat']).abs()[far].max()):.1e}")
+    print(f"  T2 branches identical beyond R: max diff {float((o['logf_pre'] - o['logf_mat']).abs()[far].max()):.1e}")
     # T3
     with torch.no_grad():
         one, wide = mine(D.collate([ds[0]], pad=R)), mine(D.collate([ds[0]], pad=R + 700))
     L0 = ds[0]["L"]
     d1 = float((one["log_lam"][0, :L0] - o["log_lam"][0, :L0]).abs().max()); d2 = float((one["log_lam"][0, :L0] - wide["log_lam"][0, :L0]).abs().max())
     assert d1 < 1e-4 and d2 < 1e-4, (d1, d2)
-    print(f"  T3 补零和同 batch 的其他基因不影响输出 / padding and batch mates: {max(d1, d2):.1e}")
+    print(f"  T3 padding and batch mates: {max(d1, d2):.1e}")
     # T4
     for out in (o, os_):
         p = torch.where(b["valid"], out["log_p"].exp(), torch.zeros(()))
@@ -89,32 +87,32 @@ def main():
     for j in range(3):
         v = b["valid"][j]; ll = o["log_lam"][j][v].double(); c = b["c_obs"][j][v].double()
         hand = float(-(c * (ll - torch.logsumexp(ll, 0))).sum())
-        assert abs(hand - float(t["count"][j] + t["seg_total"][j])) < 1e-2 * max(1.0, abs(hand)), "段内 + 段间 != 整个基因的多项分布损失"
-    print("  T4 归一化、q、整基因损失 / normalisation, q, whole-gene loss: ok")
+        assert abs(hand - float(t["count"][j] + t["seg_total"][j])) < 1e-2 * max(1.0, abs(hand)), "within + between segments != multinomial loss over the gene"
+    print("  T4 normalisation, q, whole-gene loss: ok")
     # T5
     with torch.no_grad():
-        m2 = Mo.build("mine", dict(MIX, log2_s=0.748)).eval(); m2.load_state_dict(mine.state_dict()); m2.level_delta += 1.7   # 所有位置的 log λ 同加一个数 / the same shift of log lambda everywhere
+        m2 = Mo.build("mine", dict(MIX, log2_s=0.748)).eval(); m2.load_state_dict(mine.state_dict()); m2.level_delta += 1.7   # the same shift of log lambda everywhere
         t2 = m2.loss_terms(b, m2(b))
-    assert torch.allclose(t["count"] + t["seg_total"], t2["count"] + t2["seg_total"], rtol=1e-4), "λ 整体乘一个数后损失变了"
+    assert torch.allclose(t["count"] + t["seg_total"], t2["count"] + t2["seg_total"], rtol=1e-4), "the loss changed after scaling lambda"
     lam = torch.where(b["valid"], (os_["log_lam"].double() - os_["log_total"].double()[:, None]).exp(), torch.zeros((), dtype=torch.double))
-    assert torch.allclose(lam.sum(1), torch.ones(3, dtype=torch.double), atol=1e-5), "导师模型:加权后的总和 != 预测总数"
+    assert torch.allclose(lam.sum(1), torch.ones(3, dtype=torch.double), atol=1e-5), "direct: weighted sum != predicted total"
     k = sup.constants()
     n_ex, n_in = (b["valid"] & b["is_exon"]).sum(1).double(), (b["valid"] & ~b["is_exon"]).sum(1).double()
     A = k["c_i"] * b["tpm"][:, 0].double() * (n_in + n_ex) + k["c_e"] * b["tpm"][:, 1].double() * n_ex + 2 * k["b"]
-    assert torch.allclose(os_["log_total"].double().exp(), A, rtol=1e-4), "导师模型的总数和公式不一致"
+    assert torch.allclose(os_["log_total"].double().exp(), A, rtol=1e-4), "direct: the total differs from the formula"
     sup.train(); assert float(sup.loss_terms(b, sup(b))["total"].sum()) > 0; sup.eval()
     assert float(sup.loss_terms(b, os_)["total"].sum()) == 0 and float(t["total"].sum()) == 0
-    print("  T5 尺度不变;导师模型的两条形状和总数 / scale invariance; the supervisor's profiles and total: ok")
+    print("  T5 scale invariance; the direct model's profiles and total: ok")
     # T6
     lab = t["label"]; hand = torch.zeros(3, dtype=torch.double)
     for i in range(len(b["lab_bi"])):
         j, pos = int(b["lab_bi"][i]), int(b["lab_pos"][i])
         q = float(o["q"][j, pos].clamp(1e-6, 1 - 1e-6)); q = 1 / (1 + np.exp(-(np.log(q / (1 - q)) + MIX["label_delta"][int(b["lab_dbin"][i])])))
         hand[j] += -(float(b["lab_pre"][i]) * np.log(q) + float(b["lab_n"][i] - b["lab_pre"][i]) * np.log(1 - q))
-    assert torch.allclose(lab.double(), hand, rtol=1e-3, atol=1e-3), "接缝读段损失和手算不一致"
+    assert torch.allclose(lab.double(), hand, rtol=1e-3, atol=1e-3), "the junction-read loss differs from the hand computation"
     held = D.collate([D.GeneSet(tab, use_labels=[False, True, True])[k] for k in range(3)], pad=R)
     assert (held["lab_bi"] != 0).all() and len(held["lab_bi"]) == 12
-    print("  T6 接缝读段损失;留出 / label loss; hold-out: ok")
+    print("  T6 label loss; hold-out: ok")
     # T7
     with torch.no_grad():
         mine.total_coef.copy_(torch.tensor([1.5, 0.5, 0.3, -0.2, -0.3], dtype=torch.float64)); mine.total_bias.fill_(-5.8)
@@ -125,10 +123,10 @@ def main():
         v, ex = b["valid"][j], b["is_exon"][j]
         f = [float(torch.logsumexp(o["log_lam"][j][v].double(), 0)), np.log(float(b["tpm"][j, 1]) + 0.03), np.log(float(b["tpm"][j, 0]) + 0.03),
              np.log(float((v & ex).sum()) + 1), np.log(float((v & ~ex).sum()) + 1)]
-        assert abs(-5.8 + float(np.dot(f, [1.5, 0.5, 0.3, -0.2, -0.3])) - float(o["log_total"][j])) < 1e-4, "总数和手算不一致"
+        assert abs(-5.8 + float(np.dot(f, [1.5, 0.5, 0.3, -0.2, -0.3])) - float(o["log_total"][j])) < 1e-4, "the total differs from the hand computation"
     assert torch.allclose(ens["log_total"].exp(), (o["log_total"].exp() + (o["log_total"] + 0.8).exp()) / 2, rtol=1e-6)
     assert torch.allclose(ens["log_lam"][b["valid"]], o["log_lam"][b["valid"]].double().float(), atol=1e-4)
-    print("  T7 总数回归和集成 / total regression and ensemble: ok")
+    print("  T7 total regression and ensemble: ok")
     print("ALL PASS")
 
 

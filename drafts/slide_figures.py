@@ -1,18 +1,16 @@
 #!/usr/bin/env python
-# 幻灯片 Results 部分的图(草稿:满意以后再决定放不放进 scripts/)。五个小标题,每个标题下若干张,都包含 12 个蛋白:
-#   20 Correlation of gene totals              fig20a / b 每个蛋白的散点图(Direct / Mixing),fig20c 汇总
-#   21 Correlation of individual profiles      fig21a 同一个测试基因上 12 个蛋白的实测和预测,fig21b 模型对重复,fig21c 每个蛋白的分布
-#   22 Peaks, attributions and CisBP-RNA motifs  fig22a-c 每个蛋白一个峰的归因字母图,fig22d 学到的 motif 对 CisBP-RNA,fig22e 汇总
-#   23 Comparison of c_i and c_e               fig23
-#   24 Transfer to K562                        fig24a 每个蛋白的总数散点图,fig24b 总数的汇总,fig24c 形状的汇总
-#   画法照这个领域论文的惯例(RBPNet 2023 Genome Biol 图 2、4;BPNet 2021 Nat Genet 图 1、2;Enformer 2021 图 1;Borzoi 2025 图 2、4):
-#   小写粗体的分图字母、只留左和下两条轴、没有网格;散点 = 半透明小点 + y = x 线 + 角上的相关系数;每个蛋白一个点的图直接标蛋白名;
-#   轨道图 Obs / Pred 上下并排、纵轴只标 0 和最大值;归因 = 按贡献缩放的字母(A 绿 C 蓝 G 橙 U 红),motif 处加底色并放大。
-#   每张图 140 mm 宽,按最终大小设计,直接放进 16:9 的 Beamer 页面。图里不放图注(说明写在幻灯片正文里),底下的空白自动裁掉。
-# 输出 / output: results/slides/fig*.pdf(矢量,透明底)和 .png(300 dpi,幻灯片底色)
-# The figures of the Results slides, drawn after the conventions of papers in this field (see above); 140 mm wide at final size,
-# no caption lines inside the figures.
-# 用法 / usage: python drafts/slide_figures.py [20a 20b 20c 21a 21b 21c 22a 22b 22c 22d 22e 23 24a 24b 24c]
+# Figures of the Results slides (draft), all 12 proteins, grouped by slide title:
+#   20 gene totals          fig20a / b scatter per protein (Direct / Mixing), fig20c summary
+#   21 individual profiles  fig21a observed and predicted tracks on one test gene, fig21b model against replicates,
+#                           fig21c distributions per protein
+#   22 peaks and motifs     fig22a-c attribution logos at one peak per protein, fig22d learned motif against CisBP-RNA,
+#                           fig22e summary
+#   23 c_i and c_e          fig23
+#   24 transfer to K562     fig24a totals scatter per protein, fig24b totals summary, fig24c profiles summary
+# Drawn after the conventions of papers in the field (RBPNet 2023, BPNet 2021, Enformer 2021, Borzoi 2025); every figure is
+# 140 mm wide at final size (16:9 Beamer page), without caption lines.
+# Output: results/slides/fig*.pdf (vector, transparent) and .png (300 dpi)
+# Usage: python drafts/slide_figures.py [20a 20b 20c 21a 21b 21c 22a 22b 22c 22d 22e 23 24a 24b 24c]
 import glob, json, sys
 
 import matplotlib
@@ -28,7 +26,7 @@ import config as C
 OUT, CELL = f"{C.PROJ}/results/slides", "HepG2"
 SURF, INK, INK2 = "#fafafa", "#111111", "#5a5a5a"
 OBS, MIXING, DIRECT, REP = "#2b2f36", "#a61e3c", "#2a78d6", "#8a8f98"
-NT = dict(A="#109648", C="#255c99", G="#f7b32b", U="#d62839")                     # 字母图的惯用颜色 / the usual logo colours
+NT = dict(A="#109648", C="#255c99", G="#f7b32b", U="#d62839")
 NAME = dict(mine="Mixing", direct="Direct")
 COL = dict(mine=MIXING, direct=DIRECT)
 W, PT = 140.0, 72 / 25.4
@@ -44,40 +42,40 @@ plt.rcParams.update({
     "legend.frameon": False, "legend.fontsize": 6.5, "legend.handletextpad": 0.4, "legend.borderaxespad": 0, "legend.columnspacing": 1.2})
 
 
-# ---------- 画布、分图字母、保存 / canvas, panel letters, saving ----------
-def canvas(h):                                # 140 mm 宽;add(x, y, w, h) 用毫米放坐标轴 / axes placed in millimetres on a 140-mm canvas
+# ---------- canvas, panel letters, saving ----------
+def canvas(h):                                # axes placed in millimetres on a 140-mm canvas
     fig = plt.figure(figsize=(W / 25.4, h / 25.4))
-    fig.jobs = []                                 # 要标名字的点,存图前统一摆 / points to label, placed just before saving
+    fig.jobs = []                                 # points to label, placed just before saving
     return fig, lambda x, y, w, hh, **k: fig.add_axes([x / W, y / h, w / W, hh / h], **k)
 
 
-def letter(ax, s, dx=-9.0, dy=2.0):           # 分图字母:小写粗体,在坐标轴左上角外面 / bold lower-case panel letter outside the top-left corner
+def letter(ax, s, dx=-9.0, dy=2.0):           # bold lower-case panel letter outside the top-left corner
     ax.annotate(s, (0, 1), (dx * PT, dy * PT), "axes fraction", "offset points", fontsize=9, fontweight="bold", va="bottom", ha="left")
 
 
-def drawn_text(fig, r):                       # 画出来的字和各自占的矩形(不算引线;不看关掉的轴和没画的对数刻度)/ the drawn text with its boxes, leaders not counted
+def drawn_text(fig, r):                       # the drawn text with its boxes, leaders not counted
     off = {id(t) for a in fig.axes if not a.axison for t in a.xaxis.findobj(matplotlib.text.Text) + a.yaxis.findobj(matplotlib.text.Text)}
     return [(t.get_text(), matplotlib.text.Text.get_window_extent(t, r)) for t in fig.findobj(matplotlib.text.Text)
             if t.get_text().strip() and t.get_visible() and id(t) not in off and "mathdefault" not in t.get_text()]
 
 
 def save(fig, name):
-    fig.canvas.draw()                             # 先画一遍,坐标轴标题才有最终位置 / draw once so that axis labels have their final positions
+    fig.canvas.draw()                             # draw once so that axis labels have their final positions
     r = fig.canvas.get_renderer()
-    if fig.jobs:                                  # 点的名字最后摆:别的字和别的坐标轴都要让开 / point labels go last, clear of all other text and of the other panels
+    if fig.jobs:                                  # point labels go last, clear of all other text and of the other panels
         R = [b for _, b in drawn_text(fig, r)]
         for job in fig.jobs:
             R += place_labels(*job, R + [a.bbox for a in fig.axes if a is not job[0]])
         fig.canvas.draw()
     T = drawn_text(fig, r)
-    for i, (s, b) in enumerate(T):                # 自检:字有没有伸出画布、有没有互相压住 / check: no text off the canvas, none on top of another
+    for i, (s, b) in enumerate(T):                # check: no text off the canvas, none on top of another
         if b.x1 > fig.bbox.x1 + 1 or b.x0 < -1 or b.y1 > fig.bbox.y1 + 1 or b.y0 < -1:
             print(f"  !! text off the canvas in {name}: {s[:60]!r}")
         for s2, b2 in T[:i]:
             if min(b.x1, b2.x1) - max(b.x0, b2.x0) > 1 and min(b.y1, b2.y1) - max(b.y0, b2.y0) > 1:
                 print(f"  !! overlapping text in {name}: {s[:40]!r} / {s2[:40]!r}")
-    box = matplotlib.transforms.Bbox.from_extents(0, max(fig.get_tightbbox(r).y0 - 1.2 / 25.4, 0), W / 25.4, fig.get_figheight())   # 底下的空白裁掉 / trim the empty band at the bottom
-    fig.savefig(f"{OUT}/{name}.pdf", facecolor="none", dpi=600, bbox_inches=box)   # 透明底,放大小框自己的底色保留 / transparent canvas; the zoom inset keeps its fill
+    box = matplotlib.transforms.Bbox.from_extents(0, max(fig.get_tightbbox(r).y0 - 1.2 / 25.4, 0), W / 25.4, fig.get_figheight())   # trim the empty band at the bottom
+    fig.savefig(f"{OUT}/{name}.pdf", facecolor="none", dpi=600, bbox_inches=box)   # transparent canvas; the zoom inset keeps its fill
     fig.savefig(f"{OUT}/{name}.png", dpi=300, facecolor=SURF, bbox_inches=box)
     plt.close(fig)
     print("->", f"{OUT}/{name}.pdf / .png")
@@ -88,18 +86,16 @@ def metrics(rbp, model, cell=CELL):
     return json.load(open(f"{d}/metrics.json")), json.load(open(f"{d}/ci_ce.json"))
 
 
-# ---------- 每个蛋白一个点的散点图:标名字、y = x 线 / one point per protein: labels, y = x ----------
-def label_points(ax, x, y, names, fs=6):      # 给每个点标名字(RBPNet 图 2b 的标法);这里只登记,save() 里统一摆 / registered here, placed in save()
+# ---------- one point per protein: labels, y = x ----------
+def label_points(ax, x, y, names, fs=6):      # a name for every point (as RBPNet fig. 2b); registered here, placed in save()
     ax.figure.jobs.append((ax, np.asarray(x, float), np.asarray(y, float), list(names), fs))
 
 
 def place_labels(ax, x, y, names, fs, obstacles, starts=400, seed=0):
-    """每个名字在自己的点周围若干个候选位置里挑:不压别的名字、别的点、别的字和别的坐标轴,尽量不压参考线,引线不穿过别的名字和点、
-    也不互相交叉,尽量靠近自己的点。先把每个位置自己的代价、每两个名字之间的代价都算好,再从许多个随机起点出发轮流改到不能再好,
-    取总代价最小的一种。离得远的加一条细线。
-    Every label picks among candidate places around its point: clear of other labels, points, text and panels, off the reference lines if
+    """Every label picks among candidate places around its point: clear of other labels, points, text and panels, off the reference lines if
     possible, leaders neither through a label or point nor across each other, as close to its point as possible. The cost of every place
-    and of every pair of places is tabulated first; many random starts are then improved in turns and the cheapest arrangement wins."""
+    and of every pair of places is tabulated first; many random starts are then improved in turns and the cheapest arrangement wins.
+    A label away from its point gets a thin leader."""
     fig = ax.figure
     r, k = fig.canvas.get_renderer(), fig.dpi / 72
     P = ax.transData.transform(np.c_[x, y]).astype(float)
@@ -109,9 +105,9 @@ def place_labels(ax, x, y, names, fs, obstacles, starts=400, seed=0):
         S.append([bb.width + 2.4 * k, bb.height + 1.6 * k])
     S, n = np.array(S), len(names)
     Rc, Rh = np.array([[b.x0 + b.x1, b.y0 + b.y1] for b in obstacles]) / 2, np.array([[b.width, b.height] for b in obstacles]) / 2
-    lo, top = np.array(ax.bbox.p0) + 2 * k, np.array(ax.bbox.p1)      # 离两条轴线留一点空 / a little clear of the two axis lines
+    lo, top = np.array(ax.bbox.p0) + 2 * k, np.array(ax.bbox.p1)      # a little clear of the two axis lines
     hi = np.minimum(top + [16 * k, 5 * k], np.array(fig.bbox.p1) - 2)
-    D = [np.zeros((0, 3))]                        # 参考线上的点和分量:对角线重,gid="guide" 的辅助线轻 / points along the reference lines with a weight (light for guides)
+    D = [np.zeros((0, 3))]                        # points along the reference lines with a weight (light for guides)
     for ln in ax.lines:
         q = ax.transData.transform(ln.get_xydata())
         D += [np.c_[a + np.linspace(0, 1, int(np.abs(b - a).max() / (2 * k)) + 2)[:, None] * (b - a), np.full(int(np.abs(b - a).max() / (2 * k)) + 2, 8.0 if ln.get_gid() == "guide" else 120.0)]
@@ -120,29 +116,29 @@ def place_labels(ax, x, y, names, fs, obstacles, starts=400, seed=0):
     D, Dw = D[((D[:, :2] > lo) & (D[:, :2] < top)).all(1), :2], D[((D[:, :2] > lo) & (D[:, :2] < top)).all(1), 2]
     ang = np.radians(np.arange(0, 360, 15))
     U = np.c_[np.cos(ang), np.sin(ang)]
-    U /= np.abs(U).max(1, keepdims=True)                                # 方框沿这个方向贴着点 / the box touches the point along this direction
+    U /= np.abs(U).max(1, keepdims=True)                                # the box touches the point along this direction
     gap, U = np.repeat([0, 3, 6, 10, 15, 21, 28, 36, 45], len(U)), np.tile(U, (9, 1))
     m, seg = len(gap), np.linspace(0.1, 0.9, 13)[:, None]
     cross = lambda a, b: a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
-    C = P[:, None] + U * (S[:, None] / 2 + (2.0 + gap[:, None]) * k)   # 每个名字的候选中心 (n, m, 2) / the candidate centres of every label
-    E, h = C - P[:, None], S[:, None] / 2                               # 引线的方向;方框的半宽半高 / leader vectors; half sizes of the boxes
-    V = 0.9 * np.abs(E).sum(2) + 25 * (gap > 0) + 0.05 * (gap * k) ** 2 + 300 * (np.clip(lo + h - C, 0, None).sum(2) + np.clip(C - hi + h, 0, None).sum(2))   # 一个位置自己的代价 (n, m):离点远、要引线、出界 / cost of a place by itself: distance, a leader, out of bounds
-    X = np.zeros((n, n, m, m))                                          # 两个名字各取一个位置时的代价 / cost of a pair of places
+    C = P[:, None] + U * (S[:, None] / 2 + (2.0 + gap[:, None]) * k)   # the candidate centres of every label
+    E, h = C - P[:, None], S[:, None] / 2                               # leader vectors; half sizes of the boxes
+    V = 0.9 * np.abs(E).sum(2) + 25 * (gap > 0) + 0.05 * (gap * k) ** 2 + 300 * (np.clip(lo + h - C, 0, None).sum(2) + np.clip(C - hi + h, 0, None).sum(2))   # cost of a place by itself: distance, a leader, out of bounds
+    X = np.zeros((n, n, m, m))                                          # cost of a pair of places
     for a in range(n):
         c, e, rest = C[a][:, None], E[a][:, None], np.delete(P, a, 0)
-        V[a] += 4000 * (np.abs(c - rest) < h[a] + 2.2 * k).all(2).sum(1)                                # 压住别的点 / on another point
-        V[a] += (gap == 0) * 150 * np.clip((4 * k - np.clip(np.abs(c - rest) - h[a], 0, None).max(2)) / (1.8 * k), 0, 1).sum(1)   # 没有引线又几乎贴着别的点(会认错)/ no leader and almost touching another point
+        V[a] += 4000 * (np.abs(c - rest) < h[a] + 2.2 * k).all(2).sum(1)                                # on another point
+        V[a] += (gap == 0) * 150 * np.clip((4 * k - np.clip(np.abs(c - rest) - h[a], 0, None).max(2)) / (1.8 * k), 0, 1).sum(1)   # no leader and almost touching another point
         t, d = (e * (rest - P[a])).sum(2) / (e * e).sum(2), np.abs(cross(e, rest - P[a])) / np.hypot(e[..., 0], e[..., 1])
-        V[a] += 600 * ((t > 0.05) & (t < 1) & (d < 3.5 * k)).sum(1)                                     # 引线穿过别的点 / leader through another point
-        V[a] += ((np.abs(c - D) < h[a]).all(2) * Dw).sum(1)                                             # 压住参考线 / on a reference line
-        ov = np.clip(h[a] + Rh - np.abs(c - Rc), 0, None).prod(2)                                       # 压住别的字或别的坐标轴 / on other text or another panel
+        V[a] += 600 * ((t > 0.05) & (t < 1) & (d < 3.5 * k)).sum(1)                                     # leader through another point
+        V[a] += ((np.abs(c - D) < h[a]).all(2) * Dw).sum(1)                                             # on a reference line
+        ov = np.clip(h[a] + Rh - np.abs(c - Rc), 0, None).prod(2)                                       # on other text or another panel
         V[a] += (400 * (ov > 0) + 60 / (k * k) * ov).sum(1)
         for b in range(a):
-            La, Lb = P[a] + seg * e, P[b] + seg * E[b][:, None]                                         # 两条引线上的点 (m, 13, 2) / points along the two leaders
-            X[a, b] = (60 / (k * k) * np.clip(h[a] + h[b] - np.abs(c - C[b]), 0, None).prod(2)          # 名字压名字 / label on label
-                       + 900 * (np.abs(La[:, None] - C[b][:, None]) < h[b]).all(3).any(2)               # 引线穿过对方的名字 / a leader through the other label
+            La, Lb = P[a] + seg * e, P[b] + seg * E[b][:, None]                                         # points along the two leaders
+            X[a, b] = (60 / (k * k) * np.clip(h[a] + h[b] - np.abs(c - C[b]), 0, None).prod(2)          # label on label
+                       + 900 * (np.abs(La[:, None] - C[b][:, None]) < h[b]).all(3).any(2)               # a leader through the other label
                        + 900 * (np.abs(Lb[None] - c[:, None]) < h[a]).all(3).any(2)
-                       + 900 * ((cross(E[b], P[a] - P[b]) * cross(E[b], c - P[b]) < 0) & (cross(e, P[b] - P[a]) * cross(e, C[b] - P[a]) < 0)))   # 引线交叉 / leaders crossing
+                       + 900 * ((cross(E[b], P[a] - P[b]) * cross(E[b], c - P[b]) < 0) & (cross(e, P[b] - P[a]) * cross(e, C[b] - P[a]) < 0)))   # leaders crossing
             X[b, a] = X[a, b].T
     rng, idx, best = np.random.default_rng(seed), np.arange(n), (np.inf, None)
     for _ in range(starts):
@@ -157,7 +153,7 @@ def place_labels(ax, x, y, names, fs, obstacles, starts=400, seed=0):
         if tot < best[0]:
             best = (tot, i)
     L, G = C[idx, best[1]], gap[best[1]]
-    for a in np.flatnonzero(G == 0):              # 自检:没有引线的名字,离它最近的点得是它自己的 / check: a label without a leader is nearest to its own point
+    for a in np.flatnonzero(G == 0):              # check: a label without a leader is nearest to its own point
         if np.argmin(np.clip(np.abs(L[a] - P) - S[a] / 2, 0, None).max(1)) != a:
             print(f"  !! label {names[a]} sits closer to the point of another protein")
     for a in range(n):
@@ -175,7 +171,7 @@ def dots(ax, x, y, c, hollow=False, s=14, **k):
     ax.scatter(x, y, s=s, facecolor=SURF if hollow else c, edgecolor=c if hollow else SURF, linewidth=0.9 if hollow else 0.5, zorder=3, clip_on=False, **k)
 
 
-def boxes(ax, groups, colors, labels, width=0.56, jitter=0.13, seed=0):   # 箱线图加每个蛋白一个点(RBPNet 图 4b 的画法)/ box plot with one jittered point per protein
+def boxes(ax, groups, colors, labels, width=0.56, jitter=0.13, seed=0):   # box plot with one jittered point per protein (as RBPNet fig. 4b)
     rng = np.random.default_rng(seed)
     for i, (v, c) in enumerate(zip(groups, colors)):
         v = np.asarray(v, float)
@@ -187,7 +183,7 @@ def boxes(ax, groups, colors, labels, width=0.56, jitter=0.13, seed=0):   # 箱�
     ax.tick_params(axis="x", length=0, pad=3)
 
 
-def log1p_axis(ax, which="xy", labels=True, ticks=(0, 100, 10000)):   # log(1 + 计数) 的轴,刻度写真实的数 / log(1 + count) axes labelled with the true counts
+def log1p_axis(ax, which="xy", labels=True, ticks=(0, 100, 10000)):   # log(1 + count) axes labelled with the true counts
     lab = {0: "0", 10: "10", 100: "100", 1000: "1k", 10000: "10k"}
     for a in which:
         getattr(ax, f"set_{a}scale")("log")
@@ -195,8 +191,8 @@ def log1p_axis(ax, which="xy", labels=True, ticks=(0, 100, 10000)):   # log(1 + 
     ax.minorticks_off()
 
 
-# ---------- 20 每个基因的总数 / gene totals ----------
-def totals_grid(model, name, tag, cell=CELL, rbps=None, src=None):   # 每个蛋白一格:预测总数对实测总数 / one panel per protein: predicted against observed totals
+# ---------- 20 gene totals ----------
+def totals_grid(model, name, tag, cell=CELL, rbps=None, src=None):   # one panel per protein: predicted against observed totals
     rbps = rbps or RBPS
     fig, add = canvas(61)
     lim, n, cols, w = (0.7, 9e4), len(rbps), 6, 19.2
@@ -209,7 +205,7 @@ def totals_grid(model, name, tag, cell=CELL, rbps=None, src=None):   # 每个蛋
         ax.plot(lim, lim, color=INK2, lw=0.5, zorder=1)
         ax.scatter(G.pred_total + 1, G.N + 1, s=1.5, color=COL[model], alpha=0.32, linewidth=0, zorder=2, rasterized=True)
         log1p_axis(ax); ax.set_xlim(lim); ax.set_ylim(lim)
-        if k + cols < n:                         # 下面还有一格的不写横轴数字 / no x tick labels when a panel sits below
+        if k + cols < n:
             ax.set_xticklabels([""] * 3)
         if c:
             ax.set_yticklabels([""] * 3)
@@ -224,7 +220,7 @@ def totals_grid(model, name, tag, cell=CELL, rbps=None, src=None):   # 每个蛋
     save(fig, name)
 
 
-def fig20c():                                 # 汇总:两个模型逐个蛋白比;和两个重复互相比的水平并排 / summary across proteins
+def fig20c():                                 # summary: the two models protein by protein, next to replicate against replicate
     T = {(r, m): metrics(r, m)[0]["total"] for r in RBPS for m in C.MODELS}
     sp = {m: np.array([T[r, m]["model"]["spearman"] for r in RBPS]) for m in C.MODELS}
     w2 = {m: 100 * np.array([T[r, m]["model"]["within_2fold"] for r in RBPS]) for m in C.MODELS}
@@ -245,7 +241,7 @@ def fig20c():                                 # 汇总:两个模型逐个蛋白�
     save(fig, "fig20c_totals_summary")
 
 
-# ---------- 23 c_i 和 c_e / c_i and c_e ----------
+# ---------- 23 c_i and c_e ----------
 def fig23():
     R = pd.read_csv(f"{C.RESULTS}/ci_ce_scatter/ci_ce.tsv", sep="\t")
     R = R[R.cell == CELL].set_index(["rbp", "model"])
@@ -254,10 +250,10 @@ def fig23():
         ax = add(x0, 13.5, 33, 40)
         x, y = np.array([R.median_c_e[r, m] for r in RBPS]), np.array([R.median_c_i[r, m] for r in RBPS])
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(1e-4, 1e-2); ax.set_ylim(6e-3, 0.2)
-        for k in (10, 100):                   # c_i / c_e 相等的斜线 / lines of equal c_i / c_e
+        for k in (10, 100):                   # lines of equal c_i / c_e
             xx = np.array(ax.get_xlim())
             ax.plot(xx, xx * k, color=INK2, lw=0.45, dashes=(3, 2.2), zorder=1, gid="guide")
-            xe = min(ax.get_ylim()[1] / k, xx[1])     # 斜线离开图框的地方 / where the line leaves the panel
+            xe = min(ax.get_ylim()[1] / k, xx[1])
             ax.annotate(f"{k}×", (xe, xe * k), (2, 2) if xe < xx[1] else (-3.5, 0.5), textcoords="offset points", fontsize=6, color=INK2,
                         ha="left" if xe < xx[1] else "right", va="bottom", annotation_clip=False)
         dots(ax, x, y, COL[m]); label_points(ax, x, y, RBPS)
@@ -271,14 +267,14 @@ def fig23():
     save(fig, "fig23_ci_ce")
 
 
-# ---------- 24 换到 K562 / transfer to K562 ----------
+# ---------- 24 transfer to K562 ----------
 def transfer():
     S = pd.read_csv(f"{C.RESULTS}/transfer_K562/summary.tsv", sep="\t")
     own, dr = (S[S.setting == k].set_index("rbp") for k in ("mine_own_s_beta", "direct_rnaseq_only"))
     return own, dr, sorted(own.index)
 
 
-def fig24b():                                 # 总数:每个蛋白在 K562 上对在 HepG2 上;K562 上两个模型互相比 / totals: K562 against home, and the two models on K562
+def fig24b():                                 # totals: K562 against home, and the two models on K562
     own, dr, rb = transfer()
     fig, add = canvas(61)
     lim, tk = (0.72, 1.0), [0.8, 0.9, 1.0]
@@ -294,7 +290,7 @@ def fig24b():                                 # 总数:每个蛋白在 K562 上�
     save(fig, "fig24b_transfer_totals_summary")
 
 
-def fig24c():                                 # 形状:K562 对 HepG2;模型对 K562 的两个重复;保留多少对数据本身的重复性 / profiles on K562
+def fig24c():                                 # profiles: K562 against HepG2; model against the K562 replicates; what is kept against the replicate agreement of the data
     own, dr, rb = transfer()
     fig, add = canvas(61)
     P = [("a", "Window PCC, Mixing model", own.home_win_pcc, own.win_pcc, "HepG2 (training cell line)", "K562", (0.1, 0.7), [0.2, 0.4, 0.6]),
@@ -312,13 +308,13 @@ def fig24c():                                 # 形状:K562 对 HepG2;模型对 
     save(fig, "fig24c_transfer_profiles_summary")
 
 
-# ---------- 21 单个基因上的形状 / individual profiles ----------
-def nice(v):                                  # 纵轴上限:向上取到 1、2、3、4、5、6、8 x 10^k / axis maximum rounded up to a round number
+# ---------- 21 individual profiles ----------
+def nice(v):                                  # axis maximum rounded up to a round number
     e = 10 ** np.floor(np.log10(max(v, 1e-9)))
     return float(next(m * e for m in (1, 2, 3, 4, 5, 6, 8, 10) if m * e >= v * 0.999))
 
 
-def gene_model(ax, ex, L, unit=1e3):           # 基因结构:线 = 内含子,方块 = 外显子 / line = introns, boxes = exons
+def gene_model(ax, ex, L, unit=1e3):           # line = introns, boxes = exons
     d = np.diff(np.concatenate([[0], ex.astype(int), [0]]))
     ax.set_xlim(0, L / unit); ax.set_ylim(-1, 1); ax.axis("off")
     ax.plot([0, L / unit], [0, 0], color=OBS, lw=0.5)
@@ -326,7 +322,7 @@ def gene_model(ax, ex, L, unit=1e3):           # 基因结构:线 = 内含子,�
         ax.add_patch(plt.Rectangle((s / unit, -0.7), (e - s) / unit, 1.4, fc=OBS, ec="none", zorder=3))
 
 
-def fig21a():                                 # 同一个测试基因上 12 个蛋白的实测和预测(BPNet 图 1e 的排法)/ 12 proteins on one shared test gene
+def fig21a():                                 # 12 proteins on one shared test gene (layout of BPNet fig. 1e)
     Z = np.load(glob.glob(f"{OUT}/data/tracks_*.npz")[0], allow_pickle=True)
     gid, ex, B = str(Z["gene_id"]), Z["is_exon"], 25
     L = len(ex)
@@ -349,33 +345,33 @@ def fig21a():                                 # 同一个测试基因上 12 个�
         if row == 5:
             g = add(x0, y0 - 6.9, 42.5, 2.4); gene_model(g, ex, L)
             g.text(-0.012, 0.5, "5′", transform=g.transAxes, ha="right", va="center", fontsize=6, color=INK2); g.text(1.012, 0.5, "3′", transform=g.transAxes, va="center", fontsize=6, color=INK2)
-            for kb in (0, 5, 10):             # 基因内的位置(kb)/ position in the gene (kb)
+            for kb in (0, 5, 10):
                 g.plot([kb, kb], [-1.25, -1.75], color=INK2, lw=0.5, clip_on=False); g.text(kb, -2.0, f"{kb} kb" if kb else "0", ha="center", va="top", fontsize=5.5, color=INK2)
     y = 1 - 2.6 / 66
-    t1 = fig.text(17.5 / W, y, "Crosslinks per 25 nt on", va="center", fontsize=7.5)   # 斜体的基因名接在后面 / the italic gene name follows on the same line
+    t1 = fig.text(17.5 / W, y, "Crosslinks per 25 nt on", va="center", fontsize=7.5)   # the italic gene name follows on the same line
     fig.text(fig.transFigure.inverted().transform((t1.get_window_extent(fig.canvas.get_renderer()).x1, 0))[0], y, " SURF4", va="center", fontsize=7.5, fontstyle="italic")
     fig.legend([plt.Rectangle((0, 0), 1, 1, fc=OBS), plt.Rectangle((0, 0), 1, 1, fc=MIXING)], ["observed", "predicted, Mixing model"],
                loc="center right", bbox_to_anchor=(0.995, y), ncol=2, handlelength=0.9, handleheight=0.8, fontsize=7)
     save(fig, "fig21a_profile_tracks")
 
 
-# ---------- 22 峰、归因、motif / peaks, attributions, motifs ----------
+# ---------- 22 peaks, attributions, motifs ----------
 EX = dict(RBFOX2=("ENSG00000099904.15:8317", "ZDHHC8"), QKI=("ENSG00000182473.21:11743", "EXOC7"), HNRNPC=("ENSG00000156639.11:35874", "ZFAND3"),
           HNRNPA1=("ENSG00000145192.12:5928", "AHSG"), HNRNPK=("ENSG00000204991.10:3293", "SPIRE2"), HNRNPL=("ENSG00000150457.8:16804", "LATS2"),
           PCBP2=("ENSG00000087460.24:2371", "GNAS"), PTBP1=("ENSG00000197594.12:9713", "ENPP1"), U2AF2=("ENSG00000123562.16:3543", "MORF4L2"),
           SRSF1=("ENSG00000144381.16:11025", "HSPD1"), IGF2BP3=("ENSG00000213699.8:15698", "SLC35F6"), PABPN1=("ENSG00000153944.10:427156", "MSI2"))
-ORDER = ["RBFOX2", "QKI", "HNRNPC", "HNRNPL", "PCBP2", "PTBP1", "U2AF2", "HNRNPA1", "HNRNPK", "SRSF1", "IGF2BP3", "PABPN1"]   # 先是 motif 对得上的 / own motif recovered first
+ORDER = ["RBFOX2", "QKI", "HNRNPC", "HNRNPL", "PCBP2", "PTBP1", "U2AF2", "HNRNPA1", "HNRNPK", "SRSF1", "IGF2BP3", "PABPN1"]   # own motif recovered first
 BAND = "#e3e6f3"
-bits = lambda m: m * (2 + (m * np.log2(np.clip(m, 1e-9, 1))).sum(1, keepdims=True))   # 概率 -> 信息量 / probabilities -> bits
+bits = lambda m: m * (2 + (m * np.log2(np.clip(m, 1e-9, 1))).sum(1, keepdims=True))   # probabilities -> bits
 
 
-def logo(ax, M, x=None):                      # 字母图:高度 = 这一列的数值 / letters scaled by the column values
+def logo(ax, M, x=None):                      # letters scaled by the column values
     import logomaker
     df = pd.DataFrame(np.asarray(M, float), columns=list("ACGU"), index=np.arange(len(M)) if x is None else x)
     logomaker.Logo(df, ax=ax, color_scheme=NT, font_name="Nimbus Sans", font_weight="bold", show_spines=False, width=0.92, vpad=0.02)
 
 
-def motif_pair(rbp, model, cluster=None):     # 模型的一类 motif 和 CisBP-RNA 里这个蛋白自己的 motif,对齐好 / a cluster motif and the protein's own CisBP-RNA motif, aligned
+def motif_pair(rbp, model, cluster=None):     # a cluster motif and the protein's own CisBP-RNA motif, aligned
     from drg_tools.io_utils import readin_motif_files
     R = pd.read_csv(f"{C.RESULTS}/cisbp_check/own_motif_check.tsv", sep="\t")
     R = R[(R.rbp == rbp) & (R.model == model)]
@@ -391,7 +387,7 @@ def motif_pair(rbp, model, cluster=None):     # 模型的一类 motif 和 CisBP-
     return pad(mine, max(o, 0), n), pad(known, max(-o, 0), n), r, cid
 
 
-def example(fig, add, x0, y0, rbp):            # 一个蛋白一格(RBPNet 图 4a 的排法):Obs、Pred、归因,motif 在小框里放大,右边是 motif 对照
+def example(fig, add, x0, y0, rbp):            # one cell per protein (layout of RBPNet fig. 4a): Obs, Pred, attributions with the motif enlarged in an inset, motif comparison on the right
     P = pd.read_csv(f"{OUT}/data/peaks_{rbp}.tsv", sep="\t")
     i = int(np.flatnonzero(P.peak == EX[rbp][0])[0])
     r, Z = P.iloc[i], np.load(f"{OUT}/data/peaks_{rbp}.npz", allow_pickle=True)
@@ -402,7 +398,7 @@ def example(fig, add, x0, y0, rbp):            # 一个蛋白一格(RBPNet 图 4
         a.bar(x, v, 0.85, color=c, lw=0)
         a.set_xlim(-50.6, 50.6); a.set_ylim(0, top); a.set_xticks([]); a.set_yticks([top], [f"{top:g}"]); a.tick_params(labelsize=5.5, length=1.5, pad=1)
         a.text(-0.155, 0.45, s, transform=a.transAxes, ha="right", va="center", fontsize=6.5)
-    s1 = att.sum(1)                                                  # 每个位置上实际碱基的归因 / attribution of the actual base at each position
+    s1 = att.sum(1)                                                  # attribution of the actual base at each position
     v, lo, hi = nice(s1.max()), int(r.lo), int(r.hi)
     logo(a3, att, x)
     a3.axvspan(lo - 50.5, hi - 49.5, color=BAND, lw=0, zorder=-5); a3.axhline(0, color=INK, lw=0.4, zorder=1)
@@ -411,7 +407,7 @@ def example(fig, add, x0, y0, rbp):            # 一个蛋白一格(RBPNet 图 4
     t = a1.annotate(rbp, (0, 1), (-8.5 * PT, 1.6 * PT), "axes fraction", "offset points", fontsize=7.5, fontweight="bold", va="bottom")
     t2 = a1.annotate(EX[rbp][1], (1, 0), (3, 0), t, "offset points", fontsize=6.5, fontstyle="italic", va="bottom", color=INK2)
     a1.annotate(f" {r.region}, {r.chrom}:{int(r.genome_pos) - 50:,}–{int(r.genome_pos) + 50:,} ({r.strand})".replace("(-)", "(−)"), (1, 0), (0.5, 0), t2, "offset points", fontsize=6, va="bottom", color=INK2)
-    # 放大:motif 两侧各多 2 nt,放在归因少的那一边(BPNet 图 2b 的小框)/ zoom of the motif +-2 nt in an inset on the emptier side
+    # zoom of the motif +-2 nt in an inset on the emptier side (as BPNet fig. 2b)
     k0, k1 = max(lo - 2, 0), min(hi + 3, 101)
     left = np.abs(s1[:36]).sum() <= np.abs(s1[65:]).sum() if 36 <= (lo + hi) / 2 <= 64 else (lo + hi) / 2 > 50
     p = a3.get_position()
@@ -421,7 +417,7 @@ def example(fig, add, x0, y0, rbp):            # 一个蛋白一格(RBPNet 图 4
     z.set_xlim(k0 - 0.7, k1 - 0.3); z.set_ylim(min(s1[k0:k1].min() * 1.1, 0), s1[k0:k1].max() * 1.1); z.set_xticks([]); z.set_yticks([])
     for sp in z.spines.values():
         sp.set_visible(True); sp.set_color("#9aa0bd"); sp.set_linewidth(0.4)
-    xa = (lo - 50.5) if left else (hi - 49.5)                        # 细线从底色带连到小框 / a thin line from the band to the inset
+    xa = (lo - 50.5) if left else (hi - 49.5)
     a3.annotate("", (xa, 0.40 * v), ((0.37 if left else 0.63), 0.62), xycoords="data", textcoords="axes fraction", arrowprops=dict(arrowstyle="-", lw=0.4, color="#9aa0bd", shrinkA=0, shrinkB=0))
     mine, known, m, cid = motif_pair(rbp, "mine", int(r.cluster))
     for yy, M, lab in ((14.7, mine, f"Model, $\\mathit{{n}}$ = {int(m.seqlets):,}"), (4.0, known, f"CisBP-RNA {cid.split('_')[0]}")):
@@ -432,7 +428,7 @@ def example(fig, add, x0, y0, rbp):            # 一个蛋白一格(RBPNet 图 4
     return a1, a3
 
 
-def fig22a(part):                             # 12 个蛋白分三张,每张四个 / twelve proteins on three figures of four
+def fig22a(part):                             # twelve proteins on three figures of four
     fig, add = canvas(64)
     for k, rbp in enumerate(ORDER[4 * part:4 * part + 4]):
         col, row = k % 2, k // 2
@@ -442,12 +438,12 @@ def fig22a(part):                             # 12 个蛋白分三张,每张四�
     save(fig, f"fig22{'abc'[part]}_attributions_{part + 1}")
 
 
-def cisbp(model="mine"):                      # 每个蛋白和自己的 CisBP-RNA motif 的对照表(README 7.6)/ the own-motif check of README 7.6, one row per protein
+def cisbp(model="mine"):                      # the own-motif check of README 7.6, one row per protein
     S = pd.read_csv(f"{C.RESULTS}/cisbp_check/summary.tsv", sep="\t")
     return S[S.model == model].set_index("rbp")
 
 
-def fig22d():                                 # 每个蛋白:CisBP-RNA 里它自己的 motif,旁边是模型最大的一类(RBPNet 图 4e 的排法)/ own CisBP-RNA motif next to the model's largest cluster
+def fig22d():                                 # per protein: its own CisBP-RNA motif next to the model's largest cluster (layout of RBPNet fig. 4e)
     S = cisbp()
     fig, add = canvas(63)
     for k, rbp in enumerate(ORDER):
@@ -470,7 +466,7 @@ def fig22d():                                 # 每个蛋白:CisBP-RNA 里它自
     save(fig, "fig22d_motifs_cisbp")
 
 
-def fig22e():                                 # 汇总,每个蛋白一行:多少个峰(内含子 / 外显子);多少 seqlet 落在自己的 motif 上(两个模型)/ one row per protein: peaks, and the share of seqlets on the own motif
+def fig22e():                                 # one row per protein: peaks, and the share of seqlets on the own motif
     S = {m: cisbp(m) for m in C.MODELS}
     J = {r: json.load(open(f"{C.result_dir(r, CELL, 'mine')}/motifs/summary.json"))["by_region"] for r in RBPS}
     rb = sorted(RBPS, key=lambda r: -(J[r]["intron"]["peaks"] + J[r]["exon"]["peaks"]))
@@ -490,8 +486,8 @@ def fig22e():                                 # 汇总,每个蛋白一行:多少
     save(fig, "fig22e_motif_summary")
 
 
-# ---------- 21 形状的相关 / correlation of profiles ----------
-def fig21b():                                 # 每个蛋白一个点:模型对两个重复互相比(RBPNet 图 2b 的画法,边上是箱线图)/ model against replicates, one point per protein
+# ---------- 21 correlation of profiles ----------
+def fig21b():                                 # one point per protein: model against replicates (as RBPNet fig. 2b, box plots in the margins)
     Pm = {r: metrics(r, "mine")[0]["profile"] for r in RBPS}
     g = lambda key: np.array([Pm[r][key] for r in RBPS])
     fig, add = canvas(62)
@@ -502,7 +498,7 @@ def fig21b():                                 # 每个蛋白一个点:模型对�
         a.plot([0, 1], [0, 1], color=INK, lw=0.6, dashes=(3, 2.2), zorder=1); a.set_xlim(lim); a.set_ylim(ylim)
         dots(a, x, y, MIXING); label_points(a, x, y, RBPS)
         a.set_xticks(tk); a.set_yticks(ytk); a.set_xlabel("PCC, replicate 1 against replicate 2"); a.set_ylabel("PCC, Mixing model")
-        for b, v, vert in ((add(x0, 50.3, 46, 2.4), x, False), (add(x0 + 46.8, 12.5, 2.4, 37), y, True)):   # 边上的箱线图 / marginal box plots
+        for b, v, vert in ((add(x0, 50.3, 46, 2.4), x, False), (add(x0 + 46.8, 12.5, 2.4, 37), y, True)):
             b.boxplot([v], vert=vert, widths=0.6, showfliers=False, patch_artist=True, boxprops=dict(facecolor=matplotlib.colors.to_rgba(MIXING if vert else REP, 0.25), edgecolor=INK, linewidth=0.5),
                       medianprops=dict(color=INK, linewidth=0.9), whiskerprops=dict(color=INK, linewidth=0.5), capprops=dict(linewidth=0))
             (b.set_ylim if vert else b.set_xlim)(ylim if vert else lim); b.axis("off")
@@ -510,7 +506,7 @@ def fig21b():                                 # 每个蛋白一个点:模型对�
     save(fig, "fig21b_profile_pcc")
 
 
-def fig21c():                                 # 每个蛋白:窗口 PCC 的分布(RBPNet 图 3a 的箱线图)/ per protein: distribution of the window PCC
+def fig21c():                                 # per protein: distribution of the window PCC (box plots as RBPNet fig. 3a)
     Wd = pd.read_parquet(f"{OUT}/data/window_pcc.parquet")
     fig, add = canvas(58)
     a = add(14, 15.5, 123, 35)
@@ -527,7 +523,7 @@ def fig21c():                                 # 每个蛋白:窗口 PCC 的分�
              loc="lower left", bbox_to_anchor=(0, 1.02), ncol=3, handlelength=1.1, handleheight=0.8)
     n = Wd[Wd.model == "mine"].groupby("rbp").size()
     for i, rbp in enumerate(RBPS):
-        a.text(i, -0.19, f"{n[rbp] / 1e3:.0f}k", ha="center", va="bottom", fontsize=5.5, color=INK2)   # 窗口数 / number of windows
+        a.text(i, -0.19, f"{n[rbp] / 1e3:.0f}k", ha="center", va="bottom", fontsize=5.5, color=INK2)
     a.text(-0.66, -0.19, "$\\mathit{n}$", ha="right", va="bottom", fontsize=5.5, color=INK2)
     save(fig, "fig21c_profile_pcc_distributions")
 

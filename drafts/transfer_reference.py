@@ -1,9 +1,7 @@
 #!/usr/bin/env python
-# 迁移结果的参照,不属于正式流程:不用模型,直接拿训练细胞系(HepG2)的 eCLIP 实测当作目标细胞系(K562)的预测,
-# 用和 evaluate.py 相同的测试基因、相同的窗口、相同的读数(总数同样先对齐中位数)。只用 CPU。
 # Reference for the transfer numbers, not part of the pipeline: the training cell line's eCLIP DATA used as the prediction for the
 # target cell line (same test genes, windows and readouts as evaluate.py; totals median-aligned in the same way). CPU only.
-# 用法 / usage: python drafts/transfer_reference.py --rbp QKI [--cell K562 --trained-on HepG2]  ->  results/<蛋白>/<细胞系>/reference_<训练细胞系>_data.json
+# Usage: python drafts/transfer_reference.py --rbp QKI [--cell K562 --trained-on HepG2]  ->  results/<RBP>/<cell>/reference_<training cell>_data.json
 import argparse, json, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
@@ -38,7 +36,7 @@ for r in test.itertuples(index=False):
     rows.append(row)
 G, W = pd.DataFrame(rows), pd.DataFrame(wins)
 big = G.N >= 20
-pred = G.N_src * float(np.median((G.N[big] + 1) / (G.N_src[big] + 1)))          # 和 evaluate.py 一样先对齐中位数 / median-aligned as in evaluate.py
+pred = G.N_src * float(np.median((G.N[big] + 1) / (G.N_src[big] + 1)))          # median-aligned as in evaluate.py
 Gm = G[G.modelled]
 out = dict(rbp=a.rbp, cell=a.cell, data_of=a.trained_on, total=E.total_metrics(G.N, pred), windows=int(len(W)), window_pcc=float(W.data.mean()),
            window_pcc_replicates=float(W.replicates.mean()), windows_without_source_crosslinks=float((W.n == 0).mean()),

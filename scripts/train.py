@@ -1,19 +1,12 @@
 #!/usr/bin/env python
-# 训练一个蛋白 x 细胞系的模型。--model mine(我的)或 direct(导师的),--seeds 可以给几个,每个种子一个模型,评估时取集成。
-#   配方固定:24 轮,Adam 学习率 1e-3 余弦降到 5%,权重的滑动平均 0.999(评估和保存都用它),梯度裁剪 5,
-#   每个基因的损失 = 段内形状 + 段间分配 + 接缝读段(导师的模型再加总数的 log 均方误差),对 batch 里的基因取平均。
-#   训练形状的基因 = 交联不少于 100 的基因;其中 20% 的基因的接缝读段留出不参与训练。
-#   不挑轮:保存最后一轮的权重(best.pt,文件名沿用)。history.csv 记每一轮在内部验证基因上的三个损失(整个基因的形状、接缝读段、
-#   外显子里离接缝 108 nt 以内的位置),只用来核对。2026-12-03 以前按最后一项挑轮,它对主要结合内含子的蛋白(HNRNPC)会选到第 0 轮。
-#   训练完:我的模型另外拟合总数(主干不动;在全部基因的训练部分上做负二项回归),写进同一个 best.pt。
-# 输出 / output: results/<蛋白>/<细胞系>/<模型>/seed<k>/best.pt、history.csv、train.json
-# Train the model of one protein x cell line; fixed recipe (see above); no epoch selection: best.pt holds the weights after the
-#   last epoch, history.csv keeps three inner-validation losses per epoch as a check only (until 2026-12-03 the epoch was picked by
-#   the near-junction loss, which chose epoch 0 for an intron binder); for --model mine the gene-total regression is fitted
-#   afterwards on the frozen model and stored in the same best.pt.
-# 用法 / usage (项目根目录 / from the project root):
-#   python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mine --seeds 0 1 2
-#   python scripts/train.py --rbp RBFOX2 --cell HepG2 --model direct --seeds 0
+# Train the model of one protein x cell line (--model mine or direct); one model per seed in --seeds, ensembled at evaluation.
+# Fixed recipe: 24 epochs, Adam lr 1e-3 with cosine decay to 5%, EMA of the weights 0.999 (evaluated and saved), gradient
+# clipping 5. Loss per gene = shape within segments + allocation between segments + junction reads (direct: + MSE of log
+# totals). Shape genes = genes with >= 100 crosslinks; the junction reads of 20% of them are withheld.
+# No epoch selection: best.pt holds the last epoch's weights; history.csv keeps three inner-validation losses as a check.
+# For --model mine the gene-total regression is fitted afterwards on the frozen model and stored in the same best.pt.
+# Output: results/<RBP>/<cell>/<model>/seed<k>/best.pt, history.csv, train.json
+# Usage: python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mine --seeds 0 1 2
 import argparse, copy, json, math, os, sys, time
 
 import numpy as np
@@ -27,10 +20,9 @@ import data as D
 from model import TOTAL_NAMES, build, nb_nll
 
 EPOCHS, LR, EMA, CLIP = 24, 1e-3, 0.999, 5.0
-NEAR = (0, 25, 50, 75, 108)                 # 核对用的距离箱(到接缝的距离,nt)/ distance bins of the near-junction check
+NEAR = (0, 25, 50, 75, 108)                 # distance bins of the near-junction check
 
 
-# 内部验证。near:外显子位置上、离接缝近的四个距离箱里,每个交联的损失取平均;shape:整个基因的形状损失,每个交联;label:接缝读段的损失,每条读段
 # Inner validation. near: mean loss per crosslink over the four near bins; shape: whole-gene shape loss per crosslink;
 # label: junction-read loss per read
 def inner_losses(model, dl, device):
@@ -53,8 +45,7 @@ def inner_losses(model, dl, device):
     return dict(near=float(np.mean(nll[xl > 0] / xl[xl > 0])) if (xl > 0).any() else math.inf, shape=shape / max(n_xl, 1), label=label / max(reads, 1))
 
 
-# 导师模型三个常数的起点:只按总数拟合 log(c_i·a + c_e·e + 2b) 对 log(N + 1),a、e = 丰度 x 长度
-# Starting values of the supervisor's constants: fitted to the totals only
+# Starting values of the direct model's constants: log(c_i*a + c_e*e + 2b) fitted to log(N + 1), a and e = abundance x length
 def direct_init(tab):
     a = (tab.tpm_intron * (tab.n_intron + tab.n_exon)).to_numpy(float)
     e = (tab.tpm_exon * tab.n_exon).to_numpy(float)
@@ -65,8 +56,7 @@ def direct_init(tab):
     return dict(c_i=float(np.exp(best.x[0])), c_e=float(np.exp(best.x[1])), b=float(np.exp(best.x[2]) / 2))
 
 
-# 我的模型的总数:主干不动,在全部基因的训练部分上做负二项回归 log N = 截距 + 系数 x 5 个特征
-# Total of my model: negative-binomial regression on the frozen model over the training part of all genes
+# Total of the mixing model: negative-binomial regression (log N = intercept + coefficients x 5 features) on the frozen model, training part of all genes
 def fit_total(model, tab, device):
     X, y = [], []
     for b, o in D.predict([model], tab, device):
@@ -132,12 +122,12 @@ def train_one(a, seed, T, mix):
         h = hist[-1]
         print(f"  ep {ep:2d} | shape/xl {h['shape_per_crosslink']:.4f} | label/read {h['label_per_read']:.4f} | "
               f"inner shape/xl {h['inner_shape']:.4f} label/read {h['inner_label']:.4f} near {h['inner_near']:.4f} | {h['seconds']:.0f}s", flush=True)
-    model = ema.eval()                       # 不挑轮:最后一轮的权重(滑动平均)就是模型 / no epoch selection: the last epoch's (EMA) weights are the model
+    model = ema.eval()                       # no epoch selection: the last epoch's (EMA) weights are the model
     info = dict(rbp=a.rbp, cell=a.cell, model=a.model, seed=seed, epochs=a.epochs, minutes=round((time.time() - t0) / 60, 1),
                 inner={k: hist[-1][f"inner_{k}"] for k in ("shape", "label", "near")}, lowest_inner_shape_epoch=int(np.argmin([h["inner_shape"] for h in hist])),
                 n_train=int(len(tr)), n_inner=int(len(iv)), mixing={k: mix[k] for k in ("log2_s", "beta", "label_delta")},
                 exon_gain=float(torch.exp(model.exon_log_gain.detach())), level_delta=model.level_delta.detach().cpu().tolist())
-    if a.model == "mine":                    # 总数:训练后拟合,和权重存在一起 / totals fitted afterwards and stored with the weights
+    if a.model == "mine":
         info["total"] = fit_total(model, T[T.split == "train"], a.device)
     else:
         info["constants"] = model.constants()
@@ -153,7 +143,7 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--epochs", type=int, default=EPOCHS)
-    ap.add_argument("--limit", type=int, default=0, help="只用前这么多个训练基因,试跑用 / first N training genes only, for a smoke run")
+    ap.add_argument("--limit", type=int, default=0, help="first N training genes only, for a smoke run")
     a = ap.parse_args()
     T = D.gene_table(a.rbp, a.cell)
     mix = D.mixing(a.rbp, a.cell)

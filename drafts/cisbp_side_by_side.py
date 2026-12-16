@@ -1,9 +1,7 @@
 #!/usr/bin/env python
-# 草稿:每个蛋白一行,左 = CisBP-RNA 里这个蛋白自己的 motif(取和右边最像的那一条),右 = motifs.py 得到的、让信号变高的最大一类。
-# 两边都画成信息量字母图(字母越高越确定),并排对齐。先跑 drafts/cisbp_own_motif_check.py(它写出这里读的表)。
 # Draft: per protein, the protein's own CisBP-RNA motif (the one closest to the right-hand motif) next to the largest signal-raising
 # cluster of motifs.py, both as information-content logos, aligned. Reads the table written by drafts/cisbp_own_motif_check.py.
-# 用法 / usage: python drafts/cisbp_side_by_side.py  ->  results/cisbp_check/side_by_side_<model>.png
+# usage: python drafts/cisbp_side_by_side.py  ->  results/cisbp_check/side_by_side_<model>.png
 import sys
 import numpy as np, pandas as pd, logomaker, matplotlib
 matplotlib.use("Agg")
@@ -14,16 +12,16 @@ from drg_tools.io_utils import readin_motif_files
 
 ORDER = ["RBFOX2", "QKI", "HNRNPL", "PCBP2", "HNRNPC", "U2AF2", "PTBP1", "HNRNPA1", "HNRNPK", "SRSF1", "IGF2BP3", "PABPN1"]
 R = pd.read_csv(f"{C.PROJ}/results/cisbp_check/own_motif_check.tsv", sep="\t")
-bits = lambda m: m * (2 + (m * np.log2(np.clip(m, 1e-9, 1))).sum(1, keepdims=True))      # 概率 -> 信息量 / probabilities -> bits
+bits = lambda m: m * (2 + (m * np.log2(np.clip(m, 1e-9, 1))).sum(1, keepdims=True))      # probabilities -> bits
 
 for model in C.MODELS:
     pairs = []
     for rbp in ORDER:
-        r = R[(R.rbp == rbp) & (R.model == model) & (R.effect > 0)].sort_values("seqlets", ascending=False, kind="stable").iloc[0]   # 让信号变高的最大一类 / largest raising cluster
+        r = R[(R.rbp == rbp) & (R.model == model) & (R.effect > 0)].sort_values("seqlets", ascending=False, kind="stable").iloc[0]   # largest raising cluster
         Q, names, _ = readin_motif_files(f"{C.result_dir(rbp, 'HepG2', model)}/motifs/clusters_pfm.meme")
         mine = bits(np.asarray(Q[list(names.astype(int)).index(r.cluster)], float))
         known = bits(np.loadtxt(f"{C.CISBP}/pwms_all_motifs/{r.own_motif_tomtom.split()[0]}.txt", skiprows=1, usecols=(1, 2, 3, 4), ndmin=2))
-        # 对齐:滑动,取重叠部分点积最大的位置 / alignment: the offset with the largest dot product over the overlap
+        # alignment: the offset with the largest dot product over the overlap
         score = lambda o: sum(known[i] @ mine[i - o] for i in range(max(o, 0), min(len(known), o + len(mine))))
         o = max(range(1 - len(mine), len(known)), key=score)
         pairs.append((rbp, known, mine, max(-o, 0), max(o, 0)))
