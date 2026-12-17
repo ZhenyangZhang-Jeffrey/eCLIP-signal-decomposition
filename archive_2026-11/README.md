@@ -1,5 +1,11 @@
 # eCLIP signal decomposition: evaluation figures
 
+> **2026-12-17:** `processed/` (160 MB: the `_v4` dataset, crosslinks, training logs and the model weights of
+> run `v12c`) was removed from this folder. The figures, the code and the documentation below are unchanged, but the
+> scripts cannot be rerun without that data. It is still in the history of this repository:
+> `git checkout b66f861 -- archive_2026-11/processed`. This work is superseded by the current `scripts/` and
+> `results/` (12 proteins, two models, different evaluation definitions); see the main README.
+
 RBFOX2 HepG2 eCLIP 交联信号分解模型(pre-mRNA / mature-mRNA 两支共享 CNN 主干)的评价图,以及重画这些图所需的全部代码和最小数据。
 Code and the minimal data needed to reproduce the evaluation figures of the RBFOX2 HepG2 eCLIP
 pre-/mature-mRNA decomposition model (best run `v12c`, test fold 0, 998 held-out genes).
