@@ -6,9 +6,7 @@
 #   both
 import argparse, json, math, os, sys
 import numpy as np, pandas as pd, torch
-for p in ("/home/fgsasse_lrs_3/data/eclip_encode/scripts", "/home/fgsasse_lrs_3/data/eclip_encode/scripts_new"):
-    if os.path.isfile(f"{p}/evaluate.py"):
-        sys.path.insert(0, p); break
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)).split("/results/")[0], "scripts"))
 import config as C, data as D, evaluate as E
 
 HERE = os.path.dirname(os.path.abspath(__file__))

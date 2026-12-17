@@ -3,7 +3,7 @@
 import sys, json, os
 import numpy as np
 from multiprocessing import Pool
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)).split("/results/")[0], "scripts"))
 import config as C, data as D, prep as P
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cov_matched")

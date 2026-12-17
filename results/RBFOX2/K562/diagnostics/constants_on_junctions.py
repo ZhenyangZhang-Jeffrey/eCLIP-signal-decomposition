@@ -1,10 +1,10 @@
 #!/usr/bin/env python
-# 只做诊断 / diagnostic only. 不用模型:把两组 s、β 各自套到一个细胞系的 w 上,看给出的前体比例和跨接缝读段实测的差多少。
+# Diagnostic only, model-free.
 # Model-free: apply each cell line's (s, beta) to a cell line's intron w and compare the implied pre fraction of junction reads
 # with the observed one (SMInput = what the constants were fitted on in their own cell; IP = rep1 + rep2). CPU only.
 import json, os, sys
 import numpy as np, pandas as pd
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)).split("/results/")[0], "scripts"))
 import config as C, data as D, prep as P
 import statsmodels.api as sm
 

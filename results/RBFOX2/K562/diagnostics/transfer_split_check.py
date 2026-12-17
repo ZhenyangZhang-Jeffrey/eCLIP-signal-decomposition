@@ -1,14 +1,15 @@
 #!/usr/bin/env python
-# 只做诊断,不属于正式流程 / diagnostic only, not part of the pipeline.
-# 一个细胞系上训练的模型用到另一个细胞系时,s、β 用训练细胞的还是目标细胞的,对两样东西有什么影响:
-#   (a) 拆分:目标细胞测试基因的跨接缝读段上,模型给的前体比例对实测(算法和 ci_ce.py 的 split_check 相同)
-#   (b) 用这个拆分算出来的 c_i、c_e(算法和 ci_ce.py 相同)
+# Diagnostic only, not part of the pipeline. When a model trained on one cell line is applied to another, what does the
+# choice of s and beta (the training cell's or the target cell's) do to
+#   (a) the split: the model's pre-mRNA fraction against the observed one at junction reads of the target's test genes
+#       (same computation as split_check in ci_ce.py), and
+#   (b) the c_i and c_e derived from that split (same computation as ci_ce.py)?
 # What the choice of s / beta (training cell's or target cell's) does to the pre / mature split at the target cell's junction
 # reads and to c_i / c_e, for a model trained on one cell line and applied to another. Same formulas as scripts/ci_ce.py.
-# 用法 / usage: python transfer_split_check.py [--device cuda] [--limit N] [--runs validate,mine:source,mine:target,direct:source]
+# Usage: python transfer_split_check.py [--device cuda] [--limit N] [--runs validate,mine:source,mine:target,direct:source]
 import argparse, json, math, os, sys
 import numpy as np, pandas as pd, torch
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)).split("/results/")[0], "scripts"))
 import config as C, data as D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,7 +19,7 @@ RBP = "RBFOX2"
 def run(src, cell, model, const, device, limit=0):
     models = D.load_models(RBP, src, model, device)
     mx = {"source": D.mixing(RBP, src), "target": D.mixing(RBP, cell)}
-    for m in models:                                   # s、β 换成选定细胞的(只有我的模型有这两个数)/ only "mine" has s and beta
+    for m in models:                                   # s and beta of the chosen cell line (only "mine" has them)
         if hasattr(m, "log_s"):
             m.log_s.fill_(float(mx[const]["log2_s"]) * math.log(2.0)); m.beta.fill_(float(mx[const]["beta"]))
     T = D.gene_table(RBP, cell)
@@ -50,7 +51,7 @@ def run(src, cell, model, const, device, limit=0):
     Lb = Lb[(Lb.split == "test") & Lb.modelled]
     n, obs = Lb.n.sum(), Lb.pre.sum() / Lb.n.sum()
     out["split_check"] = dict(reads=int(n), observed_pre_fraction=float(obs))
-    for which in ("target", "source"):                 # 读数用哪个细胞的检出校正;目标细胞的是它自己文库的性质 / whose detection offsets correct the readout
+    for which in ("target", "source"):                 # whose detection offsets correct the readout (the target's are a property of its own library)
         d = np.asarray(mx[which]["label_delta"], float)
         db = Lb.dbin.to_numpy()
         z = np.log(Lb.q_raw / (1 - Lb.q_raw)).to_numpy() + np.where(db >= 0, d[np.clip(db, 0, None)], 0.0)
@@ -68,7 +69,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     res = {}
     for r in a.runs.split(","):
-        if r == "validate":                            # 自检:HepG2 的模型用在 HepG2 上,应当和 ci_ce.json 一致 / must reproduce ci_ce.json
+        if r == "validate":                            # self-check: the HepG2 model on HepG2 must reproduce ci_ce.json
             out, _ = run("HepG2", "HepG2", "mine", "source", a.device, a.limit)
             ref = json.load(open(f"{C.result_dir(RBP, 'HepG2', 'mine')}/ci_ce.json"))
             mine = out["split_check"]["readout_offsets_source"]

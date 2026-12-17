@@ -2,7 +2,7 @@
 # (same K562 test genes, same windows, same readouts as evaluate.py). CPU only.
 import sys, json, os
 import numpy as np, pandas as pd
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)).split("/results/")[0], "scripts"))
 import config as C, data as D, evaluate as E
 
 T = D.gene_table("RBFOX2", "K562")
