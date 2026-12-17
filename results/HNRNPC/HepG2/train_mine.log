@@ -23,4 +23,4 @@
   ep 21 | shape/xl 9.9971 | label/read 0.6344 | inner 4.7915   | inner shape/xl 9.9461 label/read 0.6382 | 150s
   ep 22 | shape/xl 9.9965 | label/read 0.6302 | inner 4.7912   | inner shape/xl 9.9459 label/read 0.6378 | 150s
   ep 23 | shape/xl 9.9964 | label/read 0.6326 | inner 4.7913   | inner shape/xl 9.9458 label/read 0.6377 | 149s
-[mine seed 0] best epoch 0, 60.4 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/HepG2/mine/seed0
+[mine seed 0] best epoch 0, 60.4 min -> results/HNRNPC/HepG2/mine/seed0

@@ -22,7 +22,7 @@ profile: window PCC                    0.509       0.238
 profile: per-gene PCC, 100 nt          0.733       0.681
 
 genes for totals 2,706; windows 62,437; genes for the per-gene PCC 1,759
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mine/metrics.txt
+-> results/U2AF2/HepG2/mine/metrics.txt
 === 2026-12-03 20:13:09 U2AF2: scripts/ci_ce.py --rbp U2AF2 --cell HepG2 --model mine
 {
  "rbp": "U2AF2",
@@ -57,7 +57,7 @@ genes for totals 2,706; windows 62,437; genes for the per-gene PCC 1,759
   "gain_over_constant": 0.007832686271588063
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mine/ci_ce.json
+-> results/U2AF2/HepG2/mine/ci_ce.json
 === 2026-12-03 20:14:18 U2AF2: scripts/motifs.py --rbp U2AF2 --cell HepG2 --model mine
 [peaks] 2,079 reproducible intronic peaks in 564 test genes  (6 s)
   100/2,079 peaks  TISM 0 s  ISM 2 s
@@ -82,12 +82,12 @@ genes for totals 2,706; windows 62,437; genes for the per-gene PCC 1,759
   2,000/2,079 peaks  TISM 4 s  ISM 45 s
 [attributions] 2,079 peaks, 1 seeds; TISM 5 s, ISM 46 s; largest crop error 3.1e-06  (59 s)
 966 extracted pwms from attributions of shape (2079, 1, 101)
-Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/U2AF2/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-/home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/U2AF2/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
 966 form 24 clusters
 24
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/U2AF2/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 1
 2 1
 3 2
@@ -111,7 +111,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mi
 175 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 24
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/U2AF2/HepG2/mine/motifs/clusters_pfm.meme
 [matches] 24 cluster motifs against 624 CisBP-RNA motifs  (6 s)
 {
  "peaks": 2079,
@@ -141,7 +141,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mi
   "median_proteins_significant_by_tomtom": 0.0
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/mine/motifs/
+-> results/U2AF2/HepG2/mine/motifs/
 === 2026-12-03 20:15:36 U2AF2 mine: done
 === 2026-12-04 05:04:09 U2AF2: download and prep
 U2AF2 / HepG2: everything is in place
@@ -167,7 +167,7 @@ profile: window PCC                    0.509       0.238
 profile: per-gene PCC, 100 nt          0.737       0.681
 
 genes for totals 2,706; windows 62,437; genes for the per-gene PCC 1,759
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/supervisor/metrics.txt
+-> results/U2AF2/HepG2/supervisor/metrics.txt
 === 2026-12-04 06:01:33 U2AF2: scripts/ci_ce.py --rbp U2AF2 --cell HepG2 --model supervisor
 {
  "rbp": "U2AF2",
@@ -208,7 +208,7 @@ genes for totals 2,706; windows 62,437; genes for the per-gene PCC 1,759
   "gain_over_constant": -0.16202207286913095
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/supervisor/ci_ce.json
+-> results/U2AF2/HepG2/supervisor/ci_ce.json
 === 2026-12-04 06:02:41 U2AF2: scripts/motifs.py --rbp U2AF2 --cell HepG2 --model supervisor
 [peaks] 2,079 reproducible intronic peaks in 564 test genes  (6 s)
   100/2,079 peaks  TISM 0 s  ISM 2 s
@@ -233,12 +233,12 @@ genes for totals 2,706; windows 62,437; genes for the per-gene PCC 1,759
   2,000/2,079 peaks  TISM 4 s  ISM 45 s
 [attributions] 2,079 peaks, 1 seeds; TISM 5 s, ISM 46 s; largest crop error 3.3e-06  (59 s)
 926 extracted pwms from attributions of shape (2079, 1, 101)
-Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/U2AF2/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-/home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+results/U2AF2/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
 926 form 25 clusters
 25
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/U2AF2/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 1
 2 1
 3 1
@@ -262,7 +262,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/su
 179 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 25
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/supervisor/motifs/clusters_pfm.meme
+Saved PWM File as : results/U2AF2/HepG2/supervisor/motifs/clusters_pfm.meme
 [matches] 25 cluster motifs against 624 CisBP-RNA motifs  (6 s)
 {
  "peaks": 2079,
@@ -292,5 +292,5 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/su
   "median_proteins_significant_by_tomtom": 0.0
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/HepG2/supervisor/motifs/
+-> results/U2AF2/HepG2/supervisor/motifs/
 === 2026-12-04 06:04:00 U2AF2 supervisor: done

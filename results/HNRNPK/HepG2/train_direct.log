@@ -24,4 +24,4 @@ supervisor constants start at {'c_i': 0.016133, 'c_e': 0.000237, 'b': 0.790446}
   ep 21 | shape/xl 9.7562 | label/read 1.0760 | inner shape/xl 9.8558 label/read 0.9614 near 4.9743 | 132s
   ep 22 | shape/xl 9.7548 | label/read 1.0763 | inner shape/xl 9.8557 label/read 0.9627 near 4.9738 | 139s
   ep 23 | shape/xl 9.7550 | label/read 1.0767 | inner shape/xl 9.8557 label/read 0.9637 near 4.9741 | 139s
-[supervisor seed 0] 24 epochs, 51.7 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPK/HepG2/supervisor/seed0
+[supervisor seed 0] 24 epochs, 51.7 min -> results/HNRNPK/HepG2/supervisor/seed0

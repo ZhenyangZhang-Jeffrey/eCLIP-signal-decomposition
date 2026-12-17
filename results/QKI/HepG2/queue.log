@@ -22,7 +22,7 @@ profile: window PCC                    0.458       0.179
 profile: per-gene PCC, 100 nt          0.672       0.530
 
 genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/metrics.txt
+-> results/QKI/HepG2/mine/metrics.txt
 === 2026-12-04 01:10:02 QKI: scripts/ci_ce.py --rbp QKI --cell HepG2 --model mine
 {
  "rbp": "QKI",
@@ -57,7 +57,7 @@ genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503
   "gain_over_constant": 0.03695576764684794
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/ci_ce.json
+-> results/QKI/HepG2/mine/ci_ce.json
 === 2026-12-04 01:11:10 QKI: scripts/motifs.py --rbp QKI --cell HepG2 --model mine
 [peaks] 1,822 reproducible intronic peaks in 353 test genes  (6 s)
   100/1,822 peaks  TISM 0 s  ISM 2 s
@@ -80,12 +80,12 @@ genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503
   1,800/1,822 peaks  TISM 4 s  ISM 40 s
 [attributions] 1,822 peaks, 1 seeds; TISM 4 s, ISM 41 s; largest crop error 3.8e-06  (53 s)
 2105 extracted pwms from attributions of shape (1822, 1, 101)
-Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/QKI/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-/home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/QKI/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
 2105 form 9 clusters
 9
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/QKI/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 1
 3 1
 27 1
@@ -97,7 +97,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine
 1137 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (3 s)
 9
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/QKI/HepG2/mine/motifs/clusters_pfm.meme
 [matches] 9 cluster motifs against 624 CisBP-RNA motifs  (3 s)
 {
  "peaks": 1822,
@@ -127,7 +127,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine
   "median_proteins_significant_by_tomtom": 2.0
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/motifs/
+-> results/QKI/HepG2/mine/motifs/
 === 2026-12-04 01:12:20 QKI mine: done
 === 2026-12-04 09:50:41 QKI: download and prep
 QKI / HepG2: everything is in place
@@ -153,7 +153,7 @@ profile: window PCC                    0.458       0.179
 profile: per-gene PCC, 100 nt          0.683       0.530
 
 genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/metrics.txt
+-> results/QKI/HepG2/supervisor/metrics.txt
 === 2026-12-04 10:46:48 QKI: scripts/ci_ce.py --rbp QKI --cell HepG2 --model supervisor
 {
  "rbp": "QKI",
@@ -194,7 +194,7 @@ genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503
   "gain_over_constant": -0.22029455842134293
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/ci_ce.json
+-> results/QKI/HepG2/supervisor/ci_ce.json
 === 2026-12-04 10:47:57 QKI: scripts/motifs.py --rbp QKI --cell HepG2 --model supervisor
 [peaks] 1,822 reproducible intronic peaks in 353 test genes  (6 s)
   100/1,822 peaks  TISM 0 s  ISM 2 s
@@ -217,12 +217,12 @@ genes for totals 2,706; windows 51,748; genes for the per-gene PCC 1,503
   1,800/1,822 peaks  TISM 4 s  ISM 40 s
 [attributions] 1,822 peaks, 1 seeds; TISM 4 s, ISM 41 s; largest crop error 3.3e-06  (53 s)
 2010 extracted pwms from attributions of shape (1822, 1, 101)
-Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/QKI/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-/home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+results/QKI/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
 2010 form 9 clusters
 9
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/QKI/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 2
 2 1
 35 1
@@ -233,7 +233,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supe
 1230 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (3 s)
 9
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/clusters_pfm.meme
+Saved PWM File as : results/QKI/HepG2/supervisor/motifs/clusters_pfm.meme
 [matches] 9 cluster motifs against 624 CisBP-RNA motifs  (3 s)
 {
  "peaks": 1822,
@@ -263,5 +263,5 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supe
   "median_proteins_significant_by_tomtom": 2.0
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/supervisor/motifs/
+-> results/QKI/HepG2/supervisor/motifs/
 === 2026-12-04 10:49:06 QKI supervisor: done

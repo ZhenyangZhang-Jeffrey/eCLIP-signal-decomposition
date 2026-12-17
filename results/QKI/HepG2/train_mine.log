@@ -23,4 +23,4 @@
   ep 21 | shape/xl 10.2203 | label/read 0.3748 | inner shape/xl 10.2335 label/read 0.3246 near 4.9038 | 138s
   ep 22 | shape/xl 10.2193 | label/read 0.3759 | inner shape/xl 10.2334 label/read 0.3246 near 4.9033 | 138s
   ep 23 | shape/xl 10.2187 | label/read 0.3737 | inner shape/xl 10.2331 label/read 0.3245 near 4.9030 | 138s
-[mine seed 0] 24 epochs, 55.4 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/HepG2/mine/seed0
+[mine seed 0] 24 epochs, 55.4 min -> results/QKI/HepG2/mine/seed0

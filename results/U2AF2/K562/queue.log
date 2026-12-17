@@ -1,9 +1,9 @@
 === 2026-12-09 11:32:24 U2AF2: download and prep
-  downloading ENCFF835KXL (327 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_rep1.ENCFF835KXL.bam
+  downloading ENCFF835KXL (327 MB) -> raw/encode/U2AF2_K562/U2AF2_K562_rep1.ENCFF835KXL.bam
   rep1: U2AF2_K562/U2AF2_K562_rep1.ENCFF835KXL.bam
-  downloading ENCFF936JSP (474 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_rep2.ENCFF936JSP.bam
+  downloading ENCFF936JSP (474 MB) -> raw/encode/U2AF2_K562/U2AF2_K562_rep2.ENCFF936JSP.bam
   rep2: U2AF2_K562/U2AF2_K562_rep2.ENCFF936JSP.bam
-  downloading ENCFF227TON (161 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_SMInput.ENCFF227TON.bam
+  downloading ENCFF227TON (161 MB) -> raw/encode/U2AF2_K562/U2AF2_K562_SMInput.ENCFF227TON.bam
   SMInput: U2AF2_K562/U2AF2_K562_SMInput.ENCFF227TON.bam
 [transcripts] exists, skipped
 [annotation] exists, skipped
@@ -26,7 +26,7 @@ profile: window PCC                    0.529       0.315
 profile: per-gene PCC, 100 nt          0.721       0.772
 
 genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/direct/transfer_from_HepG2_metrics.txt
+-> results/U2AF2/K562/direct/transfer_from_HepG2_metrics.txt
 === 2026-12-09 11:36:11 U2AF2: ci_ce.py --model direct 
 {
  "rbp": "U2AF2",
@@ -69,7 +69,7 @@ genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
   "gain_over_constant": -0.39954903098074523
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/direct/transfer_from_HepG2_ci_ce.json
+-> results/U2AF2/K562/direct/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 11:37:21 U2AF2: evaluate.py --model mine --keep-s-beta
 U2AF2 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
 
@@ -81,7 +81,7 @@ profile: window PCC                    0.529       0.315
 profile: per-gene PCC, 100 nt          0.719       0.772
 
 genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+-> results/U2AF2/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
 === 2026-12-09 11:37:51 U2AF2: ci_ce.py --model mine --keep-s-beta
 {
  "rbp": "U2AF2",
@@ -118,7 +118,7 @@ genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
   "gain_over_constant": -0.02847259544681857
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+-> results/U2AF2/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
 === 2026-12-09 11:39:01 U2AF2: evaluate.py --model mine 
 U2AF2 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
 
@@ -130,7 +130,7 @@ profile: window PCC                    0.529       0.315
 profile: per-gene PCC, 100 nt          0.722       0.772
 
 genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/mine/transfer_from_HepG2_metrics.txt
+-> results/U2AF2/K562/mine/transfer_from_HepG2_metrics.txt
 === 2026-12-09 11:39:32 U2AF2: ci_ce.py --model mine 
 {
  "rbp": "U2AF2",
@@ -167,7 +167,7 @@ genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
   "gain_over_constant": -0.0028520258588334846
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/U2AF2/K562/mine/transfer_from_HepG2_ci_ce.json
+-> results/U2AF2/K562/mine/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 11:40:42 U2AF2: reference
 {
  "rbp": "U2AF2",

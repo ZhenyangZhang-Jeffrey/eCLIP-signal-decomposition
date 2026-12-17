@@ -35,7 +35,7 @@ profile: window PCC                    0.420       0.166
 profile: per-gene PCC, 100 nt          0.760       0.629
 
 genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
--> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/metrics.txt
+-> results/PTBP1/HepG2/mine/metrics.txt
 === 2026-12-03 18:16:48 PTBP1: scripts/ci_ce.py --rbp PTBP1 --cell HepG2 --model mine
 {
  "rbp": "PTBP1",
@@ -70,7 +70,7 @@ genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
   "gain_over_constant": 0.029794526051905024
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/ci_ce.json
+-> results/PTBP1/HepG2/mine/ci_ce.json
 === 2026-12-03 18:17:57 PTBP1: scripts/motifs.py --rbp PTBP1 --cell HepG2 --model mine
 [peaks] 1,412 reproducible intronic peaks in 302 test genes  (6 s)
   100/1,412 peaks  TISM 0 s  ISM 2 s
@@ -89,12 +89,12 @@ genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
   1,400/1,412 peaks  TISM 3 s  ISM 31 s
 [attributions] 1,412 peaks, 1 seeds; TISM 3 s, ISM 31 s; largest crop error 2.9e-06  (42 s)
 641 extracted pwms from attributions of shape (1412, 1, 101)
-Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/PTBP1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-/home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
 641 form 13 clusters
 13
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 1
 2 1
 3 1
@@ -109,7 +109,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mi
 210 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 13
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/PTBP1/HepG2/mine/motifs/clusters_pfm.meme
 [matches] 13 cluster motifs against 624 CisBP-RNA motifs  (6 s)
 {
  "peaks": 1412,
@@ -139,7 +139,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mi
   "median_proteins_significant_by_tomtom": 2.0
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/
+-> results/PTBP1/HepG2/mine/motifs/
 === 2026-12-03 18:18:58 PTBP1 mine: done
 === 2026-12-04 03:13:43 PTBP1: download and prep
 PTBP1 / HepG2: everything is in place
@@ -165,7 +165,7 @@ profile: window PCC                    0.420       0.166
 profile: per-gene PCC, 100 nt          0.758       0.629
 
 genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
--> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/metrics.txt
+-> results/PTBP1/HepG2/supervisor/metrics.txt
 === 2026-12-04 04:10:11 PTBP1: scripts/ci_ce.py --rbp PTBP1 --cell HepG2 --model supervisor
 {
  "rbp": "PTBP1",
@@ -206,7 +206,7 @@ genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
   "gain_over_constant": -0.2559669745077494
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/ci_ce.json
+-> results/PTBP1/HepG2/supervisor/ci_ce.json
 === 2026-12-04 04:11:19 PTBP1: scripts/motifs.py --rbp PTBP1 --cell HepG2 --model supervisor
 [peaks] 1,412 reproducible intronic peaks in 302 test genes  (6 s)
   100/1,412 peaks  TISM 0 s  ISM 2 s
@@ -225,12 +225,12 @@ genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
   1,400/1,412 peaks  TISM 3 s  ISM 31 s
 [attributions] 1,412 peaks, 1 seeds; TISM 3 s, ISM 31 s; largest crop error 2.5e-06  (41 s)
 749 extracted pwms from attributions of shape (1412, 1, 101)
-Saved pwms to /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/PTBP1/HepG2/supervisor/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-/home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
+results/PTBP1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpva.txt
 749 form 16 clusters
 16
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/PTBP1/HepG2/supervisor/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 2
 3 2
 5 1
@@ -246,7 +246,7 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/su
 305 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 16
-Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/clusters_pfm.meme
+Saved PWM File as : results/PTBP1/HepG2/supervisor/motifs/clusters_pfm.meme
 [matches] 16 cluster motifs against 624 CisBP-RNA motifs  (6 s)
 {
  "peaks": 1412,
@@ -276,5 +276,5 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/su
   "median_proteins_significant_by_tomtom": 2.5
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/supervisor/motifs/
+-> results/PTBP1/HepG2/supervisor/motifs/
 === 2026-12-04 04:12:20 PTBP1 supervisor: done

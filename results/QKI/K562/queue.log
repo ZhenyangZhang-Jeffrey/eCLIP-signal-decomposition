@@ -1,9 +1,9 @@
 === 2026-12-09 11:17:01 QKI: download and prep
-  downloading ENCFF698BKX (114 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_rep1.ENCFF698BKX.bam
+  downloading ENCFF698BKX (114 MB) -> raw/encode/QKI_K562/QKI_K562_rep1.ENCFF698BKX.bam
   rep1: QKI_K562/QKI_K562_rep1.ENCFF698BKX.bam
-  downloading ENCFF012WMS (252 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_rep2.ENCFF012WMS.bam
+  downloading ENCFF012WMS (252 MB) -> raw/encode/QKI_K562/QKI_K562_rep2.ENCFF012WMS.bam
   rep2: QKI_K562/QKI_K562_rep2.ENCFF012WMS.bam
-  downloading ENCFF070RME (448 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_SMInput.ENCFF070RME.bam
+  downloading ENCFF070RME (448 MB) -> raw/encode/QKI_K562/QKI_K562_SMInput.ENCFF070RME.bam
   SMInput: QKI_K562/QKI_K562_SMInput.ENCFF070RME.bam
 [transcripts] exists, skipped
 [annotation] exists, skipped
@@ -26,7 +26,7 @@ profile: window PCC                    0.302       0.139
 profile: per-gene PCC, 100 nt          0.504       0.358
 
 genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/direct/transfer_from_HepG2_metrics.txt
+-> results/QKI/K562/direct/transfer_from_HepG2_metrics.txt
 === 2026-12-09 11:20:01 QKI: ci_ce.py --model direct 
 {
  "rbp": "QKI",
@@ -69,7 +69,7 @@ genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
   "gain_over_constant": -0.4712769226912021
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/direct/transfer_from_HepG2_ci_ce.json
+-> results/QKI/K562/direct/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 11:21:10 QKI: evaluate.py --model mine --keep-s-beta
 QKI K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
 
@@ -81,7 +81,7 @@ profile: window PCC                    0.303       0.139
 profile: per-gene PCC, 100 nt          0.500       0.358
 
 genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+-> results/QKI/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
 === 2026-12-09 11:21:35 QKI: ci_ce.py --model mine --keep-s-beta
 {
  "rbp": "QKI",
@@ -118,7 +118,7 @@ genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
   "gain_over_constant": 0.017065119116325633
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+-> results/QKI/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
 === 2026-12-09 11:22:45 QKI: evaluate.py --model mine 
 QKI K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
 
@@ -130,7 +130,7 @@ profile: window PCC                    0.303       0.139
 profile: per-gene PCC, 100 nt          0.512       0.358
 
 genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/mine/transfer_from_HepG2_metrics.txt
+-> results/QKI/K562/mine/transfer_from_HepG2_metrics.txt
 === 2026-12-09 11:23:10 QKI: ci_ce.py --model mine 
 {
  "rbp": "QKI",
@@ -167,7 +167,7 @@ genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
   "gain_over_constant": 0.023109502969498485
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/QKI/K562/mine/transfer_from_HepG2_ci_ce.json
+-> results/QKI/K562/mine/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 11:24:20 QKI: reference
 {
  "rbp": "QKI",

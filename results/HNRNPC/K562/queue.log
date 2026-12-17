@@ -1,9 +1,9 @@
 === 2026-12-09 12:16:41 HNRNPC: download and prep
-  downloading ENCFF048BIQ (623 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPC_K562/HNRNPC_K562_rep1.ENCFF048BIQ.bam
+  downloading ENCFF048BIQ (623 MB) -> raw/encode/HNRNPC_K562/HNRNPC_K562_rep1.ENCFF048BIQ.bam
   rep1: HNRNPC_K562/HNRNPC_K562_rep1.ENCFF048BIQ.bam
-  downloading ENCFF935AZO (1,917 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPC_K562/HNRNPC_K562_rep2.ENCFF935AZO.bam
+  downloading ENCFF935AZO (1,917 MB) -> raw/encode/HNRNPC_K562/HNRNPC_K562_rep2.ENCFF935AZO.bam
   rep2: HNRNPC_K562/HNRNPC_K562_rep2.ENCFF935AZO.bam
-  downloading ENCFF824ZDF (206 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPC_K562/HNRNPC_K562_SMInput.ENCFF824ZDF.bam
+  downloading ENCFF824ZDF (206 MB) -> raw/encode/HNRNPC_K562/HNRNPC_K562_SMInput.ENCFF824ZDF.bam
   SMInput: HNRNPC_K562/HNRNPC_K562_SMInput.ENCFF824ZDF.bam
 [transcripts] exists, skipped
 [annotation] exists, skipped
@@ -26,7 +26,7 @@ profile: window PCC                    0.392       0.176
 profile: per-gene PCC, 100 nt          0.547       0.601
 
 genes for totals 2,908; windows 143,054; genes for the per-gene PCC 1,944
--> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/K562/direct/transfer_from_HepG2_metrics.txt
+-> results/HNRNPC/K562/direct/transfer_from_HepG2_metrics.txt
 === 2026-12-09 12:24:20 HNRNPC: ci_ce.py --model direct 
 {
  "rbp": "HNRNPC",
@@ -69,7 +69,7 @@ genes for totals 2,908; windows 143,054; genes for the per-gene PCC 1,944
   "gain_over_constant": -1.128029287020291
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/K562/direct/transfer_from_HepG2_ci_ce.json
+-> results/HNRNPC/K562/direct/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 12:25:30 HNRNPC: evaluate.py --model mine --keep-s-beta
 HNRNPC K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
 
@@ -81,7 +81,7 @@ profile: window PCC                    0.391       0.176
 profile: per-gene PCC, 100 nt          0.534       0.601
 
 genes for totals 2,908; windows 143,054; genes for the per-gene PCC 1,944
--> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+-> results/HNRNPC/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
 === 2026-12-09 12:26:08 HNRNPC: ci_ce.py --model mine --keep-s-beta
 {
  "rbp": "HNRNPC",
@@ -118,7 +118,7 @@ genes for totals 2,908; windows 143,054; genes for the per-gene PCC 1,944
   "gain_over_constant": -0.08838233181896593
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+-> results/HNRNPC/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
 === 2026-12-09 12:27:18 HNRNPC: evaluate.py --model mine 
 HNRNPC K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
 
@@ -130,7 +130,7 @@ profile: window PCC                    0.394       0.176
 profile: per-gene PCC, 100 nt          0.565       0.601
 
 genes for totals 2,908; windows 143,054; genes for the per-gene PCC 1,944
--> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/K562/mine/transfer_from_HepG2_metrics.txt
+-> results/HNRNPC/K562/mine/transfer_from_HepG2_metrics.txt
 === 2026-12-09 12:27:56 HNRNPC: ci_ce.py --model mine 
 {
  "rbp": "HNRNPC",
@@ -167,7 +167,7 @@ genes for totals 2,908; windows 143,054; genes for the per-gene PCC 1,944
   "gain_over_constant": -0.0030856192616901534
  }
 }
--> /home/fgsasse_lrs_3/data/eclip_encode/results/HNRNPC/K562/mine/transfer_from_HepG2_ci_ce.json
+-> results/HNRNPC/K562/mine/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 12:29:07 HNRNPC: reference
 {
  "rbp": "HNRNPC",

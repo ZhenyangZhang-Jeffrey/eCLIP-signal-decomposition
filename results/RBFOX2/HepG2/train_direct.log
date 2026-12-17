@@ -24,7 +24,7 @@ supervisor constants start at {'c_i': 0.015171, 'c_e': 0.000698, 'b': 0.754073}
   ep 21 | shape/xl 9.5172 | label/read 0.8718 | inner 4.8507   | 125s
   ep 22 | shape/xl 9.5128 | label/read 0.8756 | inner 4.8507   | 125s
   ep 23 | shape/xl 9.5115 | label/read 0.8760 | inner 4.8504 * | 125s
-[supervisor seed 0] best epoch 23, 50.2 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/RBFOX2/HepG2/supervisor/seed0
+[supervisor seed 0] best epoch 23, 50.2 min -> results/RBFOX2/HepG2/supervisor/seed0
 [supervisor seed 1] train 4,760 genes (315 Mb), inner 1,190; R = 396; parameters 266,005
   ep  0 | shape/xl 9.9949 | label/read 0.6537 | inner 4.8802 * | 125s
   ep  1 | shape/xl 9.7561 | label/read 0.6747 | inner 4.8725 * | 126s
@@ -50,7 +50,7 @@ supervisor constants start at {'c_i': 0.015171, 'c_e': 0.000698, 'b': 0.754073}
   ep 21 | shape/xl 9.5246 | label/read 0.8811 | inner 4.8519 * | 125s
   ep 22 | shape/xl 9.5249 | label/read 0.8783 | inner 4.8520   | 125s
   ep 23 | shape/xl 9.5223 | label/read 0.8795 | inner 4.8519 * | 126s
-[supervisor seed 1] best epoch 23, 50.2 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/RBFOX2/HepG2/supervisor/seed1
+[supervisor seed 1] best epoch 23, 50.2 min -> results/RBFOX2/HepG2/supervisor/seed1
 [supervisor seed 2] train 4,760 genes (315 Mb), inner 1,190; R = 396; parameters 266,005
   ep  0 | shape/xl 9.9963 | label/read 0.6523 | inner 4.8827 * | 125s
   ep  1 | shape/xl 9.7685 | label/read 0.6708 | inner 4.8683 * | 125s
@@ -76,4 +76,4 @@ supervisor constants start at {'c_i': 0.015171, 'c_e': 0.000698, 'b': 0.754073}
   ep 21 | shape/xl 9.5226 | label/read 0.8658 | inner 4.8500 * | 126s
   ep 22 | shape/xl 9.5188 | label/read 0.8669 | inner 4.8497 * | 125s
   ep 23 | shape/xl 9.5162 | label/read 0.8663 | inner 4.8499   | 125s
-[supervisor seed 2] best epoch 22, 50.2 min -> /home/fgsasse_lrs_3/data/eclip_encode/results/RBFOX2/HepG2/supervisor/seed2
+[supervisor seed 2] best epoch 22, 50.2 min -> results/RBFOX2/HepG2/supervisor/seed2
