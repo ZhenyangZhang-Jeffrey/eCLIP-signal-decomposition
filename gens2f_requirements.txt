@@ -106,7 +106,7 @@ joblib==1.6.0
 json5==0.15.0
 jsonpointer==3.1.1
 jsonschema==4.26.0
-jsonschema-specifications @ file:///tmp/tmptzik3dqa/src
+jsonschema-specifications==2025.9.1
 jupyter-events==0.12.1
 jupyter-lsp==2.3.1
 jupyter_builder==1.2.3
@@ -201,15 +201,15 @@ psutil==7.2.2
 ptyprocess==0.7.0
 pure_eval==0.2.4
 pybigtools==0.3.0
-pyBigWig @ file:///opt/conda/conda-bld/pybigwig_1768440346966/work
+pyBigWig==0.3.25
 pycparser==3.0
 pydantic==2.13.5
 pydantic-settings==2.15.0
 pydantic_core==2.46.5
-pyfaidx @ file:///opt/conda/conda-bld/pyfaidx_1773947573312/work
+pyfaidx==0.9.0.4
 pygenomeviz==0.4.4
 Pygments==2.21.0
-pyjaspar @ file:///opt/conda/conda-bld/pyjaspar_1763080354837/work
+pyjaspar==4.0.0
 pynndescent==0.6.0
 pyparsing==3.3.2
 pyproject_hooks==1.2.0
@@ -221,7 +221,7 @@ python-discovery==1.6.0
 python-dotenv==1.2.3
 python-json-logger==4.2.0
 pytorch-lightning==2.6.6
-PyVCF3 @ file:///opt/conda/conda-bld/pyvcf3_1749468283042/work
+PyVCF3==1.0.4
 PyYAML==6.0.3
 pyzmq==27.2.0
 referencing==0.37.0
