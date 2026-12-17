@@ -139,14 +139,14 @@ python scripts/tests/test_model.py        # prints T1 ... T7 and ALL PASS
 
 All commands run from the repository root. Every step skips work whose output already exists.
 
-| Step | Command | Time | Writes |
-|---|---|---|---|
-| 0 Download | `python scripts/download.py --cell HepG2`<br>`python scripts/download.py --rbp RBFOX2 --cell HepG2` | network | `raw/encode/` |
-| 1 Prepare data | `python scripts/prep.py --rbp RBFOX2 --cell HepG2` | 15 – 25 min once per cell line, then about 2 min per protein | `processed/` |
-| 2 Train | `python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mixing --seeds 0 1 2` | 50 – 60 min per seed | `results/RBFOX2/HepG2/mixing/seed*/` |
-| 3 Evaluate | `python scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mixing` | minutes | `metrics.txt`, `metrics.json`, `genes.parquet` |
-| 4 c_i and c_e | `python scripts/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mixing` | minutes | `ci_ce.json`, `ci_ce_genes.parquet` |
-| 5 Motifs | `python scripts/motifs.py --rbp RBFOX2 --cell HepG2 --model mixing` | 5 – 10 min | `motifs/` |
+| Step | Command | Writes |
+|---|---|---|
+| 0 Download | `python scripts/download.py --cell HepG2`<br>`python scripts/download.py --rbp RBFOX2 --cell HepG2` | `raw/encode/` |
+| 1 Prepare data | `python scripts/prep.py --rbp RBFOX2 --cell HepG2` | `processed/` |
+| 2 Train | `python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mixing --seeds 0 1 2` | `results/RBFOX2/HepG2/mixing/seed*/` |
+| 3 Evaluate | `python scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mixing` | `metrics.txt`, `metrics.json`, `genes.parquet` |
+| 4 c_i and c_e | `python scripts/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mixing` | `ci_ce.json`, `ci_ce_genes.parquet` |
+| 5 Motifs | `python scripts/motifs.py --rbp RBFOX2 --cell HepG2 --model mixing` | `motifs/` |
 
 A complete run for one protein, both models:
 
