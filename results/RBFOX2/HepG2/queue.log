@@ -1,6 +1,6 @@
-=== 2026-12-02 14:01:34 train mine seeds 0 1 2
-=== 2026-12-02 16:34:18 scripts_new/evaluate.py --rbp RBFOX2 --cell HepG2 --model mine
-RBFOX2 HepG2, model mine (3 seeds), test genes
+=== 2026-12-02 14:01:34 train mixing seeds 0 1 2
+=== 2026-12-02 16:34:18 scripts_new/evaluate.py --rbp RBFOX2 --cell HepG2 --model mixing
+RBFOX2 HepG2, model mixing (3 seeds), test genes
 
                                        model  replicates
 total: Spearman                        0.910       0.967
@@ -10,12 +10,12 @@ profile: window PCC                    0.460       0.216
 profile: per-gene PCC, 100 nt          0.684       0.620
 
 genes for totals 2,706; windows 36,278; genes for the per-gene PCC 1,397
--> results/RBFOX2/HepG2/mine/metrics.txt
-=== 2026-12-02 16:35:07 scripts_new/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mine
+-> results/RBFOX2/HepG2/mixing/metrics.txt
+=== 2026-12-02 16:35:07 scripts_new/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mixing
 {
  "rbp": "RBFOX2",
  "cell": "HepG2",
- "model": "mine",
+ "model": "mixing",
  "seeds": 3,
  "crosslinks": 5832559.0,
  "pre_share": 0.9063070253739326,
@@ -45,8 +45,8 @@ genes for totals 2,706; windows 36,278; genes for the per-gene PCC 1,397
   "gain_over_constant": 0.06966173588542068
  }
 }
--> results/RBFOX2/HepG2/mine/ci_ce.json
-=== 2026-12-02 16:38:00 scripts_new/motifs.py --rbp RBFOX2 --cell HepG2 --model mine
+-> results/RBFOX2/HepG2/mixing/ci_ce.json
+=== 2026-12-02 16:38:00 scripts_new/motifs.py --rbp RBFOX2 --cell HepG2 --model mixing
 [peaks] 2,035 reproducible intronic peaks in 345 test genes  (5 s)
   100/2,035 peaks  TISM 1 s  ISM 6 s
   200/2,035 peaks  TISM 1 s  ISM 12 s
@@ -70,12 +70,12 @@ genes for totals 2,706; windows 36,278; genes for the per-gene PCC 1,397
   2,000/2,035 peaks  TISM 11 s  ISM 120 s
 [attributions] 2,035 peaks, 3 seeds; TISM 11 s, ISM 122 s; largest crop error 4.3e-06  (147 s)
 1433 extracted pwms from attributions of shape (2035, 1, 101)
-Saved pwms to results/RBFOX2/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/RBFOX2/HepG2/mixing/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-results/RBFOX2/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/RBFOX2/HepG2/mixing/motifs/clusters_cldcomplete0.05corpva.txt
 1433 form 21 clusters
 21
-Saved PWM File as : results/RBFOX2/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/RBFOX2/HepG2/mixing/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 1
 2 1
 3 2
@@ -96,7 +96,7 @@ Saved PWM File as : results/RBFOX2/HepG2/mine/motifs/clusters_cldcomplete0.05cor
 575 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 21
-Saved PWM File as : results/RBFOX2/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/RBFOX2/HepG2/mixing/motifs/clusters_pfm.meme
 [matches] 21 cluster motifs against 624 CisBP-RNA motifs  (6 s)
 {
  "peaks": 2035,
@@ -126,9 +126,9 @@ Saved PWM File as : results/RBFOX2/HepG2/mine/motifs/clusters_pfm.meme
   "median_proteins_significant_by_tomtom": 6.0
  }
 }
--> results/RBFOX2/HepG2/mine/motifs/
-=== 2026-12-02 16:40:46 scripts_new/evaluate.py --rbp RBFOX2 --cell K562 --model mine --trained-on HepG2
-RBFOX2 K562, model mine (3 seeds, trained on HepG2), test genes
+-> results/RBFOX2/HepG2/mixing/motifs/
+=== 2026-12-02 16:40:46 scripts_new/evaluate.py --rbp RBFOX2 --cell K562 --model mixing --trained-on HepG2
+RBFOX2 K562, model mixing (3 seeds, trained on HepG2), test genes
 
                                        model  replicates
 total: Spearman                        0.866       0.984
@@ -138,7 +138,7 @@ profile: window PCC                    0.235       0.137
 profile: per-gene PCC, 100 nt          0.390       0.536
 
 genes for totals 2,908; windows 76,415; genes for the per-gene PCC 1,857
--> results/RBFOX2/K562/mine/transfer_from_HepG2_metrics.txt
+-> results/RBFOX2/K562/mixing/transfer_from_HepG2_metrics.txt
 === 2026-12-02 16:41:41 train supervisor seeds 0 1 2
 === 2026-12-02 19:12:16 scripts_new/evaluate.py --rbp RBFOX2 --cell HepG2 --model supervisor
 RBFOX2 HepG2, model supervisor (3 seeds), test genes
@@ -284,7 +284,7 @@ genes for totals 2,908; windows 76,415; genes for the per-gene PCC 1,857
 -> results/RBFOX2/K562/supervisor/transfer_from_HepG2_metrics.txt
 === 2026-12-02 19:19:37 scripts_new/ci_ce.py --scatter
    rbp  cell      model  pooled_c_i  pooled_c_e  pooled_ratio  median_c_i  median_c_e  median_ratio  ip_vs_input_odds_ratio
-RBFOX2 HepG2       mine    0.026964    0.000714     37.747936    0.021701    0.000811     29.008274                1.410729
+RBFOX2 HepG2       mixing    0.026964    0.000714     37.747936    0.021701    0.000811     29.008274                1.410729
 RBFOX2 HepG2 supervisor    0.028276    0.000378     74.760736    0.023991    0.000355     68.582574                1.410729
 -> results/ci_ce_scatter/
 === 2026-12-02 19:19:38 QUEUE DONE

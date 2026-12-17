@@ -11,7 +11,7 @@ RESULTS = f"{PROJ}/results"           # results: results/<RBP>/<cell>/<model>/
 GTF = f"{RAW}/reference/gencode.v29.annotation.gtf.gz"
 FASTA = f"{RAW}/reference/GRCh38.genome.fa"
 CISBP = f"{RAW}/reference/cisbp_rna"
-MODELS = ("mine", "direct")       # mixing model (s * w^beta) and direct model (one softmax per species, weighted by TPM x length)
+MODELS = ("mixing", "direct")       # mixing model (s * w^beta) and direct model (one softmax per species, weighted by TPM x length)
 REGISTRY = f"{HERE}/encode_files.json"
 
 

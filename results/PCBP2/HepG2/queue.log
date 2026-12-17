@@ -10,9 +10,9 @@ PCBP2 / HepG2: everything is in place
 [labels] rep1 101,727  rep2 34,830  SMInput 144,311  (37s)
 [mixing] s = 1.31 (log s = 0.2687), beta = 0.4766, 18,389 junctions, label_delta = +0.040 +0.037 +0.015 -0.058 -0.613  (1s)
 [dataset] genes 13,484 (n_xl >= 100: 7,701), 635.0 Mb, crosslinks 6,500,746, label reads 29,144  (47s)
-=== 2026-12-04 02:18:16 PCBP2: train mine seeds 0
-=== 2026-12-04 03:11:10 PCBP2: scripts/evaluate.py --rbp PCBP2 --cell HepG2 --model mine
-PCBP2 HepG2, model mine (1 seed), test genes
+=== 2026-12-04 02:18:16 PCBP2: train mixing seeds 0
+=== 2026-12-04 03:11:10 PCBP2: scripts/evaluate.py --rbp PCBP2 --cell HepG2 --model mixing
+PCBP2 HepG2, model mixing (1 seed), test genes
 
                                        model  replicates
 total: Spearman                        0.931       0.965
@@ -22,12 +22,12 @@ profile: window PCC                    0.444       0.180
 profile: per-gene PCC, 100 nt          0.779       0.679
 
 genes for totals 2,706; windows 35,835; genes for the per-gene PCC 1,455
--> results/PCBP2/HepG2/mine/metrics.txt
-=== 2026-12-04 03:11:37 PCBP2: scripts/ci_ce.py --rbp PCBP2 --cell HepG2 --model mine
+-> results/PCBP2/HepG2/mixing/metrics.txt
+=== 2026-12-04 03:11:37 PCBP2: scripts/ci_ce.py --rbp PCBP2 --cell HepG2 --model mixing
 {
  "rbp": "PCBP2",
  "cell": "HepG2",
- "model": "mine",
+ "model": "mixing",
  "seeds": 1,
  "crosslinks": 5939208.0,
  "pre_share": 0.7533013682889367,
@@ -57,8 +57,8 @@ genes for totals 2,706; windows 35,835; genes for the per-gene PCC 1,455
   "gain_over_constant": 0.011973837877634175
  }
 }
--> results/PCBP2/HepG2/mine/ci_ce.json
-=== 2026-12-04 03:12:45 PCBP2: scripts/motifs.py --rbp PCBP2 --cell HepG2 --model mine
+-> results/PCBP2/HepG2/mixing/ci_ce.json
+=== 2026-12-04 03:12:45 PCBP2: scripts/motifs.py --rbp PCBP2 --cell HepG2 --model mixing
 [peaks] 1,256 reproducible intronic peaks in 239 test genes  (6 s)
   100/1,256 peaks  TISM 0 s  ISM 2 s
   200/1,256 peaks  TISM 1 s  ISM 4 s
@@ -74,12 +74,12 @@ genes for totals 2,706; windows 35,835; genes for the per-gene PCC 1,455
   1,200/1,256 peaks  TISM 3 s  ISM 27 s
 [attributions] 1,256 peaks, 1 seeds; TISM 3 s, ISM 28 s; largest crop error 1.9e-06  (37 s)
 771 extracted pwms from attributions of shape (1256, 1, 101)
-Saved pwms to results/PCBP2/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/PCBP2/HepG2/mixing/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-results/PCBP2/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/PCBP2/HepG2/mixing/motifs/clusters_cldcomplete0.05corpva.txt
 771 form 16 clusters
 16
-Saved PWM File as : results/PCBP2/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/PCBP2/HepG2/mixing/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 2
 3 1
 4 2
@@ -96,7 +96,7 @@ Saved PWM File as : results/PCBP2/HepG2/mine/motifs/clusters_cldcomplete0.05corp
 200 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (3 s)
 16
-Saved PWM File as : results/PCBP2/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/PCBP2/HepG2/mixing/motifs/clusters_pfm.meme
 [matches] 16 cluster motifs against 624 CisBP-RNA motifs  (5 s)
 {
  "peaks": 1256,
@@ -126,8 +126,8 @@ Saved PWM File as : results/PCBP2/HepG2/mine/motifs/clusters_pfm.meme
   "median_proteins_significant_by_tomtom": 5.5
  }
 }
--> results/PCBP2/HepG2/mine/motifs/
-=== 2026-12-04 03:13:41 PCBP2 mine: done
+-> results/PCBP2/HepG2/mixing/motifs/
+=== 2026-12-04 03:13:41 PCBP2 mixing: done
 === 2026-12-04 11:50:16 PCBP2: download and prep
 PCBP2 / HepG2: everything is in place
 [transcripts] exists, skipped

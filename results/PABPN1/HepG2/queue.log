@@ -10,9 +10,9 @@ PABPN1 / HepG2: everything is in place
 [labels] rep1 257,252  rep2 266,350  SMInput 141,451  (26s)
 [mixing] s = 1.04 (log s = 0.0375), beta = 0.4721, 18,514 junctions, label_delta = -0.323 +0.126 +0.248 +0.032 -0.509  (1s)
 [dataset] genes 13,484 (n_xl >= 100: 8,025), 635.0 Mb, crosslinks 5,432,677, label reads 127,759  (48s)
-=== 2026-12-03 22:22:00 PABPN1: train mine seeds 0
-=== 2026-12-03 23:14:27 PABPN1: scripts/evaluate.py --rbp PABPN1 --cell HepG2 --model mine
-PABPN1 HepG2, model mine (1 seed), test genes
+=== 2026-12-03 22:22:00 PABPN1: train mixing seeds 0
+=== 2026-12-03 23:14:27 PABPN1: scripts/evaluate.py --rbp PABPN1 --cell HepG2 --model mixing
+PABPN1 HepG2, model mixing (1 seed), test genes
 
                                        model  replicates
 total: Spearman                        0.881       0.964
@@ -22,12 +22,12 @@ profile: window PCC                    0.377       0.145
 profile: per-gene PCC, 100 nt          0.718       0.557
 
 genes for totals 2,706; windows 29,894; genes for the per-gene PCC 1,523
--> results/PABPN1/HepG2/mine/metrics.txt
-=== 2026-12-03 23:14:54 PABPN1: scripts/ci_ce.py --rbp PABPN1 --cell HepG2 --model mine
+-> results/PABPN1/HepG2/mixing/metrics.txt
+=== 2026-12-03 23:14:54 PABPN1: scripts/ci_ce.py --rbp PABPN1 --cell HepG2 --model mixing
 {
  "rbp": "PABPN1",
  "cell": "HepG2",
- "model": "mine",
+ "model": "mixing",
  "seeds": 1,
  "crosslinks": 4996703.0,
  "pre_share": 0.566635789787729,
@@ -57,23 +57,23 @@ genes for totals 2,706; windows 29,894; genes for the per-gene PCC 1,523
   "gain_over_constant": -0.0060513191645928666
  }
 }
--> results/PABPN1/HepG2/mine/ci_ce.json
-=== 2026-12-03 23:16:02 PABPN1: scripts/motifs.py --rbp PABPN1 --cell HepG2 --model mine
+-> results/PABPN1/HepG2/mixing/ci_ce.json
+=== 2026-12-03 23:16:02 PABPN1: scripts/motifs.py --rbp PABPN1 --cell HepG2 --model mixing
 [peaks] 30 reproducible intronic peaks in 15 test genes  (5 s)
 [attributions] 30 peaks, 1 seeds; TISM 0 s, ISM 1 s; largest crop error 9.5e-07  (2 s)
 15 extracted pwms from attributions of shape (30, 1, 101)
-Saved pwms to results/PABPN1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/PABPN1/HepG2/mixing/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (1 s)
-results/PABPN1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/PABPN1/HepG2/mixing/motifs/clusters_cldcomplete0.05corpva.txt
 15 form 4 clusters
 4
-Saved PWM File as : results/PABPN1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/PABPN1/HepG2/mixing/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 1
 2 2
 10 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 4
-Saved PWM File as : results/PABPN1/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/PABPN1/HepG2/mixing/motifs/clusters_pfm.meme
 [matches] 4 cluster motifs against 624 CisBP-RNA motifs  (3 s)
 {
  "peaks": 30,
@@ -103,8 +103,8 @@ Saved PWM File as : results/PABPN1/HepG2/mine/motifs/clusters_pfm.meme
   "median_proteins_significant_by_tomtom": 0.5
  }
 }
--> results/PABPN1/HepG2/mine/motifs/
-=== 2026-12-03 23:16:18 PABPN1 mine: done
+-> results/PABPN1/HepG2/mixing/motifs/
+=== 2026-12-03 23:16:18 PABPN1 mixing: done
 === 2026-12-04 08:02:59 PABPN1: download and prep
 PABPN1 / HepG2: everything is in place
 [transcripts] exists, skipped

@@ -10,9 +10,9 @@ IGF2BP3 / HepG2: everything is in place
 [labels] rep1 279,443  rep2 185,882  SMInput 51,139  (34s)
 [mixing] s = 1.47 (log s = 0.3837), beta = 0.3774, 8,269 junctions, label_delta = +0.328 +0.252 -0.037 -0.350 -0.529  (1s)
 [dataset] genes 13,484 (n_xl >= 100: 8,019), 635.0 Mb, crosslinks 6,490,093, label reads 125,015  (48s)
-=== 2026-12-03 18:20:33 IGF2BP3: train mine seeds 0
-=== 2026-12-03 19:11:08 IGF2BP3: scripts/evaluate.py --rbp IGF2BP3 --cell HepG2 --model mine
-IGF2BP3 HepG2, model mine (1 seed), test genes
+=== 2026-12-03 18:20:33 IGF2BP3: train mixing seeds 0
+=== 2026-12-03 19:11:08 IGF2BP3: scripts/evaluate.py --rbp IGF2BP3 --cell HepG2 --model mixing
+IGF2BP3 HepG2, model mixing (1 seed), test genes
 
                                        model  replicates
 total: Spearman                        0.911       0.976
@@ -22,12 +22,12 @@ profile: window PCC                    0.452       0.213
 profile: per-gene PCC, 100 nt          0.783       0.695
 
 genes for totals 2,706; windows 43,946; genes for the per-gene PCC 1,519
--> results/IGF2BP3/HepG2/mine/metrics.txt
-=== 2026-12-03 19:11:36 IGF2BP3: scripts/ci_ce.py --rbp IGF2BP3 --cell HepG2 --model mine
+-> results/IGF2BP3/HepG2/mixing/metrics.txt
+=== 2026-12-03 19:11:36 IGF2BP3: scripts/ci_ce.py --rbp IGF2BP3 --cell HepG2 --model mixing
 {
  "rbp": "IGF2BP3",
  "cell": "HepG2",
- "model": "mine",
+ "model": "mixing",
  "seeds": 1,
  "crosslinks": 5976060.0,
  "pre_share": 0.5588111430396954,
@@ -57,23 +57,23 @@ genes for totals 2,706; windows 43,946; genes for the per-gene PCC 1,519
   "gain_over_constant": 0.006585503267981796
  }
 }
--> results/IGF2BP3/HepG2/mine/ci_ce.json
-=== 2026-12-03 19:12:44 IGF2BP3: scripts/motifs.py --rbp IGF2BP3 --cell HepG2 --model mine
+-> results/IGF2BP3/HepG2/mixing/ci_ce.json
+=== 2026-12-03 19:12:44 IGF2BP3: scripts/motifs.py --rbp IGF2BP3 --cell HepG2 --model mixing
 [peaks] 91 reproducible intronic peaks in 40 test genes  (5 s)
 [attributions] 91 peaks, 1 seeds; TISM 0 s, ISM 2 s; largest crop error 1.9e-06  (4 s)
 50 extracted pwms from attributions of shape (91, 1, 101)
-Saved pwms to results/IGF2BP3/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/IGF2BP3/HepG2/mixing/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (1 s)
-results/IGF2BP3/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/IGF2BP3/HepG2/mixing/motifs/clusters_cldcomplete0.05corpva.txt
 50 form 3 clusters
 3
-Saved PWM File as : results/IGF2BP3/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/IGF2BP3/HepG2/mixing/motifs/clusters_cldcomplete0.05corpvapfms.meme
 6 1
 16 1
 28 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 3
-Saved PWM File as : results/IGF2BP3/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/IGF2BP3/HepG2/mixing/motifs/clusters_pfm.meme
 [matches] 3 cluster motifs against 624 CisBP-RNA motifs  (3 s)
 {
  "peaks": 91,
@@ -103,8 +103,8 @@ Saved PWM File as : results/IGF2BP3/HepG2/mine/motifs/clusters_pfm.meme
   "median_proteins_significant_by_tomtom": 15.0
  }
 }
--> results/IGF2BP3/HepG2/mine/motifs/
-=== 2026-12-03 19:13:01 IGF2BP3 mine: done
+-> results/IGF2BP3/HepG2/mixing/motifs/
+=== 2026-12-03 19:13:01 IGF2BP3 mixing: done
 === 2026-12-04 04:12:20 IGF2BP3: download and prep
 IGF2BP3 / HepG2: everything is in place
 [transcripts] exists, skipped

@@ -3,7 +3,7 @@
 # height = TISM attribution of the base, above the line = raises the predicted signal. Light band = explained window (summit
 # +-10 nt); black bar = seqlet of the protein family's motif, grey bar = other seqlets. The N strongest peaks, one per gene.
 # Output: motifs/peak_logos.png and peak_logos.tsv (which peak is in which panel, row by row)
-# Usage: python drafts/peak_logos.py --rbp RBFOX2 --cell HepG2 --model mine [--n 12]
+# Usage: python drafts/peak_logos.py --rbp RBFOX2 --cell HepG2 --model mixing [--n 12]
 import argparse, os, sys
 import numpy as np, pandas as pd
 import matplotlib

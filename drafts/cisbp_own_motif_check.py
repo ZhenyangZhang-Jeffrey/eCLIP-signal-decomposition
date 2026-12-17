@@ -8,7 +8,7 @@
 #                        protein; n_both = number of proteins significant in both
 #   summary.tsv          one row per protein x model: own_share_of_raising = share of the signal-raising seqlets in own_both
 #                        clusters; top_* = the largest raising cluster (most seqlets among the clusters with a mean effect > 0)
-# Usage: python drafts/cisbp_own_motif_check.py [--rbps RBFOX2,QKI] [--models mine,direct]
+# Usage: python drafts/cisbp_own_motif_check.py [--rbps RBFOX2,QKI] [--models mixing,direct]
 import argparse, os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))

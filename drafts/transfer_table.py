@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # Collects the transfer results (result files only, no GPU): one row per protein x setting.
 #   direct_rnaseq_only  direct model, RNA-seq swapped
-#   mine_rnaseq_only    mixing model, RNA-seq swapped (s, beta of the training cell line)
-#   mine_own_s_beta     mixing model, RNA-seq swapped, s and beta of the target cell line
+#   mixing_rnaseq_only    mixing model, RNA-seq swapped (s, beta of the training cell line)
+#   mixing_own_s_beta     mixing model, RNA-seq swapped, s and beta of the target cell line
 # rep_* = the target's two replicates against each other; data_* = the training cell line's data used as the prediction;
 # home_* = the same model on the test genes of its training cell line; naive_spearman / home_naive_spearman = model-free:
 # Spearman of the observed test-gene totals with intron TPM x gene length (target / training cell line).
@@ -15,7 +15,7 @@ import config as C, data as D
 
 ap = argparse.ArgumentParser(); ap.add_argument("--cell", default="K562"); ap.add_argument("--trained-on", default="HepG2")
 a = ap.parse_args()
-SET = (("direct_rnaseq_only", "direct", ""), ("mine_rnaseq_only", "mine", "keep_s_beta_"), ("mine_own_s_beta", "mine", ""))
+SET = (("direct_rnaseq_only", "direct", ""), ("mixing_rnaseq_only", "mixing", "keep_s_beta_"), ("mixing_own_s_beta", "mixing", ""))
 load = lambda p: json.load(open(p)) if os.path.exists(p) else None
 
 
@@ -35,8 +35,8 @@ for d in sorted(glob.glob(f"{C.RESULTS}/*/{a.cell}")):
         if e is None:
             continue
         t, p, rp = e["total"]["model"], e["profile"], e["total"]["replicates"]
-        r = dict(rbp=rbp, setting=name, seeds=e["seeds"], s_beta_from=e["mixing_from"] if model == "mine" else "",
-                 s=mx[e["mixing_from"]]["s"] if model == "mine" else float("nan"), beta=mx[e["mixing_from"]]["beta"] if model == "mine" else float("nan"),
+        r = dict(rbp=rbp, setting=name, seeds=e["seeds"], s_beta_from=e["mixing_from"] if model == "mixing" else "",
+                 s=mx[e["mixing_from"]]["s"] if model == "mixing" else float("nan"), beta=mx[e["mixing_from"]]["beta"] if model == "mixing" else float("nan"),
                  tot_spearman=t["spearman"], tot_pearson_log=t["pearson_log"], tot_within2=t["within_2fold"], win_pcc=p["window_pcc"], gene_pcc=p["gene_pcc_100nt"],
                  test_genes=t["genes"], windows=p["windows"], pcc_genes=p["genes"],
                  rep_spearman=rp["spearman"], rep_within2=rp["within_2fold"], rep_win_pcc=p["window_pcc_replicates"], rep_gene_pcc=p["gene_pcc_100nt_replicates"])

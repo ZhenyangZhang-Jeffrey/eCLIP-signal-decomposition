@@ -70,8 +70,8 @@ genes for totals 2,908; windows 50,135; genes for the per-gene PCC 1,615
  }
 }
 -> results/HNRNPA1/K562/direct/transfer_from_HepG2_ci_ce.json
-=== 2026-12-09 11:45:51 HNRNPA1: evaluate.py --model mine --keep-s-beta
-HNRNPA1 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+=== 2026-12-09 11:45:51 HNRNPA1: evaluate.py --model mixing --keep-s-beta
+HNRNPA1 K562, model mixing (1 seed, trained on HepG2, s and beta of HepG2), test genes
 
                                        model  replicates
 total: Spearman                        0.906       0.991
@@ -81,12 +81,12 @@ profile: window PCC                    0.401       0.157
 profile: per-gene PCC, 100 nt          0.635       0.489
 
 genes for totals 2,908; windows 50,135; genes for the per-gene PCC 1,615
--> results/HNRNPA1/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
-=== 2026-12-09 11:46:21 HNRNPA1: ci_ce.py --model mine --keep-s-beta
+-> results/HNRNPA1/K562/mixing/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 11:46:21 HNRNPA1: ci_ce.py --model mixing --keep-s-beta
 {
  "rbp": "HNRNPA1",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "HepG2",
  "seeds": 1,
@@ -118,9 +118,9 @@ genes for totals 2,908; windows 50,135; genes for the per-gene PCC 1,615
   "gain_over_constant": 0.028260114531100056
  }
 }
--> results/HNRNPA1/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
-=== 2026-12-09 11:47:31 HNRNPA1: evaluate.py --model mine 
-HNRNPA1 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+-> results/HNRNPA1/K562/mixing/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 11:47:31 HNRNPA1: evaluate.py --model mixing 
+HNRNPA1 K562, model mixing (1 seed, trained on HepG2, s and beta of K562), test genes
 
                                        model  replicates
 total: Spearman                        0.909       0.991
@@ -130,12 +130,12 @@ profile: window PCC                    0.401       0.157
 profile: per-gene PCC, 100 nt          0.635       0.489
 
 genes for totals 2,908; windows 50,135; genes for the per-gene PCC 1,615
--> results/HNRNPA1/K562/mine/transfer_from_HepG2_metrics.txt
-=== 2026-12-09 11:48:00 HNRNPA1: ci_ce.py --model mine 
+-> results/HNRNPA1/K562/mixing/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:48:00 HNRNPA1: ci_ce.py --model mixing 
 {
  "rbp": "HNRNPA1",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "K562",
  "seeds": 1,
@@ -167,7 +167,7 @@ genes for totals 2,908; windows 50,135; genes for the per-gene PCC 1,615
   "gain_over_constant": 0.02726596635352252
  }
 }
--> results/HNRNPA1/K562/mine/transfer_from_HepG2_ci_ce.json
+-> results/HNRNPA1/K562/mixing/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 11:49:11 HNRNPA1: reference
 {
  "rbp": "HNRNPA1",

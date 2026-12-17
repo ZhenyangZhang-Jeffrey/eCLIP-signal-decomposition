@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # Two models on one shared convolutional trunk; they differ only in the mixing layer (--model):
-#   mine    lam_pre(x) = s * w(x)^beta * f_pre(x) * e^delta,  lam_mat(x) = (1 - w(x))^beta * f_mat(x) * e^delta,
+#   mixing  lam_pre(x) = s * w(x)^beta * f_pre(x) * e^delta,  lam_mat(x) = (1 - w(x))^beta * f_mat(x) * e^delta,
 #           summed and normalised over the gene. s and beta are fixed (measured on SMInput junction reads, see prep.py);
 #           the gene total is fitted after training.
 #   direct  one softmax per species (p_i, p_e), each times its total A_i = c_i * TPM_i * (L_i + L_e) + b,
@@ -138,7 +138,7 @@ class Decomp(nn.Module):
         log_p = torch.where(valid, log_lam - log_seg.gather(1, batch["seg"]), torch.full_like(log_lam, NEG_INF))
         q = torch.where(valid & (log_lam > NEG_INF / 2), torch.exp(t_pre - log_lam), torch.zeros_like(log_lam))
         out = dict(logf_pre=logf_pre, logf_mat=logf_mat, log_lam=log_lam, log_p=log_p, q=q, log_seg=log_seg)
-        if log_total is None:                                                    # mine: the total is a regression fitted after training (coefficients are 0 until then)
+        if log_total is None:                                                    # mixing: the total is a regression fitted after training (coefficients are 0 until then)
             log_total = self.total_bias + self.total_features(batch, log_lam).to(self.total_coef.dtype) @ self.total_coef
         out["log_total"] = log_total
         return out
@@ -180,7 +180,7 @@ class Decomp(nn.Module):
         return out["log_p"].new_zeros(out["log_p"].shape[0])
 
 
-class Mine(Decomp):
+class Mixing(Decomp):
     """Mixing model: abundance (s * w^beta, (1 - w)^beta) times score, summed, then normalised."""
 
     def __init__(self, mixing: dict, trunk: TrunkSpec | None = None):
@@ -242,7 +242,7 @@ class Direct(Decomp):
 
 
 def build(name: str, mixing: dict) -> Decomp:
-    return {"mine": Mine, "direct": Direct}[name](mixing)
+    return {"mixing": Mixing, "direct": Direct}[name](mixing)
 
 
 # ensemble of seeds: lambda averaged on the linear scale, q weighted by lambda, totals averaged

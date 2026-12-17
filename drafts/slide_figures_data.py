@@ -20,7 +20,7 @@ import data as D
 import evaluate as E
 
 OUT, CELL = f"{C.PROJ}/results/slides/data", "HepG2"
-RBPS = sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/{CELL}/mine/ci_ce.json"))
+RBPS = sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/{CELL}/mixing/ci_ce.json"))
 
 
 def gene_tracks(models, row, device):         # one gene: observed, prediction scaled to the total, pre-mRNA share
@@ -61,7 +61,7 @@ def tracks(a):
 
 def peaks(a, n=40, half=50):
     for rbp in RBPS:
-        d = f"{C.result_dir(rbp, CELL, 'mine')}/motifs"
+        d = f"{C.result_dir(rbp, CELL, 'mixing')}/motifs"
         P = pd.read_csv(f"{d}/peaks.tsv", sep="\t").assign(row=lambda x: np.arange(len(x)))
         M = pd.read_csv(f"{d}/matches.tsv", sep="\t")
         S = pd.read_csv(f"{d}/seqlets.txt", sep=" ", names=["seqlet", "effect", "extreme", "positions"]).merge(pd.read_csv(f"{d}/clusters.txt", sep=" ", names=["seqlet", "cluster"]), on="seqlet")
@@ -87,7 +87,7 @@ def peaks(a, n=40, half=50):
                 c, l, _, _ = gene_tracks(models[m], T[T.gene_id == r.gene_id], a.device)
                 sl = slice(r.pos - half, r.pos + half + 1)
                 obs[i], lam[m][i] = c[sl], l[sl]
-        np.savez(f"{OUT}/peaks_{rbp}.npz", obs=obs, lam_mine=lam["mine"], lam_direct=lam["direct"], att=att[Cd.row.to_numpy()], seq=np.array(Cd.seq.str.replace("T", "U")),
+        np.savez(f"{OUT}/peaks_{rbp}.npz", obs=obs, lam_mixing=lam["mixing"], lam_direct=lam["direct"], att=att[Cd.row.to_numpy()], seq=np.array(Cd.seq.str.replace("T", "U")),
                  target_clusters=np.array(fam))
         Cd.drop(columns=["seq"]).to_csv(f"{OUT}/peaks_{rbp}.tsv", sep="\t", index=False)
         print(f"{rbp}: target clusters {fam}, {len(Cd)} candidate peaks, best share {Cd.share.max():.2f}", flush=True)

@@ -5,9 +5,9 @@
 #             (b) over the 100-nt bins of a gene, median over genes; test genes with >= 100 crosslinks only
 # Every read-out comes with its reference, replicate 1 against replicate 2.
 # --trained-on HepG2 --cell K562 applies a model to another cell line: weights (and c_i, c_e, b of "direct") from the training
-# cell line; s and beta of "mine" are the target's own by default, the training cell line's with --keep-s-beta.
+# cell line; s and beta of "mixing" are the target's own by default, the training cell line's with --keep-s-beta.
 # Output: results/<RBP>/<cell>/<model>/metrics.json, metrics.txt, genes.parquet (prefix transfer_from_<cell>_ for a transfer)
-# Usage: python scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mine [--trained-on HepG2 [--keep-s-beta]]
+# Usage: python scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mixing [--trained-on HepG2 [--keep-s-beta]]
 import argparse, json, os, sys
 
 import numpy as np
@@ -95,8 +95,8 @@ def main():
     ap.add_argument("--keep-s-beta", action="store_true", help="transfer with the training cell line's s and beta")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
-    if a.keep_s_beta and not (a.trained_on and a.model == "mine"):
-        ap.error("--keep-s-beta only with --model mine and --trained-on")
+    if a.keep_s_beta and not (a.trained_on and a.model == "mixing"):
+        ap.error("--keep-s-beta only with --model mixing and --trained-on")
     src = a.trained_on or a.cell
     models = D.load_models(a.rbp, src, a.model, a.device, mixing_from=a.cell if a.trained_on else None, keep_s_beta=a.keep_s_beta)
     T = D.gene_table(a.rbp, a.cell)
@@ -116,7 +116,7 @@ def main():
     d = C.mk(C.result_dir(a.rbp, a.cell, a.model))
     pre = (f"transfer_from_{src}_" if a.trained_on else "") + ("keep_s_beta_" if a.keep_s_beta else "")
     t, p = out["total"], out["profile"]
-    how = f", trained on {src}" + (f", s and beta of {out['mixing_from']}" if a.model == "mine" else "") if a.trained_on else ""
+    how = f", trained on {src}" + (f", s and beta of {out['mixing_from']}" if a.model == "mixing" else "") if a.trained_on else ""
     txt = [f"{a.rbp} {a.cell}, model {a.model} ({len(models)} seed{'s' if len(models) > 1 else ''}{how}), test genes",
            "", f"{'':<34}{'model':>10}{'replicates':>12}",
            f"{'total: Spearman':<34}{t['model']['spearman']:>10.3f}{t['replicates']['spearman']:>12.3f}",

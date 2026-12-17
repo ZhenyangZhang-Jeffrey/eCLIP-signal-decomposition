@@ -70,8 +70,8 @@ genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
  }
 }
 -> results/QKI/K562/direct/transfer_from_HepG2_ci_ce.json
-=== 2026-12-09 11:21:10 QKI: evaluate.py --model mine --keep-s-beta
-QKI K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+=== 2026-12-09 11:21:10 QKI: evaluate.py --model mixing --keep-s-beta
+QKI K562, model mixing (1 seed, trained on HepG2, s and beta of HepG2), test genes
 
                                        model  replicates
 total: Spearman                        0.905       0.967
@@ -81,12 +81,12 @@ profile: window PCC                    0.303       0.139
 profile: per-gene PCC, 100 nt          0.500       0.358
 
 genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
--> results/QKI/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
-=== 2026-12-09 11:21:35 QKI: ci_ce.py --model mine --keep-s-beta
+-> results/QKI/K562/mixing/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 11:21:35 QKI: ci_ce.py --model mixing --keep-s-beta
 {
  "rbp": "QKI",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "HepG2",
  "seeds": 1,
@@ -118,9 +118,9 @@ genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
   "gain_over_constant": 0.017065119116325633
  }
 }
--> results/QKI/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
-=== 2026-12-09 11:22:45 QKI: evaluate.py --model mine 
-QKI K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+-> results/QKI/K562/mixing/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 11:22:45 QKI: evaluate.py --model mixing 
+QKI K562, model mixing (1 seed, trained on HepG2, s and beta of K562), test genes
 
                                        model  replicates
 total: Spearman                        0.912       0.967
@@ -130,12 +130,12 @@ profile: window PCC                    0.303       0.139
 profile: per-gene PCC, 100 nt          0.512       0.358
 
 genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
--> results/QKI/K562/mine/transfer_from_HepG2_metrics.txt
-=== 2026-12-09 11:23:10 QKI: ci_ce.py --model mine 
+-> results/QKI/K562/mixing/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:23:10 QKI: ci_ce.py --model mixing 
 {
  "rbp": "QKI",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "K562",
  "seeds": 1,
@@ -167,7 +167,7 @@ genes for totals 2,908; windows 9,166; genes for the per-gene PCC 911
   "gain_over_constant": 0.023109502969498485
  }
 }
--> results/QKI/K562/mine/transfer_from_HepG2_ci_ce.json
+-> results/QKI/K562/mixing/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 11:24:20 QKI: reference
 {
  "rbp": "QKI",

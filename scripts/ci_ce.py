@@ -6,7 +6,7 @@
 # across proteins. Also: the trained constants of "direct", a model-free read-out (pre-mRNA fraction of junction reads, IP
 # against SMInput) and a check of the split at junction reads of test genes. --trained-on / --keep-s-beta as in evaluate.py.
 # Output: results/<RBP>/<cell>/<model>/ci_ce.json, ci_ce_genes.parquet; --scatter -> results/ci_ce_scatter/
-# Usage: python scripts/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mine [--trained-on HepG2 [--keep-s-beta]]
+# Usage: python scripts/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mixing [--trained-on HepG2 [--keep-s-beta]]
 #        python scripts/ci_ce.py --scatter
 import argparse, glob, json, os, sys
 
@@ -140,8 +140,8 @@ if __name__ == "__main__":
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--scatter", action="store_true", help="collect all proteins and plot")
     a = ap.parse_args()
-    if a.keep_s_beta and not (a.trained_on and a.model == "mine"):
-        ap.error("--keep-s-beta only with --model mine and --trained-on")
+    if a.keep_s_beta and not (a.trained_on and a.model == "mixing"):
+        ap.error("--keep-s-beta only with --model mixing and --trained-on")
     if a.scatter:
         scatter()
     elif a.rbp and a.cell and a.model:

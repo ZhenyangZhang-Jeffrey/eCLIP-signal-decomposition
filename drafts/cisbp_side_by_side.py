@@ -19,16 +19,16 @@ for model in C.MODELS:
     for rbp in ORDER:
         r = R[(R.rbp == rbp) & (R.model == model) & (R.effect > 0)].sort_values("seqlets", ascending=False, kind="stable").iloc[0]   # largest raising cluster
         Q, names, _ = readin_motif_files(f"{C.result_dir(rbp, 'HepG2', model)}/motifs/clusters_pfm.meme")
-        mine = bits(np.asarray(Q[list(names.astype(int)).index(r.cluster)], float))
+        learned = bits(np.asarray(Q[list(names.astype(int)).index(r.cluster)], float))
         known = bits(np.loadtxt(f"{C.CISBP}/pwms_all_motifs/{r.own_motif_tomtom.split()[0]}.txt", skiprows=1, usecols=(1, 2, 3, 4), ndmin=2))
         # alignment: the offset with the largest dot product over the overlap
-        score = lambda o: sum(known[i] @ mine[i - o] for i in range(max(o, 0), min(len(known), o + len(mine))))
-        o = max(range(1 - len(mine), len(known)), key=score)
-        pairs.append((rbp, known, mine, max(-o, 0), max(o, 0)))
+        score = lambda o: sum(known[i] @ learned[i - o] for i in range(max(o, 0), min(len(known), o + len(learned))))
+        o = max(range(1 - len(learned), len(known)), key=score)
+        pairs.append((rbp, known, learned, max(-o, 0), max(o, 0)))
     width = max(max(s1 + len(a), s2 + len(b)) for _, a, b, s1, s2 in pairs)
     fig, axes = plt.subplots(len(pairs), 2, figsize=(2 * (0.9 + 0.3 * width), 0.8 * len(pairs)), squeeze=False)
-    for row, (rbp, known, mine, s1, s2) in zip(axes, pairs):
-        for ax, m, s in zip(row, (known, mine), (s1, s2)):
+    for row, (rbp, known, learned, s1, s2) in zip(axes, pairs):
+        for ax, m, s in zip(row, (known, learned), (s1, s2)):
             logomaker.Logo(pd.DataFrame(np.vstack([np.zeros((s, 4)), m]), columns=list("ACGU")), ax=ax, show_spines=False,
                            color_scheme=dict(A="#008a17", C="#257de0", G="#f2a600", U="#ec4647"))
             ax.set_xlim(-0.6, width - 0.4); ax.set_ylim(0, 2); ax.set_xticks([]); ax.set_yticks([])

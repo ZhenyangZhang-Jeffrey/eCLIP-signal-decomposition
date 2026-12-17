@@ -10,7 +10,7 @@ This repository trains sequence models that, for one RBP in one cell line,
 3. **split** the signal at every position into a pre-mRNA part and a mature-mRNA part,
 
 from the gene sequence and the RNA-seq of that cell line. Two models share one convolutional network and differ only in
-how the two RNA species are combined: the **mixing model** (`--model mine`) and the **direct model** (`--model direct`).
+how the two RNA species are combined: the **mixing model** (`--model mixing`) and the **direct model** (`--model direct`).
 Both were trained for 12 RBPs in HepG2 and applied, without retraining, to K562 for the 9 RBPs that have a K562 eCLIP.
 
 **Main results** (test genes, never seen in training; details in [section 6](#6-results))
@@ -46,7 +46,7 @@ trunk (shared)
   f_pre(x) = CNN(gene sequence, RNA-seq track)        every position x of the gene
   f_mat(x) = CNN(spliced sequence, RNA-seq track)     exon positions only
 
-mixing model (--model mine)
+mixing model (--model mixing)
   lam_pre(x) = s * w(x)^beta * f_pre(x) * exp(delta)
   lam_mat(x) = (1 - w(x))^beta * f_mat(x) * exp(delta)
   profile     p(x) = [lam_pre(x) + lam_mat(x)] / sum over the gene
@@ -143,10 +143,10 @@ All commands run from the repository root. Every step skips work whose output al
 |---|---|---|---|
 | 0 Download | `python scripts/download.py --cell HepG2`<br>`python scripts/download.py --rbp RBFOX2 --cell HepG2` | network | `raw/encode/` |
 | 1 Prepare data | `python scripts/prep.py --rbp RBFOX2 --cell HepG2` | 15 – 25 min once per cell line, then about 2 min per protein | `processed/` |
-| 2 Train | `python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mine --seeds 0 1 2` | 50 – 60 min per seed | `results/RBFOX2/HepG2/mine/seed*/` |
-| 3 Evaluate | `python scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mine` | minutes | `metrics.txt`, `metrics.json`, `genes.parquet` |
-| 4 c_i and c_e | `python scripts/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mine` | minutes | `ci_ce.json`, `ci_ce_genes.parquet` |
-| 5 Motifs | `python scripts/motifs.py --rbp RBFOX2 --cell HepG2 --model mine` | 5 – 10 min | `motifs/` |
+| 2 Train | `python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mixing --seeds 0 1 2` | 50 – 60 min per seed | `results/RBFOX2/HepG2/mixing/seed*/` |
+| 3 Evaluate | `python scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mixing` | minutes | `metrics.txt`, `metrics.json`, `genes.parquet` |
+| 4 c_i and c_e | `python scripts/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mixing` | minutes | `ci_ce.json`, `ci_ce_genes.parquet` |
+| 5 Motifs | `python scripts/motifs.py --rbp RBFOX2 --cell HepG2 --model mixing` | 5 – 10 min | `motifs/` |
 
 A complete run for one protein, both models:
 
@@ -155,7 +155,7 @@ RBP=RBFOX2; CELL=HepG2
 python scripts/download.py --cell $CELL                     # RNA-seq: two BAM files and two RSEM tables
 python scripts/download.py --rbp $RBP --cell $CELL          # eCLIP: two replicates and the input control
 python scripts/prep.py     --rbp $RBP --cell $CELL          # BAM -> one .npz per gene; also measures s and beta
-for MODEL in mine direct; do
+for MODEL in mixing direct; do
   python scripts/train.py    --rbp $RBP --cell $CELL --model $MODEL --seeds 0 1 2
   python scripts/evaluate.py --rbp $RBP --cell $CELL --model $MODEL
   python scripts/ci_ce.py    --rbp $RBP --cell $CELL --model $MODEL
@@ -177,8 +177,8 @@ done
 
 ```bash
 python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model direct --trained-on HepG2                 # direct model
-python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine   --trained-on HepG2 --keep-s-beta   # mixing, s and beta of HepG2
-python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine   --trained-on HepG2                 # mixing, s and beta of K562
+python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mixing --trained-on HepG2 --keep-s-beta   # mixing, s and beta of HepG2
+python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mixing --trained-on HepG2                 # mixing, s and beta of K562
 # the same options work for ci_ce.py; then the references and the summary table:
 python drafts/transfer_reference.py --rbp RBFOX2 --cell K562 --trained-on HepG2
 python drafts/transfer_table.py --cell K562 --trained-on HepG2          # -> results/transfer_K562/summary.tsv

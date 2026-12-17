@@ -1,0 +1,164 @@
+{
+ "rbp": "PCBP2",
+ "cell": "HepG2",
+ "model": "mixing",
+ "seeds": 1,
+ "limit": 0,
+ "peaks": 1795,
+ "genes": 372,
+ "by_region": {
+  "intron": {
+   "peaks": 1256,
+   "genes": 239,
+   "seqlets": 590,
+   "peaks_with_seqlet": 452,
+   "peaks_without_family_seqlet": 980,
+   "median_pre_share": 1.0
+  },
+  "exon": {
+   "peaks": 539,
+   "genes": 179,
+   "seqlets": 446,
+   "peaks_with_seqlet": 312,
+   "peaks_without_family_seqlet": 265,
+   "median_pre_share": 0.21365287642869718
+  }
+ },
+ "seqlets": 1036,
+ "seqlets_raising_signal": 578,
+ "peaks_with_seqlet": 764,
+ "clusters": 16,
+ "clusters_with_2_or_more_seqlets": 16,
+ "tism_vs_ism": {
+  "pearson_all_positions_and_bases": 0.8561667428341859,
+  "pearson_per_peak_median": 0.8607093124413452,
+  "pearson_per_peak_min": 0.3999708940756214
+ },
+ "largest_crop_error": 1.8691582592822442e-06,
+ "family": "PCBP",
+ "top_cluster": {
+  "cluster": 5,
+  "seqlets": 135,
+  "exon_seqlets": 27,
+  "peaks": 127,
+  "effect": 0.023,
+  "consensus": "CCCCCCC",
+  "match": "PCBP2",
+  "evidence": "direct",
+  "q": 3.05e-08,
+  "tomtom_q": 0.0814,
+  "matches_family": true
+ },
+ "comparison": {
+  "clusters_with_match": 13,
+  "clusters_matching_family": 8,
+  "median_proteins_significant_by_drg": 86.5,
+  "median_proteins_significant_by_tomtom": 6.0
+ },
+ "peaks_without_family_seqlet": {
+  "peaks": 1245,
+  "share": 0.6935933147632312,
+  "without_any_seqlet": 1031,
+  "carry_instead": [
+   {
+    "cluster": 10,
+    "seqlets": 124,
+    "exon_seqlets": 31,
+    "peaks": 119,
+    "effect": -0.22,
+    "consensus": "UUUUUUUUUUUU",
+    "match": "TIA1",
+    "evidence": "direct",
+    "q": 3.54e-19,
+    "tomtom_q": 0.000446,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 95
+   },
+   {
+    "cluster": 7,
+    "seqlets": 111,
+    "exon_seqlets": 8,
+    "peaks": 97,
+    "effect": -0.231,
+    "consensus": "UUUUUUUUUUUUUU",
+    "match": "ELAVL1",
+    "evidence": "direct",
+    "q": 4.51e-24,
+    "tomtom_q": 0.00204,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 77
+   },
+   {
+    "cluster": 12,
+    "seqlets": 37,
+    "exon_seqlets": 6,
+    "peaks": 30,
+    "effect": 0.266,
+    "consensus": "GGGGGGG",
+    "match": "RBM24",
+    "evidence": "direct",
+    "q": 2.14e-07,
+    "tomtom_q": 0.0385,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 30
+   },
+   {
+    "cluster": 11,
+    "seqlets": 30,
+    "exon_seqlets": 21,
+    "peaks": 29,
+    "effect": -0.265,
+    "consensus": "AUUUUUAAA",
+    "match": "TIA1",
+    "evidence": "direct",
+    "q": 2.29e-09,
+    "tomtom_q": 0.0319,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 13
+   },
+   {
+    "cluster": 6,
+    "seqlets": 7,
+    "exon_seqlets": 4,
+    "peaks": 7,
+    "effect": -0.226,
+    "consensus": "UAUAGGGUUUC",
+    "match": "no match",
+    "evidence": "",
+    "q": null,
+    "tomtom_q": null,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 5
+   },
+   {
+    "cluster": 15,
+    "seqlets": 2,
+    "exon_seqlets": 0,
+    "peaks": 2,
+    "effect": -0.182,
+    "consensus": "AAAA",
+    "match": "SART3",
+    "evidence": "inferred",
+    "q": 3.71e-10,
+    "tomtom_q": 0.0674,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 2
+   },
+   {
+    "cluster": 1,
+    "seqlets": 9,
+    "exon_seqlets": 7,
+    "peaks": 9,
+    "effect": -0.208,
+    "consensus": "GGGG",
+    "match": "no match",
+    "evidence": "",
+    "q": null,
+    "tomtom_q": null,
+    "matches_family": false,
+    "peaks_without_family_seqlet": 1
+   }
+  ]
+ },
+ "database": "Database Build 2.00 (site footer: 'Last updated: 7-5-2025'; files inside the archives are dated 2025-05-07)"
+}

@@ -1,12 +1,12 @@
 #!/usr/bin/env python
-# Train the model of one protein x cell line (--model mine or direct); one model per seed in --seeds, ensembled at evaluation.
+# Train the model of one protein x cell line (--model mixing or direct); one model per seed in --seeds, ensembled at evaluation.
 # Fixed recipe: 24 epochs, Adam lr 1e-3 with cosine decay to 5%, EMA of the weights 0.999 (evaluated and saved), gradient
 # clipping 5. Loss per gene = shape within segments + allocation between segments + junction reads (direct: + MSE of log
 # totals). Shape genes = genes with >= 100 crosslinks; the junction reads of 20% of them are withheld.
 # No epoch selection: best.pt holds the last epoch's weights; history.csv keeps three inner-validation losses as a check.
-# For --model mine the gene-total regression is fitted afterwards on the frozen model and stored in the same best.pt.
+# For --model mixing the gene-total regression is fitted afterwards on the frozen model and stored in the same best.pt.
 # Output: results/<RBP>/<cell>/<model>/seed<k>/best.pt, history.csv, train.json
-# Usage: python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mine --seeds 0 1 2
+# Usage: python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mixing --seeds 0 1 2
 import argparse, copy, json, math, os, sys, time
 
 import numpy as np
@@ -127,7 +127,7 @@ def train_one(a, seed, T, mix):
                 inner={k: hist[-1][f"inner_{k}"] for k in ("shape", "label", "near")}, lowest_inner_shape_epoch=int(np.argmin([h["inner_shape"] for h in hist])),
                 n_train=int(len(tr)), n_inner=int(len(iv)), mixing={k: mix[k] for k in ("log2_s", "beta", "label_delta")},
                 exon_gain=float(torch.exp(model.exon_log_gain.detach())), level_delta=model.level_delta.detach().cpu().tolist())
-    if a.model == "mine":
+    if a.model == "mixing":
         info["total"] = fit_total(model, T[T.split == "train"], a.device)
     else:
         info["constants"] = model.constants()

@@ -27,10 +27,10 @@ OUT, CELL = f"{C.PROJ}/results/slides", "HepG2"
 SURF, INK, INK2 = "#fafafa", "#111111", "#5a5a5a"
 OBS, MIXING, DIRECT, REP = "#2b2f36", "#a61e3c", "#2a78d6", "#8a8f98"
 NT = dict(A="#109648", C="#255c99", G="#f7b32b", U="#d62839")
-NAME = dict(mine="Mixing", direct="Direct")
-COL = dict(mine=MIXING, direct=DIRECT)
+NAME = dict(mixing="Mixing", direct="Direct")
+COL = dict(mixing=MIXING, direct=DIRECT)
 W, PT = 140.0, 72 / 25.4
-RBPS = sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/{CELL}/mine/ci_ce.json"))
+RBPS = sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/{CELL}/mixing/ci_ce.json"))
 plt.rcParams.update({
     "font.family": ["Nimbus Sans", "Liberation Sans"], "font.size": 7, "text.color": INK, "pdf.fonttype": 3,
     "mathtext.fontset": "custom", "mathtext.rm": "Nimbus Sans", "mathtext.it": "Nimbus Sans:italic", "mathtext.bf": "Nimbus Sans:bold",
@@ -224,19 +224,19 @@ def fig20c():                                 # summary: the two models protein 
     T = {(r, m): metrics(r, m)[0]["total"] for r in RBPS for m in C.MODELS}
     sp = {m: np.array([T[r, m]["model"]["spearman"] for r in RBPS]) for m in C.MODELS}
     w2 = {m: 100 * np.array([T[r, m]["model"]["within_2fold"] for r in RBPS]) for m in C.MODELS}
-    rep_sp, rep_w2 = np.array([T[r, "mine"]["replicates"]["spearman"] for r in RBPS]), 100 * np.array([T[r, "mine"]["replicates"]["within_2fold"] for r in RBPS])
+    rep_sp, rep_w2 = np.array([T[r, "mixing"]["replicates"]["spearman"] for r in RBPS]), 100 * np.array([T[r, "mixing"]["replicates"]["within_2fold"] for r in RBPS])
     fig, add = canvas(61)
     a = add(14, 13.5, 40, 40)
     a.plot([0.7, 1], [0.7, 1], color=INK, lw=0.6, dashes=(3, 2.2), zorder=1); a.set_xlim(0.72, 0.96); a.set_ylim(0.86, 0.96)
     a.text(0.893, 0.873, "$\\mathit{y}$ = $\\mathit{x}$", fontsize=6, color=INK2, ha="left", va="center")
-    dots(a, sp["direct"], sp["mine"], OBS)
+    dots(a, sp["direct"], sp["mixing"], OBS)
     a.set_xticks([0.75, 0.8, 0.85, 0.9, 0.95], ["0.75", "0.80", "0.85", "0.90", "0.95"]); a.set_yticks([0.86, 0.88, 0.9, 0.92, 0.94, 0.96], ["0.86", "0.88", "0.90", "0.92", "0.94", "0.96"])
     a.set_xlabel("Spearman's $\\mathit{R}$, Direct model"); a.set_ylabel("Spearman's $\\mathit{R}$, Mixing model")
-    label_points(a, sp["direct"], sp["mine"], RBPS)
+    label_points(a, sp["direct"], sp["mixing"], RBPS)
     a.set_title("Gene totals: Mixing against Direct"); letter(a, "a", dx=-11.5)
     for x0, s, (vals, rep), yl, lim, tk in ((69, "b", (sp, rep_sp), "Spearman's $\\mathit{R}$", (0.70, 1.0), [0.7, 0.8, 0.9, 1.0]), (108, "c", (w2, rep_w2), "Genes within 2-fold (%)", (30, 100), [40, 60, 80, 100])):
         b = add(x0, 13.5, 30.5, 40)
-        boxes(b, [vals["direct"], vals["mine"], rep], [DIRECT, MIXING, REP], ["Direct", "Mixing", "Replicates"])
+        boxes(b, [vals["direct"], vals["mixing"], rep], [DIRECT, MIXING, REP], ["Direct", "Mixing", "Replicates"])
         b.set_ylim(lim); b.set_yticks(tk); b.set_ylabel(yl); letter(b, s, dx=-10.5)
     save(fig, "fig20c_totals_summary")
 
@@ -246,7 +246,7 @@ def fig23():
     R = pd.read_csv(f"{C.RESULTS}/ci_ce_scatter/ci_ce.tsv", sep="\t")
     R = R[R.cell == CELL].set_index(["rbp", "model"])
     fig, add = canvas(62)
-    for x0, m, s in ((15, "mine", "a"), (58, "direct", "b")):
+    for x0, m, s in ((15, "mixing", "a"), (58, "direct", "b")):
         ax = add(x0, 13.5, 33, 40)
         x, y = np.array([R.median_c_e[r, m] for r in RBPS]), np.array([R.median_c_i[r, m] for r in RBPS])
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(1e-4, 1e-2); ax.set_ylim(6e-3, 0.2)
@@ -257,10 +257,10 @@ def fig23():
             ax.annotate(f"{k}×", (xe, xe * k), (2, 2) if xe < xx[1] else (-3.5, 0.5), textcoords="offset points", fontsize=6, color=INK2,
                         ha="left" if xe < xx[1] else "right", va="bottom", annotation_clip=False)
         dots(ax, x, y, COL[m]); label_points(ax, x, y, RBPS)
-        ax.set_xlabel("$\\mathit{c_e}$ (per unit of mature mRNA)"); ax.set_ylabel("$\\mathit{c_i}$ (per unit of pre-mRNA)" if m == "mine" else "")
-        ax.set_title(f"{NAME[m]} model", loc="left"); ax.minorticks_off(); letter(ax, s, dx=-12.5 if m == "mine" else -8, dy=5)
+        ax.set_xlabel("$\\mathit{c_e}$ (per unit of mature mRNA)"); ax.set_ylabel("$\\mathit{c_i}$ (per unit of pre-mRNA)" if m == "mixing" else "")
+        ax.set_title(f"{NAME[m]} model", loc="left"); ax.minorticks_off(); letter(ax, s, dx=-12.5 if m == "mixing" else -8, dy=5)
     c = add(104, 13.5, 33, 40)
-    x, y = np.array([R.median_ratio[r, "direct"] for r in RBPS]), np.array([R.median_ratio[r, "mine"] for r in RBPS])
+    x, y = np.array([R.median_ratio[r, "direct"] for r in RBPS]), np.array([R.median_ratio[r, "mixing"] for r in RBPS])
     c.set_xscale("log"); c.set_yscale("log"); diagonal(c, (3, 500)); dots(c, x, y, OBS); label_points(c, x, y, RBPS)
     c.set_xticks([10, 100], ["10", "100"]); c.set_yticks([10, 100], ["10", "100"]); c.minorticks_off()
     c.set_xlabel("$\\mathit{c_i}$ / $\\mathit{c_e}$, Direct model"); c.set_ylabel("$\\mathit{c_i}$ / $\\mathit{c_e}$, Mixing model"); c.set_title("Ratio: Mixing against Direct", loc="left"); letter(c, "c", dx=-11, dy=5)
@@ -270,7 +270,7 @@ def fig23():
 # ---------- 24 transfer to K562 ----------
 def transfer():
     S = pd.read_csv(f"{C.RESULTS}/transfer_K562/summary.tsv", sep="\t")
-    own, dr = (S[S.setting == k].set_index("rbp") for k in ("mine_own_s_beta", "direct_rnaseq_only"))
+    own, dr = (S[S.setting == k].set_index("rbp") for k in ("mixing_own_s_beta", "direct_rnaseq_only"))
     return own, dr, sorted(own.index)
 
 
@@ -332,8 +332,8 @@ def fig21a():                                 # 12 proteins on one shared test g
     for k, rbp in enumerate(RBPS):
         col, row = divmod(k, 6)
         x0, y0 = 17.5 + col * 70.5, 55.0 - row * 8.3
-        r = pd.read_parquet(f"{C.result_dir(rbp, CELL, 'mine')}/genes.parquet").set_index("gene_id").pcc100[gid]
-        for a, v, c in ((add(x0, y0, 42.5, 3.3), bs(Z[f"obs_{rbp}"]), OBS), (add(x0, y0 - 3.7, 42.5, 3.3), bs(Z[f"lam_mine_{rbp}"]), MIXING)):
+        r = pd.read_parquet(f"{C.result_dir(rbp, CELL, 'mixing')}/genes.parquet").set_index("gene_id").pcc100[gid]
+        for a, v, c in ((add(x0, y0, 42.5, 3.3), bs(Z[f"obs_{rbp}"]), OBS), (add(x0, y0 - 3.7, 42.5, 3.3), bs(Z[f"lam_mixing_{rbp}"]), MIXING)):
             top = nice(v.max())
             a.bar(x, v, B / 1e3, color=c, lw=0)
             a.set_xlim(0, L / 1e3); a.set_ylim(0, top); a.set_xticks([]); a.set_yticks([top], [f"{top:g}"]); a.tick_params(labelsize=5.5, length=1.5, pad=1)
@@ -377,21 +377,21 @@ def motif_pair(rbp, model, cluster=None):     # a cluster motif and the protein'
     R = R[(R.rbp == rbp) & (R.model == model)]
     r = R[R.cluster == cluster].iloc[0] if cluster is not None else R[R.effect > 0].sort_values("seqlets", ascending=False, kind="stable").iloc[0]
     Q, names, _ = readin_motif_files(f"{C.result_dir(rbp, CELL, model)}/motifs/clusters_pfm.meme")
-    mine = bits(np.asarray(Q[list(names.astype(int)).index(r.cluster)], float))
+    learned = bits(np.asarray(Q[list(names.astype(int)).index(r.cluster)], float))
     cid = r.own_motif_tomtom.split()[0]
     known = bits(np.loadtxt(f"{C.CISBP}/pwms_all_motifs/{cid}.txt", skiprows=1, usecols=(1, 2, 3, 4), ndmin=2))
-    score = lambda o: sum(known[i] @ mine[i - o] for i in range(max(o, 0), min(len(known), o + len(mine))))
-    o = max(range(1 - len(mine), len(known)), key=score)
+    score = lambda o: sum(known[i] @ learned[i - o] for i in range(max(o, 0), min(len(known), o + len(learned))))
+    o = max(range(1 - len(learned), len(known)), key=score)
     pad = lambda m, s, n: np.vstack([np.zeros((s, 4)), m, np.zeros((n - s - len(m), 4))])
-    n = max(max(-o, 0) + len(known), max(o, 0) + len(mine))
-    return pad(mine, max(o, 0), n), pad(known, max(-o, 0), n), r, cid
+    n = max(max(-o, 0) + len(known), max(o, 0) + len(learned))
+    return pad(learned, max(o, 0), n), pad(known, max(-o, 0), n), r, cid
 
 
 def example(fig, add, x0, y0, rbp):            # one cell per protein (layout of RBPNet fig. 4a): Obs, Pred, attributions with the motif enlarged in an inset, motif comparison on the right
     P = pd.read_csv(f"{OUT}/data/peaks_{rbp}.tsv", sep="\t")
     i = int(np.flatnonzero(P.peak == EX[rbp][0])[0])
     r, Z = P.iloc[i], np.load(f"{OUT}/data/peaks_{rbp}.npz", allow_pickle=True)
-    obs, lam, att, x = Z["obs"][i], Z["lam_mine"][i], Z["att"][i], np.arange(-50, 51)
+    obs, lam, att, x = Z["obs"][i], Z["lam_mixing"][i], Z["att"][i], np.arange(-50, 51)
     a1, a2, a3 = add(x0 + 9.5, y0 + 19.8, 38, 4.0), add(x0 + 9.5, y0 + 14.9, 38, 4.0), add(x0 + 9.5, y0 + 4.0, 38, 9.6)
     for a, v, c, s in ((a1, obs, OBS, "Obs"), (a2, lam, MIXING, "Pred")):
         top = nice(max(obs.max(), lam.max()))
@@ -419,8 +419,8 @@ def example(fig, add, x0, y0, rbp):            # one cell per protein (layout of
         sp.set_visible(True); sp.set_color("#9aa0bd"); sp.set_linewidth(0.4)
     xa = (lo - 50.5) if left else (hi - 49.5)
     a3.annotate("", (xa, 0.40 * v), ((0.37 if left else 0.63), 0.62), xycoords="data", textcoords="axes fraction", arrowprops=dict(arrowstyle="-", lw=0.4, color="#9aa0bd", shrinkA=0, shrinkB=0))
-    mine, known, m, cid = motif_pair(rbp, "mine", int(r.cluster))
-    for yy, M, lab in ((14.7, mine, f"Model, $\\mathit{{n}}$ = {int(m.seqlets):,}"), (4.0, known, f"CisBP-RNA {cid.split('_')[0]}")):
+    learned, known, m, cid = motif_pair(rbp, "mixing", int(r.cluster))
+    for yy, M, lab in ((14.7, learned, f"Model, $\\mathit{{n}}$ = {int(m.seqlets):,}"), (4.0, known, f"CisBP-RNA {cid.split('_')[0]}")):
         q = add(x0 + 51.5, y0 + yy, 15.5, 5.2)
         logo(q, M); q.set_xlim(-0.6, len(M) - 0.4); q.set_ylim(0, 2); q.set_xticks([]); q.set_yticks([0, 2]); q.tick_params(labelsize=5, length=1.2, pad=1)
         q.spines.bottom.set_visible(False); q.axhline(0, color=INK, lw=0.4)
@@ -438,7 +438,7 @@ def fig22a(part):                             # twelve proteins on three figures
     save(fig, f"fig22{'abc'[part]}_attributions_{part + 1}")
 
 
-def cisbp(model="mine"):                      # the own-motif check of README 7.6, one row per protein
+def cisbp(model="mixing"):                      # the own-motif check of README 7.6, one row per protein
     S = pd.read_csv(f"{C.RESULTS}/cisbp_check/summary.tsv", sep="\t")
     return S[S.model == model].set_index("rbp")
 
@@ -449,9 +449,9 @@ def fig22d():                                 # per protein: its own CisBP-RNA m
     for k, rbp in enumerate(ORDER):
         col, row = divmod(k, 6)
         x0, y0 = 16.5 + col * 69.5, 49.6 - row * 8.9
-        mine, known, m, cid = motif_pair(rbp, "mine")
-        n = max(len(mine), 12)
-        for xx, M in ((0, known), (21.3, mine)):
+        learned, known, m, cid = motif_pair(rbp, "mixing")
+        n = max(len(learned), 12)
+        for xx, M in ((0, known), (21.3, learned)):
             q = add(x0 + xx, y0, 19.3, 6.4)
             logo(q, M); q.set_xlim(-0.6 - (n - len(M)) / 2, len(M) - 0.4 + (n - len(M)) / 2); q.set_ylim(0, 2); q.set_xticks([]); q.set_yticks([0, 2] if xx == 0 else []); q.tick_params(labelsize=5, length=1.2, pad=1)
             q.spines.bottom.set_visible(False); q.axhline(0, color=INK, lw=0.4)
@@ -468,14 +468,14 @@ def fig22d():                                 # per protein: its own CisBP-RNA m
 
 def fig22e():                                 # one row per protein: peaks, and the share of seqlets on the own motif
     S = {m: cisbp(m) for m in C.MODELS}
-    J = {r: json.load(open(f"{C.result_dir(r, CELL, 'mine')}/motifs/summary.json"))["by_region"] for r in RBPS}
+    J = {r: json.load(open(f"{C.result_dir(r, CELL, 'mixing')}/motifs/summary.json"))["by_region"] for r in RBPS}
     rb = sorted(RBPS, key=lambda r: -(J[r]["intron"]["peaks"] + J[r]["exon"]["peaks"]))
     yy = np.arange(len(rb))
     fig, add = canvas(58)
     a, b = add(21, 11, 50, 39), add(80, 11, 50, 39)
     a.set_xscale("log"); a.set_xlim(8, 2e4); b.set_xlim(-4, 104)
     dots(a, [J[r]["intron"]["peaks"] for r in rb], yy - 0.16, "#0a6b50", label="intron"); dots(a, [J[r]["exon"]["peaks"] for r in rb], yy + 0.16, "#d9730d", label="exon")
-    for m, dy in (("direct", -0.16), ("mine", 0.16)):
+    for m, dy in (("direct", -0.16), ("mixing", 0.16)):
         dots(b, 100 * S[m].own_share_of_raising[rb].to_numpy(), yy + dy, COL[m], label=NAME[m])
     for ax, s in ((a, "a"), (b, "b")):
         ax.hlines(yy, *ax.get_xlim(), color="#e4e4e2", lw=0.5, zorder=0); ax.set_ylim(len(rb) - 0.4, -0.6)
@@ -488,7 +488,7 @@ def fig22e():                                 # one row per protein: peaks, and 
 
 # ---------- 21 correlation of profiles ----------
 def fig21b():                                 # one point per protein: model against replicates (as RBPNet fig. 2b, box plots in the margins)
-    Pm = {r: metrics(r, "mine")[0]["profile"] for r in RBPS}
+    Pm = {r: metrics(r, "mixing")[0]["profile"] for r in RBPS}
     g = lambda key: np.array([Pm[r][key] for r in RBPS])
     fig, add = canvas(62)
     P = [("a", "300-nt windows at peaks", g("window_pcc_replicates"), g("window_pcc"), (0.1, 0.32), (0.1, 0.7), [0.1, 0.2, 0.3], [0.2, 0.4, 0.6]),
@@ -512,7 +512,7 @@ def fig21c():                                 # per protein: distribution of the
     a = add(14, 15.5, 123, 35)
     for i, rbp in enumerate(RBPS):
         w = Wd[Wd.rbp == rbp]
-        for j, (v, c) in enumerate(((w.pcc[w.model == "direct"], DIRECT), (w.pcc[w.model == "mine"], MIXING), (w.replicates[w.model == "mine"], REP))):
+        for j, (v, c) in enumerate(((w.pcc[w.model == "direct"], DIRECT), (w.pcc[w.model == "mixing"], MIXING), (w.replicates[w.model == "mixing"], REP))):
             a.boxplot([v.dropna().to_numpy()], positions=[i + (j - 1) * 0.26], widths=0.21, showfliers=False, patch_artist=True, whis=(5, 95),
                       boxprops=dict(facecolor=matplotlib.colors.to_rgba(c, 0.2), edgecolor=c, linewidth=0.7), medianprops=dict(color=c, linewidth=1.3),
                       whiskerprops=dict(color=c, linewidth=0.6), capprops=dict(linewidth=0))
@@ -521,16 +521,16 @@ def fig21c():                                 # per protein: distribution of the
     a.set_ylim(-0.2, 1.0); a.set_yticks([0, 0.5, 1.0], ["0", "0.5", "1"]); a.set_ylabel("PCC per 300-nt window")
     a.legend([plt.Rectangle((0, 0), 1, 1, fc=matplotlib.colors.to_rgba(c, 0.2), ec=c, lw=0.7) for c in (DIRECT, MIXING, REP)], ["Direct", "Mixing", "Replicate 1 against 2"],
              loc="lower left", bbox_to_anchor=(0, 1.02), ncol=3, handlelength=1.1, handleheight=0.8)
-    n = Wd[Wd.model == "mine"].groupby("rbp").size()
+    n = Wd[Wd.model == "mixing"].groupby("rbp").size()
     for i, rbp in enumerate(RBPS):
         a.text(i, -0.19, f"{n[rbp] / 1e3:.0f}k", ha="center", va="bottom", fontsize=5.5, color=INK2)
     a.text(-0.66, -0.19, "$\\mathit{n}$", ha="right", va="bottom", fontsize=5.5, color=INK2)
     save(fig, "fig21c_profile_pcc_distributions")
 
 
-FIGS = {"20a": lambda: totals_grid("direct", "fig20a_totals_direct", "a"), "20b": lambda: totals_grid("mine", "fig20b_totals_mixing", "b"), "20c": fig20c,
-        "23": fig23, "24a": lambda: totals_grid("mine", "fig24a_transfer_totals", "a", cell="K562", src="transfer_from_HepG2",
-                                                 rbps=sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/K562/mine/transfer_from_HepG2_metrics.json"))),
+FIGS = {"20a": lambda: totals_grid("direct", "fig20a_totals_direct", "a"), "20b": lambda: totals_grid("mixing", "fig20b_totals_mixing", "b"), "20c": fig20c,
+        "23": fig23, "24a": lambda: totals_grid("mixing", "fig24a_transfer_totals", "a", cell="K562", src="transfer_from_HepG2",
+                                                 rbps=sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/K562/mixing/transfer_from_HepG2_metrics.json"))),
         "24a2": lambda: totals_grid("direct", "fig24a2_transfer_totals_direct", "a", cell="K562", src="transfer_from_HepG2",
                                                   rbps=sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/K562/direct/transfer_from_HepG2_metrics.json"))),
         "24b": fig24b, "24c": fig24c, "21a": fig21a, "22a": lambda: fig22a(0), "22b": lambda: fig22a(1), "22c": lambda: fig22a(2), "22d": fig22d, "22e": fig22e, "21b": fig21b, "21c": fig21c}

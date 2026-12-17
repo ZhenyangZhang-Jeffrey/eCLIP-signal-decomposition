@@ -1,5 +1,5 @@
-=== 2026-12-09 10:55:45 scripts/evaluate.py --model mine
-RBFOX2 K562, model mine (3 seeds, trained on HepG2, s and beta of K562), test genes
+=== 2026-12-09 10:55:45 scripts/evaluate.py --model mixing
+RBFOX2 K562, model mixing (3 seeds, trained on HepG2, s and beta of K562), test genes
 
                                        model  replicates
 total: Spearman                        0.858       0.984
@@ -9,9 +9,9 @@ profile: window PCC                    0.240       0.137
 profile: per-gene PCC, 100 nt          0.430       0.536
 
 genes for totals 2,908; windows 76,415; genes for the per-gene PCC 1,857
--> results/RBFOX2/K562/mine/transfer_from_HepG2_metrics.txt
-=== 2026-12-09 10:56:40 scripts/evaluate.py --model mine --keep-s-beta
-RBFOX2 K562, model mine (3 seeds, trained on HepG2, s and beta of HepG2), test genes
+-> results/RBFOX2/K562/mixing/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 10:56:40 scripts/evaluate.py --model mixing --keep-s-beta
+RBFOX2 K562, model mixing (3 seeds, trained on HepG2, s and beta of HepG2), test genes
 
                                        model  replicates
 total: Spearman                        0.866       0.984
@@ -21,7 +21,7 @@ profile: window PCC                    0.235       0.137
 profile: per-gene PCC, 100 nt          0.390       0.536
 
 genes for totals 2,908; windows 76,415; genes for the per-gene PCC 1,857
--> results/RBFOX2/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
+-> results/RBFOX2/K562/mixing/transfer_from_HepG2_keep_s_beta_metrics.txt
 === 2026-12-09 10:57:34 scripts/evaluate.py --model direct
 RBFOX2 K562, model direct (3 seeds, trained on HepG2), test genes
 
@@ -34,11 +34,11 @@ profile: per-gene PCC, 100 nt          0.383       0.536
 
 genes for totals 2,908; windows 76,415; genes for the per-gene PCC 1,857
 -> results/RBFOX2/K562/direct/transfer_from_HepG2_metrics.txt
-=== 2026-12-09 10:58:28 scripts/ci_ce.py --model mine
+=== 2026-12-09 10:58:28 scripts/ci_ce.py --model mixing
 {
  "rbp": "RBFOX2",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "K562",
  "seeds": 3,
@@ -70,12 +70,12 @@ genes for totals 2,908; windows 76,415; genes for the per-gene PCC 1,857
   "gain_over_constant": 0.005283585101259203
  }
 }
--> results/RBFOX2/K562/mine/transfer_from_HepG2_ci_ce.json
-=== 2026-12-09 11:01:28 scripts/ci_ce.py --model mine --keep-s-beta
+-> results/RBFOX2/K562/mixing/transfer_from_HepG2_ci_ce.json
+=== 2026-12-09 11:01:28 scripts/ci_ce.py --model mixing --keep-s-beta
 {
  "rbp": "RBFOX2",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "HepG2",
  "seeds": 3,
@@ -107,7 +107,7 @@ genes for totals 2,908; windows 76,415; genes for the per-gene PCC 1,857
   "gain_over_constant": -0.0600357452791761
  }
 }
--> results/RBFOX2/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
+-> results/RBFOX2/K562/mixing/transfer_from_HepG2_keep_s_beta_ci_ce.json
 === 2026-12-09 11:04:28 scripts/ci_ce.py --model direct
 {
  "rbp": "RBFOX2",

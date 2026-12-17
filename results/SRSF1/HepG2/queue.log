@@ -10,9 +10,9 @@ SRSF1 / HepG2: everything is in place
 [labels] rep1 508,241  rep2 355,387  SMInput 92,154  (39s)
 [mixing] s = 1.31 (log s = 0.2732), beta = 0.4612, 13,035 junctions, label_delta = +0.002 +0.136 +0.104 -0.205 -0.846  (1s)
 [dataset] genes 13,484 (n_xl >= 100: 9,389), 635.0 Mb, crosslinks 7,435,910, label reads 216,948  (49s)
-=== 2026-12-03 20:17:19 SRSF1: train mine seeds 0
-=== 2026-12-03 21:12:59 SRSF1: scripts/evaluate.py --rbp SRSF1 --cell HepG2 --model mine
-SRSF1 HepG2, model mine (1 seed), test genes
+=== 2026-12-03 20:17:19 SRSF1: train mixing seeds 0
+=== 2026-12-03 21:12:59 SRSF1: scripts/evaluate.py --rbp SRSF1 --cell HepG2 --model mixing
+SRSF1 HepG2, model mixing (1 seed), test genes
 
                                        model  replicates
 total: Spearman                        0.913       0.958
@@ -22,12 +22,12 @@ profile: window PCC                    0.433       0.172
 profile: per-gene PCC, 100 nt          0.854       0.772
 
 genes for totals 2,706; windows 57,511; genes for the per-gene PCC 1,774
--> results/SRSF1/HepG2/mine/metrics.txt
-=== 2026-12-03 21:13:29 SRSF1: scripts/ci_ce.py --rbp SRSF1 --cell HepG2 --model mine
+-> results/SRSF1/HepG2/mixing/metrics.txt
+=== 2026-12-03 21:13:29 SRSF1: scripts/ci_ce.py --rbp SRSF1 --cell HepG2 --model mixing
 {
  "rbp": "SRSF1",
  "cell": "HepG2",
- "model": "mine",
+ "model": "mixing",
  "seeds": 1,
  "crosslinks": 6842746.0,
  "pre_share": 0.6733249799909024,
@@ -57,19 +57,19 @@ genes for totals 2,706; windows 57,511; genes for the per-gene PCC 1,774
   "gain_over_constant": 0.037980318909820676
  }
 }
--> results/SRSF1/HepG2/mine/ci_ce.json
-=== 2026-12-03 21:14:37 SRSF1: scripts/motifs.py --rbp SRSF1 --cell HepG2 --model mine
+-> results/SRSF1/HepG2/mixing/ci_ce.json
+=== 2026-12-03 21:14:37 SRSF1: scripts/motifs.py --rbp SRSF1 --cell HepG2 --model mixing
 [peaks] 259 reproducible intronic peaks in 95 test genes  (6 s)
   100/259 peaks  TISM 0 s  ISM 2 s
   200/259 peaks  TISM 1 s  ISM 4 s
 [attributions] 259 peaks, 1 seeds; TISM 1 s, ISM 6 s; largest crop error 1.9e-06  (9 s)
 94 extracted pwms from attributions of shape (259, 1, 101)
-Saved pwms to results/SRSF1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/SRSF1/HepG2/mixing/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-results/SRSF1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/SRSF1/HepG2/mixing/motifs/clusters_cldcomplete0.05corpva.txt
 94 form 9 clusters
 9
-Saved PWM File as : results/SRSF1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/SRSF1/HepG2/mixing/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 1
 3 3
 4 1
@@ -79,7 +79,7 @@ Saved PWM File as : results/SRSF1/HepG2/mine/motifs/clusters_cldcomplete0.05corp
 34 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 9
-Saved PWM File as : results/SRSF1/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/SRSF1/HepG2/mixing/motifs/clusters_pfm.meme
 [matches] 9 cluster motifs against 624 CisBP-RNA motifs  (3 s)
 {
  "peaks": 259,
@@ -109,8 +109,8 @@ Saved PWM File as : results/SRSF1/HepG2/mine/motifs/clusters_pfm.meme
   "median_proteins_significant_by_tomtom": 0.0
  }
 }
--> results/SRSF1/HepG2/mine/motifs/
-=== 2026-12-03 21:15:02 SRSF1 mine: done
+-> results/SRSF1/HepG2/mixing/motifs/
+=== 2026-12-03 21:15:02 SRSF1 mixing: done
 === 2026-12-04 06:04:00 SRSF1: download and prep
 SRSF1 / HepG2: everything is in place
 [transcripts] exists, skipped

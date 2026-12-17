@@ -10,7 +10,7 @@ PTBP1 / HepG2: everything is in place
 [labels] rep1 215,303  rep2 156,105  SMInput 169,051  (48s)
 [mixing] s = 2.1 (log s = 0.7417), beta = 0.4429, 20,448 junctions, label_delta = -0.190 +0.076 +0.104 -0.065 -0.668  (1s)
 [dataset] genes 13,484 (n_xl >= 100: 8,753), 635.0 Mb, crosslinks 8,634,322, label reads 76,238  (49s)
-=== 2026-12-03 14:25:11 PTBP1: train mine seeds 0
+=== 2026-12-03 14:25:11 PTBP1: train mixing seeds 0
 === 2026-12-03 15:37:07 PTBP1: download and prep
 PTBP1 / HepG2: everything is in place
 [transcripts] exists, skipped
@@ -23,9 +23,9 @@ PTBP1 / HepG2: everything is in place
 [labels] exists, skipped
 [mixing] exists, skipped
 [dataset] exists, skipped
-=== 2026-12-03 17:19:38 PTBP1: train mine seeds 0
-=== 2026-12-03 18:16:19 PTBP1: scripts/evaluate.py --rbp PTBP1 --cell HepG2 --model mine
-PTBP1 HepG2, model mine (1 seed), test genes
+=== 2026-12-03 17:19:38 PTBP1: train mixing seeds 0
+=== 2026-12-03 18:16:19 PTBP1: scripts/evaluate.py --rbp PTBP1 --cell HepG2 --model mixing
+PTBP1 HepG2, model mixing (1 seed), test genes
 
                                        model  replicates
 total: Spearman                        0.918       0.980
@@ -35,12 +35,12 @@ profile: window PCC                    0.420       0.166
 profile: per-gene PCC, 100 nt          0.760       0.629
 
 genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
--> results/PTBP1/HepG2/mine/metrics.txt
-=== 2026-12-03 18:16:48 PTBP1: scripts/ci_ce.py --rbp PTBP1 --cell HepG2 --model mine
+-> results/PTBP1/HepG2/mixing/metrics.txt
+=== 2026-12-03 18:16:48 PTBP1: scripts/ci_ce.py --rbp PTBP1 --cell HepG2 --model mixing
 {
  "rbp": "PTBP1",
  "cell": "HepG2",
- "model": "mine",
+ "model": "mixing",
  "seeds": 1,
  "crosslinks": 7664269.0,
  "pre_share": 0.8429976927258549,
@@ -70,8 +70,8 @@ genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
   "gain_over_constant": 0.029794526051905024
  }
 }
--> results/PTBP1/HepG2/mine/ci_ce.json
-=== 2026-12-03 18:17:57 PTBP1: scripts/motifs.py --rbp PTBP1 --cell HepG2 --model mine
+-> results/PTBP1/HepG2/mixing/ci_ce.json
+=== 2026-12-03 18:17:57 PTBP1: scripts/motifs.py --rbp PTBP1 --cell HepG2 --model mixing
 [peaks] 1,412 reproducible intronic peaks in 302 test genes  (6 s)
   100/1,412 peaks  TISM 0 s  ISM 2 s
   200/1,412 peaks  TISM 1 s  ISM 4 s
@@ -89,12 +89,12 @@ genes for totals 2,706; windows 51,434; genes for the per-gene PCC 1,675
   1,400/1,412 peaks  TISM 3 s  ISM 31 s
 [attributions] 1,412 peaks, 1 seeds; TISM 3 s, ISM 31 s; largest crop error 2.9e-06  (42 s)
 641 extracted pwms from attributions of shape (1412, 1, 101)
-Saved pwms to results/PTBP1/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/PTBP1/HepG2/mixing/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/PTBP1/HepG2/mixing/motifs/clusters_cldcomplete0.05corpva.txt
 641 form 13 clusters
 13
-Saved PWM File as : results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/PTBP1/HepG2/mixing/motifs/clusters_cldcomplete0.05corpvapfms.meme
 1 1
 2 1
 3 1
@@ -109,7 +109,7 @@ Saved PWM File as : results/PTBP1/HepG2/mine/motifs/clusters_cldcomplete0.05corp
 210 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 13
-Saved PWM File as : results/PTBP1/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/PTBP1/HepG2/mixing/motifs/clusters_pfm.meme
 [matches] 13 cluster motifs against 624 CisBP-RNA motifs  (6 s)
 {
  "peaks": 1412,
@@ -139,8 +139,8 @@ Saved PWM File as : results/PTBP1/HepG2/mine/motifs/clusters_pfm.meme
   "median_proteins_significant_by_tomtom": 2.0
  }
 }
--> results/PTBP1/HepG2/mine/motifs/
-=== 2026-12-03 18:18:58 PTBP1 mine: done
+-> results/PTBP1/HepG2/mixing/motifs/
+=== 2026-12-03 18:18:58 PTBP1 mixing: done
 === 2026-12-04 03:13:43 PTBP1: download and prep
 PTBP1 / HepG2: everything is in place
 [transcripts] exists, skipped

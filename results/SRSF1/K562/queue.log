@@ -70,8 +70,8 @@ genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703
  }
 }
 -> results/SRSF1/K562/direct/transfer_from_HepG2_ci_ce.json
-=== 2026-12-09 12:01:18 SRSF1: evaluate.py --model mine --keep-s-beta
-SRSF1 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+=== 2026-12-09 12:01:18 SRSF1: evaluate.py --model mixing --keep-s-beta
+SRSF1 K562, model mixing (1 seed, trained on HepG2, s and beta of HepG2), test genes
 
                                        model  replicates
 total: Spearman                        0.898       0.965
@@ -81,12 +81,12 @@ profile: window PCC                    0.312       0.149
 profile: per-gene PCC, 100 nt          0.728       0.637
 
 genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703
--> results/SRSF1/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
-=== 2026-12-09 12:01:47 SRSF1: ci_ce.py --model mine --keep-s-beta
+-> results/SRSF1/K562/mixing/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 12:01:47 SRSF1: ci_ce.py --model mixing --keep-s-beta
 {
  "rbp": "SRSF1",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "HepG2",
  "seeds": 1,
@@ -118,9 +118,9 @@ genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703
   "gain_over_constant": 0.028951770120894227
  }
 }
--> results/SRSF1/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
-=== 2026-12-09 12:02:57 SRSF1: evaluate.py --model mine 
-SRSF1 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+-> results/SRSF1/K562/mixing/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 12:02:57 SRSF1: evaluate.py --model mixing 
+SRSF1 K562, model mixing (1 seed, trained on HepG2, s and beta of K562), test genes
 
                                        model  replicates
 total: Spearman                        0.896       0.965
@@ -130,12 +130,12 @@ profile: window PCC                    0.313       0.149
 profile: per-gene PCC, 100 nt          0.731       0.637
 
 genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703
--> results/SRSF1/K562/mine/transfer_from_HepG2_metrics.txt
-=== 2026-12-09 12:03:26 SRSF1: ci_ce.py --model mine 
+-> results/SRSF1/K562/mixing/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 12:03:26 SRSF1: ci_ce.py --model mixing 
 {
  "rbp": "SRSF1",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "K562",
  "seeds": 1,
@@ -167,7 +167,7 @@ genes for totals 2,908; windows 41,656; genes for the per-gene PCC 1,703
   "gain_over_constant": 0.021510869211226136
  }
 }
--> results/SRSF1/K562/mine/transfer_from_HepG2_ci_ce.json
+-> results/SRSF1/K562/mixing/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 12:04:36 SRSF1: reference
 {
  "rbp": "SRSF1",

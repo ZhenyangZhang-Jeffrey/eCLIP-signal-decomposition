@@ -4,7 +4,7 @@
 #   T2 exon positions further than R from a junction get identical scores in both branches (no cross-position operation in the trunk)
 #   T3 padding and other genes in the batch do not change a gene's output
 #   T4 shares sum to 1 within every segment; q = 1 in introns; whole-gene shares and loss equal the hand computation
-#   T5 scaling a gene's lambda leaves the loss unchanged (mine); direct: each profile sums to 1, the weighted sum is the predicted total
+#   T5 scaling a gene's lambda leaves the loss unchanged (mixing); direct: each profile sums to 1, the weighted sum is the predicted total
 #   T6 the junction-read loss equals the hand computation; held-out genes carry no labels
 #   T7 total regression: features equal the hand computation; ensemble = mean of the members' predicted totals
 # Usage: python scripts/tests/test_model.py
@@ -57,13 +57,13 @@ def main():
     assert np.array_equal(it["seq_pre"][it["mat_index"]], it["seq_mat"]), "the coordinate map of the mature sequence is inconsistent"
     assert np.isclose(it["c_obs"].sum(), z["xl_cnt"].sum()) and it["c_obs"][len(z["seq_pre"]) - 1 - z["xl_pos"][0]] > 0
     print("  T1 strand and coordinate map: ok")
-    mine, sup = Mo.build("mine", dict(MIX)).eval(), Mo.build("direct", dict(MIX)).eval()
+    mix, sup = Mo.build("mixing", dict(MIX)).eval(), Mo.build("direct", dict(MIX)).eval()
     with torch.no_grad():
-        for m in (mine, sup):
+        for m in (mix, sup):
             m.level_delta.normal_(0, 0.2); m.exon_log_gain.fill_(-0.1)
     b = D.collate([ds[k] for k in range(3)], pad=R)
     with torch.no_grad():
-        o, os_ = mine(b), sup(b)
+        o, os_ = mix(b), sup(b)
     # T2
     far = b["valid"] & b["is_exon"] & (b["d_junc"] > R)
     assert far.any() and float((o["logf_pre"] - o["logf_mat"]).abs()[far].max()) < 1e-4, "the two branches differ away from junctions"
@@ -72,7 +72,7 @@ def main():
     print(f"  T2 branches identical beyond R: max diff {float((o['logf_pre'] - o['logf_mat']).abs()[far].max()):.1e}")
     # T3
     with torch.no_grad():
-        one, wide = mine(D.collate([ds[0]], pad=R)), mine(D.collate([ds[0]], pad=R + 700))
+        one, wide = mix(D.collate([ds[0]], pad=R)), mix(D.collate([ds[0]], pad=R + 700))
     L0 = ds[0]["L"]
     d1 = float((one["log_lam"][0, :L0] - o["log_lam"][0, :L0]).abs().max()); d2 = float((one["log_lam"][0, :L0] - wide["log_lam"][0, :L0]).abs().max())
     assert d1 < 1e-4 and d2 < 1e-4, (d1, d2)
@@ -83,7 +83,7 @@ def main():
         s = torch.zeros(3, b["n_seg"]).scatter_add(1, b["seg"], p)
         assert torch.allclose(s[s > 0], torch.ones(()), atol=1e-4)
         assert torch.allclose(out["q"][b["valid"] & ~b["is_exon"]], torch.ones(()), atol=1e-6)
-    t = mine.loss_terms(b, o)
+    t = mix.loss_terms(b, o)
     for j in range(3):
         v = b["valid"][j]; ll = o["log_lam"][j][v].double(); c = b["c_obs"][j][v].double()
         hand = float(-(c * (ll - torch.logsumexp(ll, 0))).sum())
@@ -91,7 +91,7 @@ def main():
     print("  T4 normalisation, q, whole-gene loss: ok")
     # T5
     with torch.no_grad():
-        m2 = Mo.build("mine", dict(MIX, log2_s=0.748)).eval(); m2.load_state_dict(mine.state_dict()); m2.level_delta += 1.7   # the same shift of log lambda everywhere
+        m2 = Mo.build("mixing", dict(MIX, log2_s=0.748)).eval(); m2.load_state_dict(mix.state_dict()); m2.level_delta += 1.7   # the same shift of log lambda everywhere
         t2 = m2.loss_terms(b, m2(b))
     assert torch.allclose(t["count"] + t["seg_total"], t2["count"] + t2["seg_total"], rtol=1e-4), "the loss changed after scaling lambda"
     lam = torch.where(b["valid"], (os_["log_lam"].double() - os_["log_total"].double()[:, None]).exp(), torch.zeros((), dtype=torch.double))
@@ -115,10 +115,10 @@ def main():
     print("  T6 label loss; hold-out: ok")
     # T7
     with torch.no_grad():
-        mine.total_coef.copy_(torch.tensor([1.5, 0.5, 0.3, -0.2, -0.3], dtype=torch.float64)); mine.total_bias.fill_(-5.8)
-        o = mine(b)
-        m3 = Mo.build("mine", dict(MIX)).eval(); m3.load_state_dict(mine.state_dict()); m3.total_bias.fill_(-5.0)
-        ens = Mo.ensemble_forward([mine, m3], b)
+        mix.total_coef.copy_(torch.tensor([1.5, 0.5, 0.3, -0.2, -0.3], dtype=torch.float64)); mix.total_bias.fill_(-5.8)
+        o = mix(b)
+        m3 = Mo.build("mixing", dict(MIX)).eval(); m3.load_state_dict(mix.state_dict()); m3.total_bias.fill_(-5.0)
+        ens = Mo.ensemble_forward([mix, m3], b)
     for j in range(3):
         v, ex = b["valid"][j], b["is_exon"][j]
         f = [float(torch.logsumexp(o["log_lam"][j][v].double(), 0)), np.log(float(b["tpm"][j, 1]) + 0.03), np.log(float(b["tpm"][j, 0]) + 0.03),

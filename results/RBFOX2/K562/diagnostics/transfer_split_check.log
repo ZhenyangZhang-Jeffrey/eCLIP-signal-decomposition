@@ -1,8 +1,8 @@
-validate (HepG2 on HepG2, mine): pooled ratio 37.747936 / 37.747936 | median ratio 29.008274 / 29.008274 | split model 0.325764 / 0.325764 gain 0.069662 / 0.069662 (this script / ci_ce.json)
+validate (HepG2 on HepG2, mixing): pooled ratio 37.747936 / 37.747936 | median ratio 29.008274 / 29.008274 | split model 0.325764 / 0.325764 gain 0.069662 / 0.069662 (this script / ci_ce.json)
 {
  "trained_on": "HepG2",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "s_beta_from": "source",
  "s": 1.6494670972201628,
  "beta": 0.395,
@@ -38,7 +38,7 @@ validate (HepG2 on HepG2, mine): pooled ratio 37.747936 / 37.747936 | median rat
 {
  "trained_on": "HepG2",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "s_beta_from": "target",
  "s": 1.110338833628639,
  "beta": 0.485,

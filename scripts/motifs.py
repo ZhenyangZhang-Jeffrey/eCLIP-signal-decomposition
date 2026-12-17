@@ -11,7 +11,7 @@
 #                   and by memelite's tomtom; a match has to be significant in both (BH q <= 0.1), DRG's ranking decides
 # Output: results/<RBP>/<cell>/<model>/motifs/: peaks.tsv, attributions.npz (tism, ism), seqlets.*, clusters.*,
 #         clusters_pfm.meme, matches.tsv (one row per cluster; effect > 0 raises the predicted signal), summary.json, motifs.png
-# Usage: python scripts/motifs.py --rbp RBFOX2 --cell HepG2 --model mine [--device cuda] [--limit N] [--overwrite]
+# Usage: python scripts/motifs.py --rbp RBFOX2 --cell HepG2 --model mixing [--device cuda] [--limit N] [--overwrite]
 import argparse, json, math, os, re, subprocess, sys, time
 
 import numpy as np

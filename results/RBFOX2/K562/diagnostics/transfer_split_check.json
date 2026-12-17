@@ -1,8 +1,8 @@
 {
- "mine:source": {
+ "mixing:source": {
   "trained_on": "HepG2",
   "cell": "K562",
-  "model": "mine",
+  "model": "mixing",
   "s_beta_from": "source",
   "s": 1.6494670972201628,
   "beta": 0.395,
@@ -35,10 +35,10 @@
    }
   }
  },
- "mine:target": {
+ "mixing:target": {
   "trained_on": "HepG2",
   "cell": "K562",
-  "model": "mine",
+  "model": "mixing",
   "s_beta_from": "target",
   "s": 1.110338833628639,
   "beta": 0.485,

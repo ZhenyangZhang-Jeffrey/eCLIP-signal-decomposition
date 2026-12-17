@@ -10,9 +10,9 @@ HNRNPK / HepG2: everything is in place
 [labels] rep1 43,609  rep2 50,380  SMInput 81,665  (26s)
 [mixing] s = 1.37 (log s = 0.3157), beta = 0.3893, 13,700 junctions, label_delta = +0.198 +0.152 -0.020 -0.322 -0.771  (1s)
 [dataset] genes 13,484 (n_xl >= 100: 7,264), 635.0 Mb, crosslinks 5,240,923, label reads 8,030  (47s)
-=== 2026-12-03 23:17:42 HNRNPK: train mine seeds 0
-=== 2026-12-04 00:09:21 HNRNPK: scripts/evaluate.py --rbp HNRNPK --cell HepG2 --model mine
-HNRNPK HepG2, model mine (1 seed), test genes
+=== 2026-12-03 23:17:42 HNRNPK: train mixing seeds 0
+=== 2026-12-04 00:09:21 HNRNPK: scripts/evaluate.py --rbp HNRNPK --cell HepG2 --model mixing
+HNRNPK HepG2, model mixing (1 seed), test genes
 
                                        model  replicates
 total: Spearman                        0.909       0.990
@@ -22,12 +22,12 @@ profile: window PCC                    0.446       0.180
 profile: per-gene PCC, 100 nt          0.763       0.636
 
 genes for totals 2,706; windows 32,416; genes for the per-gene PCC 1,385
--> results/HNRNPK/HepG2/mine/metrics.txt
-=== 2026-12-04 00:09:48 HNRNPK: scripts/ci_ce.py --rbp HNRNPK --cell HepG2 --model mine
+-> results/HNRNPK/HepG2/mixing/metrics.txt
+=== 2026-12-04 00:09:48 HNRNPK: scripts/ci_ce.py --rbp HNRNPK --cell HepG2 --model mixing
 {
  "rbp": "HNRNPK",
  "cell": "HepG2",
- "model": "mine",
+ "model": "mixing",
  "seeds": 1,
  "crosslinks": 4818625.0,
  "pre_share": 0.9087173714846117,
@@ -57,8 +57,8 @@ genes for totals 2,706; windows 32,416; genes for the per-gene PCC 1,385
   "gain_over_constant": 0.07944964991181103
  }
 }
--> results/HNRNPK/HepG2/mine/ci_ce.json
-=== 2026-12-04 00:10:55 HNRNPK: scripts/motifs.py --rbp HNRNPK --cell HepG2 --model mine
+-> results/HNRNPK/HepG2/mixing/ci_ce.json
+=== 2026-12-04 00:10:55 HNRNPK: scripts/motifs.py --rbp HNRNPK --cell HepG2 --model mixing
 [peaks] 897 reproducible intronic peaks in 187 test genes  (5 s)
   100/897 peaks  TISM 0 s  ISM 2 s
   200/897 peaks  TISM 1 s  ISM 4 s
@@ -70,12 +70,12 @@ genes for totals 2,706; windows 32,416; genes for the per-gene PCC 1,385
   800/897 peaks  TISM 2 s  ISM 18 s
 [attributions] 897 peaks, 1 seeds; TISM 2 s, ISM 20 s; largest crop error 1.9e-06  (26 s)
 360 extracted pwms from attributions of shape (897, 1, 101)
-Saved pwms to results/HNRNPK/HepG2/mine/motifs/attributionstism_globalmotifs1.96_1_4.npz
+Saved pwms to results/HNRNPK/HepG2/mixing/motifs/attributionstism_globalmotifs1.96_1_4.npz
 [seqlets] DRG run_extract_motifs_from_attributionmaps.py  (2 s)
-results/HNRNPK/HepG2/mine/motifs/clusters_cldcomplete0.05corpva.txt
+results/HNRNPK/HepG2/mixing/motifs/clusters_cldcomplete0.05corpva.txt
 360 form 13 clusters
 13
-Saved PWM File as : results/HNRNPK/HepG2/mine/motifs/clusters_cldcomplete0.05corpvapfms.meme
+Saved PWM File as : results/HNRNPK/HepG2/mixing/motifs/clusters_cldcomplete0.05corpvapfms.meme
 3 1
 6 1
 7 1
@@ -89,7 +89,7 @@ Saved PWM File as : results/HNRNPK/HepG2/mine/motifs/clusters_cldcomplete0.05cor
 69 1
 [clusters] DRG compute_pwm_correlation_cluster_and_combine.py  (2 s)
 13
-Saved PWM File as : results/HNRNPK/HepG2/mine/motifs/clusters_pfm.meme
+Saved PWM File as : results/HNRNPK/HepG2/mixing/motifs/clusters_pfm.meme
 [matches] 13 cluster motifs against 624 CisBP-RNA motifs  (4 s)
 {
  "peaks": 897,
@@ -119,8 +119,8 @@ Saved PWM File as : results/HNRNPK/HepG2/mine/motifs/clusters_pfm.meme
   "median_proteins_significant_by_tomtom": 6.0
  }
 }
--> results/HNRNPK/HepG2/mine/motifs/
-=== 2026-12-04 00:11:37 HNRNPK mine: done
+-> results/HNRNPK/HepG2/mixing/motifs/
+=== 2026-12-04 00:11:37 HNRNPK mixing: done
 === 2026-12-04 08:56:37 HNRNPK: download and prep
 HNRNPK / HepG2: everything is in place
 [transcripts] exists, skipped

@@ -70,8 +70,8 @@ genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
  }
 }
 -> results/U2AF2/K562/direct/transfer_from_HepG2_ci_ce.json
-=== 2026-12-09 11:37:21 U2AF2: evaluate.py --model mine --keep-s-beta
-U2AF2 K562, model mine (1 seed, trained on HepG2, s and beta of HepG2), test genes
+=== 2026-12-09 11:37:21 U2AF2: evaluate.py --model mixing --keep-s-beta
+U2AF2 K562, model mixing (1 seed, trained on HepG2, s and beta of HepG2), test genes
 
                                        model  replicates
 total: Spearman                        0.886       0.970
@@ -81,12 +81,12 @@ profile: window PCC                    0.529       0.315
 profile: per-gene PCC, 100 nt          0.719       0.772
 
 genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
--> results/U2AF2/K562/mine/transfer_from_HepG2_keep_s_beta_metrics.txt
-=== 2026-12-09 11:37:51 U2AF2: ci_ce.py --model mine --keep-s-beta
+-> results/U2AF2/K562/mixing/transfer_from_HepG2_keep_s_beta_metrics.txt
+=== 2026-12-09 11:37:51 U2AF2: ci_ce.py --model mixing --keep-s-beta
 {
  "rbp": "U2AF2",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "HepG2",
  "seeds": 1,
@@ -118,9 +118,9 @@ genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
   "gain_over_constant": -0.02847259544681857
  }
 }
--> results/U2AF2/K562/mine/transfer_from_HepG2_keep_s_beta_ci_ce.json
-=== 2026-12-09 11:39:01 U2AF2: evaluate.py --model mine 
-U2AF2 K562, model mine (1 seed, trained on HepG2, s and beta of K562), test genes
+-> results/U2AF2/K562/mixing/transfer_from_HepG2_keep_s_beta_ci_ce.json
+=== 2026-12-09 11:39:01 U2AF2: evaluate.py --model mixing 
+U2AF2 K562, model mixing (1 seed, trained on HepG2, s and beta of K562), test genes
 
                                        model  replicates
 total: Spearman                        0.895       0.970
@@ -130,12 +130,12 @@ profile: window PCC                    0.529       0.315
 profile: per-gene PCC, 100 nt          0.722       0.772
 
 genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
--> results/U2AF2/K562/mine/transfer_from_HepG2_metrics.txt
-=== 2026-12-09 11:39:32 U2AF2: ci_ce.py --model mine 
+-> results/U2AF2/K562/mixing/transfer_from_HepG2_metrics.txt
+=== 2026-12-09 11:39:32 U2AF2: ci_ce.py --model mixing 
 {
  "rbp": "U2AF2",
  "cell": "K562",
- "model": "mine",
+ "model": "mixing",
  "trained_on": "HepG2",
  "mixing_from": "K562",
  "seeds": 1,
@@ -167,7 +167,7 @@ genes for totals 2,908; windows 62,911; genes for the per-gene PCC 1,687
   "gain_over_constant": -0.0028520258588334846
  }
 }
--> results/U2AF2/K562/mine/transfer_from_HepG2_ci_ce.json
+-> results/U2AF2/K562/mixing/transfer_from_HepG2_ci_ce.json
 === 2026-12-09 11:40:42 U2AF2: reference
 {
  "rbp": "U2AF2",
