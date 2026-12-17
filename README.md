@@ -99,7 +99,6 @@ results/slides/                  the figures shown below (PDF and PNG) and their
 raw/  processed/  external/      not in the repository: input data, intermediate data, two lab packages (section 3)
 CURRENT_MODEL.md                 step-by-step explanation of the mixing model (in Chinese)
 SUPERVISOR_SKETCH_VS_CURRENT.md  detailed comparison of the two models (in Chinese)
-archive_2026-11/                 code and results from before the rewrite of 2026-12-02
 ```
 
 ## 3. Setup
