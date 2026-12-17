@@ -22,7 +22,7 @@ def _get(self, k):
 D.GeneSet.__getitem__ = _get
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--model", default="mine"); ap.add_argument("--device", default="cuda"); ap.add_argument("--limit", type=int, default=0)
+ap.add_argument("--model", default="mixing"); ap.add_argument("--device", default="cuda"); ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--variants", default="pure,own_const,cov_matched,both")
 a = ap.parse_args()
 

@@ -6,7 +6,7 @@
 #   (b) the c_i and c_e derived from that split (same computation as ci_ce.py)?
 # What the choice of s / beta (training cell's or target cell's) does to the pre / mature split at the target cell's junction
 # reads and to c_i / c_e, for a model trained on one cell line and applied to another. Same formulas as scripts/ci_ce.py.
-# Usage: python transfer_split_check.py [--device cuda] [--limit N] [--runs validate,mine:source,mine:target,direct:source]
+# Usage: python transfer_split_check.py [--device cuda] [--limit N] [--runs validate,mixing:source,mixing:target,direct:source]
 import argparse, json, math, os, sys
 import numpy as np, pandas as pd, torch
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)).split("/results/")[0], "scripts"))
@@ -19,7 +19,7 @@ RBP = "RBFOX2"
 def run(src, cell, model, const, device, limit=0):
     models = D.load_models(RBP, src, model, device)
     mx = {"source": D.mixing(RBP, src), "target": D.mixing(RBP, cell)}
-    for m in models:                                   # s and beta of the chosen cell line (only "mine" has them)
+    for m in models:                                   # s and beta of the chosen cell line (only "mixing" has them)
         if hasattr(m, "log_s"):
             m.log_s.fill_(float(mx[const]["log2_s"]) * math.log(2.0)); m.beta.fill_(float(mx[const]["beta"]))
     T = D.gene_table(RBP, cell)
@@ -65,17 +65,17 @@ def run(src, cell, model, const, device, limit=0):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", default="cuda"); ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--runs", default="validate,mine:source,mine:target,direct:source")
+    ap.add_argument("--runs", default="validate,mixing:source,mixing:target,direct:source")
     a = ap.parse_args()
     res = {}
     for r in a.runs.split(","):
         if r == "validate":                            # self-check: the HepG2 model on HepG2 must reproduce ci_ce.json
-            out, _ = run("HepG2", "HepG2", "mine", "source", a.device, a.limit)
-            ref = json.load(open(f"{C.result_dir(RBP, 'HepG2', 'mine')}/ci_ce.json"))
-            mine = out["split_check"]["readout_offsets_source"]
-            print("validate (HepG2 on HepG2, mine): pooled ratio %.6f / %.6f | median ratio %.6f / %.6f | split model %.6f / %.6f gain %.6f / %.6f (this script / ci_ce.json)" % (
-                out["pooled"]["ratio"], ref["pooled"]["ratio"], out["median"]["ratio"], ref["median"]["ratio"], mine["model_pre_fraction"],
-                ref["split_check"]["model_pre_fraction"], mine["gain_over_constant"], ref["split_check"]["gain_over_constant"]), flush=True)
+            out, _ = run("HepG2", "HepG2", "mixing", "source", a.device, a.limit)
+            ref = json.load(open(f"{C.result_dir(RBP, 'HepG2', 'mixing')}/ci_ce.json"))
+            mix = out["split_check"]["readout_offsets_source"]
+            print("validate (HepG2 on HepG2, mixing): pooled ratio %.6f / %.6f | median ratio %.6f / %.6f | split model %.6f / %.6f gain %.6f / %.6f (this script / ci_ce.json)" % (
+                out["pooled"]["ratio"], ref["pooled"]["ratio"], out["median"]["ratio"], ref["median"]["ratio"], mix["model_pre_fraction"],
+                ref["split_check"]["model_pre_fraction"], mix["gain_over_constant"], ref["split_check"]["gain_over_constant"]), flush=True)
             continue
         model, const = r.split(":")
         out, G = run("HepG2", "K562", model, const, a.device, a.limit)
