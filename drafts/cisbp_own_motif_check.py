@@ -9,9 +9,9 @@
 #   summary.tsv          one row per protein x model: own_share_of_raising = share of the signal-raising seqlets in own_both
 #                        clusters; top_* = the largest raising cluster (most seqlets among the clusters with a mean effect > 0)
 # Usage: python drafts/cisbp_own_motif_check.py [--rbps RBFOX2,QKI] [--models mine,direct]
-import argparse, sys
+import argparse, os, sys
 import numpy as np, pandas as pd
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import config as C
 import motifs as Mo
 from drg_tools.io_utils import readin_motif_files

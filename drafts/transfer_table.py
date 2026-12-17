@@ -10,7 +10,7 @@
 import argparse, glob, json, os, sys
 import pandas as pd
 from scipy.stats import spearmanr
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import config as C, data as D
 
 ap = argparse.ArgumentParser(); ap.add_argument("--cell", default="K562"); ap.add_argument("--trained-on", default="HepG2")

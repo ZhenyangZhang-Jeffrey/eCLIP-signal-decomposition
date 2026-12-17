@@ -8,13 +8,13 @@
 # The predicted lambda is scaled to the gene's observed total, i.e. it is in crosslinks per nucleotide.
 # Output: results/slides/data/
 # Usage: python drafts/slide_figures_data.py [windows tracks peaks] [--gene ENSG00000148248.13]
-import argparse, glob, sys
+import argparse, glob, os, sys
 
 import numpy as np
 import pandas as pd
 import torch
 
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import config as C
 import data as D
 import evaluate as E

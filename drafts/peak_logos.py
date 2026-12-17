@@ -10,7 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import logomaker, matplotlib.pyplot as plt
 
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import config as C
 
 ap = argparse.ArgumentParser()

@@ -4,7 +4,7 @@
 import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROJ = "/home/fgsasse_lrs_3/data/eclip_encode"
+PROJ = os.path.dirname(HERE)       # the repository root: data in raw/ and processed/, output in results/
 RAW = f"{PROJ}/raw"
 DATA = f"{PROJ}/processed"
 RESULTS = f"{PROJ}/results"           # results: results/<RBP>/<cell>/<model>/

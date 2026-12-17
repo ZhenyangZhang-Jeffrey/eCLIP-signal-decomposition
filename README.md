@@ -1,525 +1,463 @@
-# eCLIP 分解模型:代码和结果说明
+# eCLIP signal decomposition: pre-mRNA versus mature mRNA
 
-更新日期 2026-12-13(12-11 加了幻灯片用的图 results/slides/,12-13 去掉了这些图里的图注、重排了点的名字;第 7.5、7.6 节是 12-04、12-09 加的;第 7.4 节 12-09 从 RBFOX2 一个蛋白扩到 9 个)。2026-12-02 代码整体重写过一次,只保留导师任务清单上的三块工作。公式写成纯文本。
+eCLIP maps where an RNA-binding protein (RBP) touches RNA: every read marks a crosslink site. At an exon position the
+crosslinked RNA can be an unspliced pre-mRNA or a spliced mature mRNA, and the read itself usually does not say which.
 
-## 1. 这套代码做什么
+This repository trains sequence models that, for one RBP in one cell line,
 
-给一个蛋白(现在是 RBFOX2)在一种细胞(现在是 HepG2)里的 eCLIP 数据训练模型。模型读基因的序列和这种细胞的 RNA-seq,
-预测这个蛋白的交联(eCLIP 的读数)落在哪里、有多少,并把每个位置的交联拆成"来自前体 RNA"和"来自成熟 mRNA"两部分。
+1. predict the **profile** of crosslinks along every gene (single-nucleotide resolution),
+2. predict the **total** number of crosslinks per gene, and
+3. **split** the signal at every position into a pre-mRNA part and a mature-mRNA part,
 
-| 任务清单上的事 | 怎么做 | 脚本 |
-|---|---|---|
-| 总数的相关性 | 预测每个基因的交联总数,和实测的比 | `evaluate.py` |
-| 单个形状的相关性 | 预测交联在基因内部怎么分布,和实测的比 | `evaluate.py` |
-| 找峰 → 归因 → 和 CisBP-RNA 的 motif 比 | 第 6 节 | `motifs.py` |
-| 换别的蛋白重复一遍;比较 c_i 和 c_e | 每个"蛋白 × 细胞系"各自准备数据、训练;c_i、c_e 的汇总表和散点图 | `ci_ce.py` |
-| 换细胞系 | 用 HepG2 上训练好的模型,换成 K562 的 RNA-seq 输入(s、β 用 K562 自己的),在 K562 的 eCLIP 上评估 | `evaluate.py --trained-on` |
+from the gene sequence and the RNA-seq of that cell line. Two models share one convolutional network and differ only in
+how the two RNA species are combined: the **mixing model** (`--model mine`) and the **direct model** (`--model direct`).
+Both were trained for 12 RBPs in HepG2 and applied, without retraining, to K562 for the 9 RBPs that have a K562 eCLIP.
 
-## 2. 东西放在哪
+**Main results** (test genes, never seen in training; details in [section 6](#6-results))
+
+| | Mixing model | Direct model | Reference: replicate 1 against replicate 2 |
+|---|---|---|---|
+| Profile, PCC in 300-nt windows at peaks | 0.38 – 0.62 | 0.38 – 0.62 | 0.14 – 0.28 |
+| Gene totals, Spearman | 0.88 – 0.95 | 0.74 – 0.91 | 0.96 – 0.99 |
+| Gene totals, genes within 2-fold | 65 – 78% | 42 – 68% | 87 – 99% |
+| Split at junction reads, better than a constant | 10 of 12 proteins | 0 of 12 proteins | |
+| Known motif of the protein recovered | 5 fully, 4 partly, 3 not | same verdicts | |
+
+Ranges are over the 12 proteins. Last updated 2026-12-17.
+
+## Contents
+
+1. [Models](#1-models)
+2. [Repository layout](#2-repository-layout)
+3. [Setup](#3-setup)
+4. [Running the pipeline](#4-running-the-pipeline)
+5. [Outputs and metrics](#5-outputs-and-metrics)
+6. [Results](#6-results)
+7. [Caveats](#7-caveats)
+8. [Data and software](#8-data-and-software)
+
+## 1. Models
+
+One network (the trunk) scores every position twice: on the gene sequence, as it is in the pre-mRNA, and on the spliced
+sequence, as it is in the mature mRNA. `f = exp(network output)`.
 
 ```
-scripts/                           代码(第 3 节)
-raw/                               原始数据:ENCODE 的 BAM、基因组、基因注释、CisBP-RNA 的 motif(来源记录见 raw/README.md)
-processed/rnaseq/<细胞系>/         只和细胞系有关的中间数据(由 RNA-seq 和注释算出来)
-processed/eclip/<蛋白>/<细胞系>/   一个"蛋白 × 细胞系"的中间数据和打包好的数据集
-results/<蛋白>/<细胞系>/<模型>/    结果。模型 = mine(我的)或 direct(导师的)
-results/ci_ce_scatter/             不同蛋白的 c_i、c_e 汇总表和散点图
-results/cisbp_check/               motif 和 CisBP-RNA 里已知序列的逐个对照:表和并排的字母图(第 7.6 节)
-results/transfer_K562/             HepG2 上训练的模型换到 K562:9 个蛋白 × 三种设置的总表(第 7.4 节)
-results/slides/                    幻灯片 Results 部分的 15 张图,按小标题编号 fig20 – fig24(PDF 和 PNG,140 mm 宽),data/ 里是画图用到的数据;
-                                   画图程序是草稿 drafts/slide_figures.py,要跑模型的数据提取是 drafts/slide_figures_data.py
-drafts/                            还没并入正式流程的草稿程序(画图、核对)
-external/                          实验室的 DRG、TISM 两个代码仓库(motif 那一步要用)
-CURRENT_MODEL.md                   模型从头讲一遍(给没有生物背景的读者)
-SUPERVISOR_SKETCH_VS_CURRENT.md    导师的结构和我的结构的详细对比
-old_code_20261202.tar.gz           重写之前的全部旧代码和文档的备份(不含数据和模型权重)
+trunk (shared)
+  f_pre(x) = CNN(gene sequence, RNA-seq track)        every position x of the gene
+  f_mat(x) = CNN(spliced sequence, RNA-seq track)     exon positions only
+
+mixing model (--model mine)
+  lam_pre(x) = s * w(x)^beta * f_pre(x) * exp(delta)
+  lam_mat(x) = (1 - w(x))^beta * f_mat(x) * exp(delta)
+  profile     p(x) = [lam_pre(x) + lam_mat(x)] / sum over the gene
+  pre share   q(x) = lam_pre(x) / [lam_pre(x) + lam_mat(x)]
+  gene total  fitted after training:
+              log N = a0 + a . [log sum(lam), log exon TPM, log intron TPM, log L_e, log L_i]
+
+direct model (--model direct)
+  p_i(x) = softmax of the pre-mRNA scores over the gene        (sums to 1)
+  p_e(x) = softmax of the mature scores over the exons         (sums to 1)
+  A_i = c_i * intron TPM * (L_i + L_e) + b
+  A_e = c_e * exon TPM * L_e + b
+  prediction(x) = A_i * p_i(x) + A_e * p_e(x)     gene total = A_i + A_e     q(x) = A_i * p_i(x) / prediction(x)
 ```
 
-## 3. 代码(`scripts/`)
+- `w(x)`: the unspliced fraction seen in RNA-seq, i.e. the read density of the intron divided by that of its two flanking
+  exons (clipped to 0.002 – 0.98). Exon positions take the `w` of the intron at the nearer junction.
+- `s`, `beta`: two fixed numbers per protein and cell line. They convert the unspliced fraction of the RNA-seq library into
+  the one of the eCLIP library and are measured on the size-matched input control (SMInput), from reads that span a
+  splice junction: `logit(pre-mRNA fraction) = log s + beta * logit(w)`. RBFOX2 in HepG2: s = 1.65, beta = 0.395
+  (12 proteins: s 0.95 – 2.10, beta 0.38 – 0.50).
+- `delta`: 16 learned level offsets (intron or exon, times 8 bins of the distance to the nearest junction). A learned
+  exon gain scales the network output at exon positions in both branches.
+- `c_i`, `c_e`, `b`: the three learned constants of the direct model. `L_i`, `L_e`: usable intron and exon positions.
+- Loss, both models: multinomial likelihood of the crosslinks over the positions of a gene, plus a binomial likelihood of
+  the junction reads (pre-mRNA or mature) under `q`. The direct model adds the squared error of the log gene total.
+- Trunk: one convolution (kernel 19), two convolutions (kernel 7) and seven dilated convolutions (kernel 7, dilation
+  1 – 64), 64 channels, residual, 0.27 M parameters, receptive field ±396 nt. It contains no operation across distant
+  positions, so far from a junction the two branches give exactly the same score.
 
-| 文件 | 作用 |
-|---|---|
-| `config.py` | 所有路径。`encode_files.json` 记着每个细胞系、每个"蛋白 × 细胞系"用哪些 ENCODE 文件 |
-| `download.py` | 从 ENCODE 下载缺的文件,核对 md5,并登记到 `encode_files.json` |
-| `prep.py` | 数据准备:BAM → 每个基因一个 `.npz` |
-| `data.py` | 读数据、划分训练 / 验证 / 测试基因、读训练好的模型(其他脚本共用) |
-| `model.py` | 两个模型:`Mine`(我的)和 `Direct`(导师的),共用同一个卷积主干 |
-| `train.py` | 训练 |
-| `evaluate.py` | 评估:总数的相关性、形状的相关性;也做跨细胞系的评估 |
-| `ci_ce.py` | c_i、c_e;加 `--scatter` 画所有蛋白的散点图 |
-| `motifs.py` | 峰 → 归因 → motif → 和 CisBP-RNA 比较 |
-| `tests/test_model.py` | 模型的 7 项自检(不需要数据,一分钟内跑完) |
+The difference that matters: in the direct model the pre-mRNA share of a whole gene is `A_i / (A_i + A_e)`, fixed by TPM,
+length and three constants. In the mixing model the two branches are not normalised separately, so the sequence also
+decides how much of a gene's signal each species gets.
 
-## 4. 怎么跑
+## 2. Repository layout
 
-都在项目根目录下运行,`PY=/home/fgsasse_lrs_3/miniforge3/envs/gens2f/bin/python`。每一步的产物已经存在就会跳过。
+```
+scripts/                         the pipeline (section 4)
+  config.py                      all paths, relative to the repository root
+  encode_files.json              ENCODE accessions of every file used (extended by download.py)
+  download.py  prep.py  train.py  evaluate.py  ci_ce.py  motifs.py
+  data.py  model.py              shared: gene table and split, datasets, the two models
+  tests/test_model.py            seven invariants of the model code (no data needed)
+drafts/                          figures and checks that are not part of the pipeline
+results/<RBP>/<cell>/<model>/    metrics, per-gene tables, motifs, trained weights (seed*/best.pt)
+results/ci_ce_scatter/           c_i and c_e of all proteins
+results/cisbp_check/             cluster motifs against each protein's own CisBP-RNA motif
+results/transfer_K562/           HepG2 models applied to K562, one row per protein and setting
+results/slides/                  the figures shown below (PDF and PNG) and their data
+raw/  processed/  external/      not in the repository: input data, intermediate data, two lab packages (section 3)
+CURRENT_MODEL.md                 step-by-step explanation of the mixing model (in Chinese)
+SUPERVISOR_SKETCH_VS_CURRENT.md  detailed comparison of the two models (in Chinese)
+archive_2026-11/                 code and results from before the rewrite of 2026-12-02
+```
+
+## 3. Setup
+
+**Hardware.** Everything here ran on one Linux machine with a 16 GB GPU (NVIDIA RTX 5080). Training needs that much:
+the longest gene (1.5 Mb) takes about 12 GB. Disk: ENCODE BAM files take 11 GB (HepG2 RNA-seq), 35 GB (K562 RNA-seq) and
+2 – 3 GB per protein and cell line; the processed data of all 21 protein × cell-line pairs take 34 GB.
+
+**Environment.** Python 3.12 with PyTorch. The exact environment used for the results is recorded in
+`gens2f_env_export.yaml` and `gens2f_requirements.txt` (PyTorch 2.11.0 with CUDA 12.8, numpy 2.5, pandas 3.0, pysam 0.23).
+A fresh environment needs:
 
 ```bash
-# 0. 下载(第 7 节用到的蛋白都已经下好;新蛋白才需要)。一个蛋白在这种细胞里有不止一个 eCLIP 实验时,加 --experiment ENCSR... 指定用哪个
-#    ENCODE 上 HepG2 / K562 有哪些蛋白、文件齐不齐、本地已经有什么:raw/encode/eclip_inventory.tsv(2026-12-03 查的)
-$PY scripts/download.py --rbp HNRNPC --cell HepG2
+conda create -n eclip python=3.12 && conda activate eclip
+pip install torch --index-url https://download.pytorch.org/whl/cu128    # choose the build for your CUDA version
+pip install numpy pandas pyarrow scipy statsmodels scikit-learn joblib pysam matplotlib logomaker memelite
 
-# 1. 数据准备(细胞系一层约 15-25 分钟,只需做一次;蛋白一层约 2 分钟)
-$PY scripts/prep.py --rbp RBFOX2 --cell HepG2
-
-# 2. 训练:--model mine 或 direct;每个种子约 50 分钟(一块 16 GB 显卡),几个种子在评估时自动取集成
-$PY scripts/train.py --rbp RBFOX2 --cell HepG2 --model mine --seeds 0 1 2
-
-# 3. 评估、c_i / c_e、motif
-$PY scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mine
-$PY scripts/ci_ce.py    --rbp RBFOX2 --cell HepG2 --model mine
-$PY scripts/motifs.py   --rbp RBFOX2 --cell HepG2 --model mine
-
-# 4. 跨细胞系:HepG2 上训练的模型,在 K562 上评估(先对 K562 做第 1 步)。三种设置(第 7.4 节):
-$PY scripts/evaluate.py --rbp RBFOX2 --cell K562 --model direct --trained-on HepG2                # 导师的模型:只换 RNA-seq
-$PY scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine   --trained-on HepG2 --keep-s-beta  # 我的模型:只换 RNA-seq,s、β 沿用 HepG2 的
-$PY scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine   --trained-on HepG2                # 我的模型:换 RNA-seq,s、β 也用 K562 自己的
-#    拆分的核对和 c_i / c_e:把 evaluate.py 换成 ci_ce.py,其余参数相同
-#    参照(直接拿 HepG2 的实测当预测)和所有蛋白的总表,两个草稿程序:
-$PY drafts/transfer_reference.py --rbp RBFOX2 --cell K562 --trained-on HepG2
-$PY drafts/transfer_table.py --cell K562 --trained-on HepG2                                       # -> results/transfer_K562/summary.tsv
-
-# 5. 所有蛋白的 c_i 对 c_e 散点图
-$PY scripts/ci_ce.py --scatter
+# two lab packages, needed by motifs.py only; DRG must be an editable install (its scripts/ folder is called directly)
+git clone https://github.com/sasselab/DRG.git  external/DRG  && pip install -e external/DRG     # used at commit d917eb0
+git clone https://github.com/LXsasse/TISM.git  external/TISM && pip install -e external/TISM    # used at commit 21d3a57
 ```
 
-换一个蛋白:第 0 步到第 3 步把 `--rbp` 换掉即可,结果自动放进 `results/<蛋白>/<细胞系>/`。
+**Reference data.** Put these under `raw/reference/` (paths are set in `scripts/config.py`):
 
-## 5. 两个模型
+| File | What |
+|---|---|
+| `GRCh38.genome.fa` (+ `.fai`) | GRCh38 genome with UCSC names (`chr1` … `chr22`, `chrX`, `chrY`) |
+| `gencode.v29.annotation.gtf.gz` | GENCODE release 29, the annotation of the ENCODE alignments |
+| `cisbp_rna/` | CisBP-RNA build 2.00, human: `RBP_Information_all_motifs.txt`, `pwms_all_motifs/*.txt`, and a `source.json` with a `"version"` entry. Needed by `motifs.py` only |
 
-两个模型用同一个卷积网络(主干)给每个位置打分:读整个基因的序列得到 f_pre(这个位置在前体 RNA 上时蛋白有多爱结合),
-读外显子拼起来的序列得到 f_mat(在成熟 mRNA 上时)。区别只在怎么把两种分子合起来。
+The ENCODE files themselves (eCLIP and RNA-seq alignments) are fetched by `download.py`.
 
-```
-我的模型 (mine)
-  λ_pre(x) = s × w(x)^β × f_pre(x) × e^δ          所有位置
-  λ_mat(x) = (1 − w(x))^β × f_mat(x) × e^δ        只在外显子位置
-  份额      p(x) = [λ_pre(x) + λ_mat(x)] ÷ 全基因之和
-  前体比例  q(x) = λ_pre(x) ÷ [λ_pre(x) + λ_mat(x)]
-  总数      训练完以后另外拟合:log N = 截距 + 系数 × [log Σλ, log 外显子 TPM, log 内含子 TPM, log 外显子长度, log 内含子长度]
+**Check the installation** (no data needed, under a minute):
 
-导师的模型 (direct)
-  p_i(x) = softmax(前体的得分)     在整个基因上,和为 1
-  p_e(x) = softmax(成熟的得分)     在外显子上,和为 1
-  A_i = c_i × 内含子 TPM × (L_i + L_e) + b
-  A_e = c_e × 外显子 TPM × L_e + b
-  预测交联数(x) = A_i × p_i(x) + A_e × p_e(x),总数 = A_i + A_e,和形状一起训练
+```bash
+python scripts/tests/test_model.py        # prints T1 ... T7 and ALL PASS
 ```
 
-- w(x):x 所在内含子的 RNA-seq 读段密度 ÷ 两侧外显子的密度,即这个内含子还没被剪掉的比例。
-- s、β:两个固定的数,从输入对照(SMInput)里跨过接缝的读段量出来,把"RNA-seq 里前体占多少"换算成"eCLIP 文库里前体占多少"。
-  每个"蛋白 × 细胞系"在数据准备时各量一次,存在 `mixing.json`。RBFOX2 / HepG2:s = 1.65,β = 0.395;RBFOX2 / K562:s = 1.11,β = 0.485。
-  它们是"这份 RNA-seq 对这份 eCLIP 文库"的换算,不随模型走:模型用到另一个细胞系时,用那个细胞系自己的 s、β(第 7.4 节)。
-- δ:16 个学出来的水平校正(外显子 / 内含子 × 离接缝的 8 档距离)。
-- c_i、c_e、b:导师模型里学出来的三个常数。L_i、L_e:可用的内含子、外显子长度。
-- 两个模型的训练目标里都有:交联在基因内部的分布(多项分布)、跨接缝读段给出的前体比例。导师的模型多一项总数(log 的均方误差)。
+## 4. Running the pipeline
 
-更完整的讲解在 `CURRENT_MODEL.md`。
+All commands run from the repository root. Every step skips work whose output already exists.
 
-## 6. 每一步输出什么
+| Step | Command | Time | Writes |
+|---|---|---|---|
+| 0 Download | `python scripts/download.py --cell HepG2`<br>`python scripts/download.py --rbp RBFOX2 --cell HepG2` | network | `raw/encode/` |
+| 1 Prepare data | `python scripts/prep.py --rbp RBFOX2 --cell HepG2` | 15 – 25 min once per cell line, then about 2 min per protein | `processed/` |
+| 2 Train | `python scripts/train.py --rbp RBFOX2 --cell HepG2 --model mine --seeds 0 1 2` | 50 – 60 min per seed | `results/RBFOX2/HepG2/mine/seed*/` |
+| 3 Evaluate | `python scripts/evaluate.py --rbp RBFOX2 --cell HepG2 --model mine` | minutes | `metrics.txt`, `metrics.json`, `genes.parquet` |
+| 4 c_i and c_e | `python scripts/ci_ce.py --rbp RBFOX2 --cell HepG2 --model mine` | minutes | `ci_ce.json`, `ci_ce_genes.parquet` |
+| 5 Motifs | `python scripts/motifs.py --rbp RBFOX2 --cell HepG2 --model mine` | 5 – 10 min | `motifs/` |
+
+A complete run for one protein, both models:
+
+```bash
+RBP=RBFOX2; CELL=HepG2
+python scripts/download.py --cell $CELL                     # RNA-seq: two BAM files and two RSEM tables
+python scripts/download.py --rbp $RBP --cell $CELL          # eCLIP: two replicates and the input control
+python scripts/prep.py     --rbp $RBP --cell $CELL          # BAM -> one .npz per gene; also measures s and beta
+for MODEL in mine direct; do
+  python scripts/train.py    --rbp $RBP --cell $CELL --model $MODEL --seeds 0 1 2
+  python scripts/evaluate.py --rbp $RBP --cell $CELL --model $MODEL
+  python scripts/ci_ce.py    --rbp $RBP --cell $CELL --model $MODEL
+  python scripts/motifs.py   --rbp $RBP --cell $CELL --model $MODEL
+done
+```
+
+- **Another protein or cell line**: change `--rbp` and `--cell`; results go to `results/<RBP>/<cell>/`. `download.py` looks
+  the eCLIP experiment up on ENCODE. When a protein has several experiments in a cell line, name one with
+  `--experiment ENCSR...` (used here: `ENCSR268ETU` for HNRNPK and `ENCSR432XUP` for SRSF1 in K562). A new cell line first
+  needs its total RNA-seq experiment in `scripts/encode_files.json`: `"<cell>": {"experiment": "ENCSR..."}` under `rnaseq`.
+- **Seeds**: every seed is one model; `evaluate.py`, `ci_ce.py` and `motifs.py` load every `seed*/best.pt` they find and use
+  the ensemble.
+- **Without training**: the trained weights of all 12 HepG2 proteins are in `results/`. After steps 0 and 1, steps 3 – 5
+  reproduce the numbers below without step 2. Running step 2 again overwrites the weights.
+- **Quick trial**: `train.py --limit 200 --epochs 2` and `motifs.py --limit 100` run on a subset.
+
+**Transfer to another cell line** (models trained on HepG2, evaluated on K562; run steps 0 and 1 for K562 first):
+
+```bash
+python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model direct --trained-on HepG2                 # direct model
+python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine   --trained-on HepG2 --keep-s-beta   # mixing, s and beta of HepG2
+python scripts/evaluate.py --rbp RBFOX2 --cell K562 --model mine   --trained-on HepG2                 # mixing, s and beta of K562
+# the same options work for ci_ce.py; then the references and the summary table:
+python drafts/transfer_reference.py --rbp RBFOX2 --cell K562 --trained-on HepG2
+python drafts/transfer_table.py --cell K562 --trained-on HepG2          # -> results/transfer_K562/summary.tsv
+```
+
+**Summaries and figures across proteins**:
+
+```bash
+python scripts/ci_ce.py --scatter                 # -> results/ci_ce_scatter/ci_ce.tsv and plots
+python drafts/cisbp_own_motif_check.py            # -> results/cisbp_check/ (own-motif table of section 6.3)
+python drafts/slide_figures_data.py               # model pass for the figures (GPU)
+python drafts/slide_figures.py                    # -> results/slides/fig*.pdf and .png
+```
+
+## 5. Outputs and metrics
 
 **`prep.py`**
 
-| 位置 | 内容 |
+| Folder | Content |
 |---|---|
-| `processed/rnaseq/<细胞系>/` | `transcripts`(每个基因 TPM 最高的转录本)、`genes` / `exons` / `introns`、`intron_w`(每个内含子的 w)、`coverage/`(逐位置 RNA-seq 深度)、`depth_per_tpm.json`、`unambiguous`(判断接缝读段用的注释) |
-| `processed/eclip/<蛋白>/<细胞系>/` | `crosslinks_{rep1,rep2,merged}`(交联位点)、`labels_{rep1,rep2,SMInput}`(跨接缝的读段)、`mixing.json`(s、β、检出校正)、`dataset/`(每个基因一个 `.npz`,加 `manifest` 和 `gene_level` 两张表) |
+| `processed/rnaseq/<cell>/` | the top-TPM transcript of every expressed gene, gene / exon / intron tables, `w` of every intron, per-position RNA-seq depth |
+| `processed/eclip/<RBP>/<cell>/` | crosslink sites (`rep1`, `rep2`, `merged`), junction reads (`rep1`, `rep2`, `SMInput`), `mixing.json` (s, beta), `dataset/` (one `.npz` per gene) |
 
-**`train.py`** → `results/<蛋白>/<细胞系>/<模型>/seed<k>/`:`best.pt`(最后一轮的权重)、`history.csv`(每一轮的损失)、`train.json`(设置、学到的常数)。不挑轮:固定训练 24 轮,保存最后一轮;`history.csv` 里内部验证基因上的三个损失只用来核对。2026-12-03 以前按"外显子里离接缝 108 nt 以内的位置的损失"挑轮,这条规则对主要结合内含子的蛋白(HNRNPC)会选到第 0 轮,所以取消;RBFOX2 的 6 个存档是按旧规则选出的第 22 或 23 轮(最后一轮是第 23 轮),和最后一轮几乎相同,没有重训。
+One transcript per gene is modelled (the one with the highest TPM). A crosslink site is the base 1 nt upstream of the 5′
+end of read 2, from uniquely mapped reads; the two replicates are summed.
 
-**`evaluate.py`** → `metrics.txt`(一张表)、`metrics.json`、`genes.parquet`(每个测试基因一行)。跨细胞系时文件名前加 `transfer_from_<细胞系>_`:权重来自训练的细胞系,我的模型的 s、β 默认换成目标细胞系自己的;加 `--keep-s-beta` 则沿用训练细胞系的(只换 RNA-seq),文件名前是 `transfer_from_<细胞系>_keep_s_beta_`。`ci_ce.py` 加同样的参数时也这样命名。
-全部在测试基因上算(训练时没见过的 20% 基因),每一项旁边给出"两个实验重复互相比"作参照:
+**`train.py`** → `seed<k>/best.pt` (weights after the last of 24 epochs; no epoch selection), `history.csv`, `train.json`
+(settings and learned constants). Genes are split by a hash of the gene name, so the split is the same for every protein:
+20% test, 16% inner validation (monitoring only), 64% training. Genes with at least 100 crosslinks train the profile.
 
-| 读数 | 含义 |
+**`evaluate.py`** — all on test genes, each with the same quantity between the two experimental replicates:
+
+| Metric | Definition |
 |---|---|
-| 总数:Spearman | 预测总数和实测总数的排序相关 |
-| 总数:Pearson (log) | 取对数后的线性相关 |
-| 总数:2 倍以内 | 预测和实测相差不到 2 倍的基因比例(只算实测不少于 20 个交联的基因) |
-| 形状:窗口 PCC | 交联富集的 300-nt 窗口里,预测形状和实测的相关系数,对窗口取平均 |
-| 形状:每个基因的 PCC | 整个基因按 100 nt 一格,预测和实测的相关系数,对基因取中位数 |
+| Total: Spearman, Pearson (log) | predicted against observed crosslinks per gene |
+| Total: within 2-fold | share of genes whose prediction is within a factor of 2 (genes with ≥ 20 observed crosslinks) |
+| Profile: window PCC | Pearson correlation of predicted and observed counts inside crosslink-enriched 300-nt windows (rule of RBPNet: 100-nt windows above the gene's rate, Poisson p < 0.01, ≥ 8 crosslinks, extended to 300 nt); mean over windows |
+| Profile: per-gene PCC | Pearson correlation over the 100-nt bins of a gene; median over genes with ≥ 50 crosslinks |
 
-**`ci_ce.py`** → `ci_ce.json`、`ci_ce_genes.parquet`。
-c_i = 每单位前体 RNA 上的交联数,c_e = 每单位成熟 mRNA 上的交联数:
+**`ci_ce.py`** — crosslinks per unit of pre-mRNA (`c_i`) and per unit of mature mRNA (`c_e`):
 
 ```
-N_pre = Σ 实测交联数(x) × q(x)          N_mat = Σ 实测交联数(x) × (1 − q(x))
-c_i = N_pre ÷ [内含子 TPM × (L_i + L_e)]   c_e = N_mat ÷ [外显子 TPM × L_e]
+N_pre = sum of observed crosslinks(x) * q(x)          N_mat = sum of observed crosslinks(x) * (1 - q(x))
+c_i = N_pre / [intron TPM * (L_i + L_e)]              c_e = N_mat / [exon TPM * L_e]
 ```
 
-两种汇总都给:`pooled`(分子、分母各自对所有基因求和再相除)和 `median`(每个基因各算一个,取中位数)。
-c_i、c_e 没有按文库大小归一,所以不同蛋白之间只有比值 c_i ÷ c_e 可以直接比。
-另外两项:`ip_vs_input`(不依赖模型:IP 的跨接缝读段里前体的比例,相对输入对照高多少倍)、`split_check`(测试基因的跨接缝读段上,模型的前体比例对实测)。
-`--scatter` 把所有蛋白收到一起 → `results/ci_ce_scatter/ci_ce.tsv` 和 `ci_ce_<模型>.png`。
+reported pooled over genes and as the median over genes. `split_check` tests `q` directly: on junction reads of test
+genes, each known to be pre-mRNA or mature, it gives the gain in log-likelihood per read over predicting one constant
+fraction for all reads. `ip_vs_input` is model-free: the odds ratio of pre-mRNA among junction reads, IP against input.
 
-**`motifs.py`** → `motifs/`:
+**`motifs.py`** → `motifs/`
 
-1. 峰:测试基因上两个重复都找得到的峰,内含子和外显子上的都取(10 nt 一格,每个重复都不少于 8 个交联且不低于背景密度的 10 倍)。内含子上的格子,背景 = 整个基因的平均密度;外显子上的格子,背景 = 这个基因所有外显子位置的平均密度(外显子的信号本来就高,拿整个基因比的话几乎每一格都算峰)。
-2. 归因:集成模型预测的"峰顶 ±10 nt 信号总量"的对数,对峰顶 ±50 nt 的每个碱基求归因。外显子里的碱基同时出现在前体和成熟两条序列里,换它的时候两条一起换。TISM 是主方法,ISM(真的逐个换碱基)做一遍核对。
-3. seqlet 和聚类:实验室 DRG 脚本的默认设置,不取反向互补(RNA 是单链)。
-4. 比较:每一类合成的 motif 和 CisBP-RNA 的人类 motif 逐个比,用两种算法(DRG 的和 memelite 的 tomtom);两种都显著(q ≤ 0.1)才算匹配。
+1. Peaks: 10-nt bins on test genes with ≥ 8 crosslinks and ≥ 10 times the background density in both replicates
+   (background: the whole gene for intron bins, the gene's exons for exon bins).
+2. Attributions: TISM for the log of the predicted signal within ±10 nt of the summit, for every base within ±50 nt;
+   exact in-silico mutagenesis (ISM) on the same peaks as a check.
+3. Seqlets and clusters: the scripts of the lab's DRG package with the settings of its example. A seqlet is a run of
+   ≥ 4 bases with |z| > 1.96 (gaps ≤ 1); seqlets are clustered by complete linkage on the p-value of their aligned
+   correlation (threshold 0.05), without reverse complement.
+4. Comparison: every cluster motif against all human CisBP-RNA motifs with two methods (DRG's and memelite's tomtom);
+   a match must be significant in both (q ≤ 0.1).
 
-主要文件:`matches.tsv`(每类 motif 一行:多少个 seqlet、出现在多少个峰里、共识序列、匹配到的蛋白;这个蛋白自己在显著匹配里就写它自己,`best` 一栏是数据库里最像的那个)、`summary.json`、`motifs.png`(最大的几类的字母图)、`peaks.tsv`(每个峰一行,`region` 一栏写它在内含子还是外显子上,`pre_share` 是模型认为这个峰的信号里前体占多少)。
+Files: `peaks.tsv`, `attributions.npz`, `seqlets.*`, `clusters.*`, `matches.tsv` (one row per cluster), `summary.json`,
+`motifs.png`.
 
-## 7. 结果
+## 6. Results
 
-7.1 – 7.3 是 RBFOX2,两个模型各三个种子的集成,2026-12-02 训练;7.4 是把 HepG2 上训练的模型换到 K562(9 个蛋白);7.5 是 12 个蛋白的汇总;7.6 是 motif 和 CisBP-RNA 上已知序列的逐个对照。7.1、7.3、7.4 在测试基因上算(训练时没见过);7.2 的 c_i、c_e 是对全部基因的汇总。
+HepG2, 12 proteins, both models. RBFOX2 is an ensemble of three seeds, the other proteins have one seed. "Replicates" is
+always replicate 1 against replicate 2 of the same eCLIP experiment.
 
-### 7.1 HepG2:总数和形状
+The figures below are a selection; `results/slides/` holds 16 figures as PDF and PNG, all covering the 12 proteins:
+gene totals per protein (`fig20a` direct, `fig20b` mixing) and their summary (`fig20c`); profiles (`fig21a` tracks,
+`fig21b` against replicates, `fig21c` distributions); peaks and motifs (`fig22a–c` attributions, `fig22d` motif
+comparison, `fig22e` summary); c_i and c_e (`fig23`); transfer to K562 (`fig24a` mixing and `fig24a2` direct totals per
+protein, `fig24b` totals summary, `fig24c` profiles summary).
 
-| 读数 | 我的模型 | 导师的模型 | 参照:两个重复互相比 |
-|---|---|---|---|
-| 总数:Spearman | 0.910 | 0.743 | 0.967 |
-| 总数:Pearson (log) | 0.909 | 0.773 | 0.964 |
-| 总数:2 倍以内的基因 | 69% | 42% | 90% |
-| 形状:窗口 PCC | 0.460 | 0.460 | 0.216 |
-| 形状:每个基因的 PCC(100 nt 一格) | 0.684 | 0.683 | 0.620 |
+### 6.1 Gene totals and profiles
 
-总数用全部 2,706 个测试基因;窗口 36,278 个;每个基因的 PCC 用 1,397 个基因。文件:`results/RBFOX2/HepG2/<模型>/metrics.txt`。
-
-- 形状:两个模型一样好。它们高于"两个重复互相比",是因为模型是和两个重复合并后的数据比,而重复之间是单个对单个、噪声更大;不能理解成模型超过了数据的上限。
-- 总数:我的模型明显更准,但离两个重复之间的一致程度还有距离。
-
-### 7.2 HepG2:c_i 和 c_e
-
-| | c_i | c_e | c_i ÷ c_e |
-|---|---|---|---|
-| 我的模型:所有基因合起来算 | 0.0270 | 0.000714 | 37.7 |
-| 我的模型:每个基因各算一个,取中位数 | 0.0217 | 0.000811 | 29.0 |
-| 导师的模型:所有基因合起来算 | 0.0283 | 0.000378 | 74.8 |
-| 导师的模型:每个基因各算一个,取中位数 | 0.0240 | 0.000355 | 68.6 |
-| 导师的模型自己训练出来的常数(b = 0.328) | 0.0199 | 0.000308 | 64.8 |
-
-中位数用 7,026 个基因;这一行的比值是"每个基因的 c_i ÷ c_e"的中位数,不是两个中位数相除。文件:`results/RBFOX2/HepG2/<模型>/ci_ce.json`。
-
-核对拆分:测试基因上 5,706 条跨接缝的读段,每条都知道它来自前体还是成熟 mRNA(实测前体占 0.288)。
-
-| | 模型给的前体比例 | 比"每条读段都猜同一个比例"好多少(nats / 读段) |
-|---|---|---|
-| 我的模型 | 0.326 | +0.070 |
-| 导师的模型 | 0.587 | −0.208 |
-
-- 两个模型的 c_i 差不多,差别在 c_e:导师的模型把外显子上更多的交联算给了前体,留给成熟 mRNA 的少,c_e 小一半,c_i ÷ c_e 大一倍。所以这个比值依赖模型怎么拆;我的模型的拆分和实测的读段一致,导师的模型比猜常数还差。
-- 全部 583 万个交联里,我的模型把 90.6% 算给前体,导师的模型 95.0%。
-- 不依赖模型的读数:IP 的跨接缝读段里前体占 31.5%(43,095 条),输入对照里占 23.4%(29,920 条);在同一个内含子上配对比较,比值比是 1.41(8,403 个内含子)。也就是 RBFOX2 比输入对照更偏向前体 RNA。
-- 散点图 `results/ci_ce_scatter/ci_ce_<模型>.png` 现在有 HepG2 的 12 个蛋白(RBFOX2 加上 2026-12-04 跑完的 11 个,各一个种子);每个蛋白的数字在同一文件夹的 `ci_ce.tsv` 里。
-
-### 7.3 HepG2:motif
-
-2,154 个峰,分布在 373 个测试基因上:内含子上 2,035 个,外显子上 119 个。
-
-| | 我的模型 | 导师的模型 |
-|---|---|---|
-| 提取出 seqlet 的峰 | 1,178 | 1,194 |
-| seqlet 总数 | 1,531 | 1,528 |
-| 聚成几类 | 21 | 20 |
-| 其中匹配到 RBFOX 家族的类 | 7(共 1,129 个 seqlet,74%) | 5(共 1,129 个 seqlet,74%) |
-| 最大的一类 | GCAUG:554 个 seqlet,出现在 530 个峰里;匹配 RBFOX2 自己的 motif(直接实验证据);数据库里最像的是同家族的 RBFOX1 | GCAUG:506 个 seqlet,出现在 484 个峰里;同左 |
-| 外显子峰:提取出 seqlet 的峰 / seqlet 数 / 其中属于 RBFOX 家族 | 73 / 94 / 79 | 71 / 92 / 78 |
-| TISM 和 ISM 的相关(所有位置 / 每个峰的中位数) | 0.78 / 0.85 | 0.79 / 0.86 |
-
-文件:`results/RBFOX2/HepG2/<模型>/motifs/matches.tsv`、`motifs.png`。
-
-- 两个模型的结论相同:峰里最主要的序列是 GCAUG,即 RBFOX 家族已知的 motif。外显子上的峰也一样,seqlet 大部分是 GCAUG。
-- 其余较大的类有两种:连续的 G(我的模型 208、68 个 seqlet;导师的模型 96、89、64 个),和富含 U、作用为负的类(有它时预测的信号变低;我的模型 61、26 个,导师的模型 72 个)。CisBP-RNA 里和它们最像的 motif 属于 RBM24、TIA1、FUBP3、SF3B4,但这种重复的序列和很多蛋白的 motif 都像,不能当作这些蛋白结合的证据。
-- 将近一半的峰(我的模型 976 个,导师的模型 960 个)没有提取出任何 seqlet。
-
-### 7.4 换到 K562(9 个蛋白,2026-12-09)
-
-HepG2 上训练的模型,不重新训练,直接用在 K562 上,在同一个蛋白的 K562 eCLIP 上评估。
-12 个蛋白里 9 个在 ENCODE 上有 K562 的 eCLIP;PCBP2、IGF2BP3、PABPN1 没有,做不了。
-模型就是 7.5 里的那些:RBFOX2 是三个种子的集成,其余 8 个蛋白各一个种子。表里蛋白的顺序和 7.5 相同。三种设置:
-
-| 设置 | 换成 K562 的 | 沿用 HepG2 的 |
-|---|---|---|
-| 导师的模型,只换 RNA-seq | RNA-seq(逐位置轨道、外显子 TPM、内含子 TPM) | 网络权重,c_i、c_e、b |
-| 我的模型,只换 RNA-seq | RNA-seq(逐位置轨道、每个内含子的 w、两个 TPM) | 网络权重,s、β,总数回归的系数 |
-| 我的模型,换 RNA-seq 并重算 s、β | 同上,再加从 K562 的输入对照量出的 s、β | 网络权重,总数回归的系数 |
-
-- 导师的模型没有 s、β,所以它只有"只换 RNA-seq"一种。
-- 重算 s、β 只用 K562 的输入对照(不用 IP,不训练);"只换 RNA-seq"则完全不需要 K562 的 eCLIP 数据。
-- 两种细胞的 eCLIP 测序深度不同,所以比较总数之前把预测整体乘了一个倍数(让预测和实测的中位数对齐),排序相关不受影响。
-- 两个参照:K562 的两个重复互相比;不用模型、直接拿 HepG2 的 eCLIP 实测当作 K562 的预测(`drafts/transfer_reference.py`,同样的基因、窗口和读数)。
-- HNRNPK、SRSF1 在 K562 各有两个 eCLIP 实验,用的是 ENCSR268ETU、ENCSR432XUP(和它们的 HepG2 实验同一批发布;另一个实验的输入对照有两个文件,现在的流程不支持),下载时用 `download.py --experiment` 指定。
-- 文件:每个"蛋白 × 设置"一行的总表 `results/transfer_K562/summary.tsv`(`drafts/transfer_table.py` 生成);单个蛋白的在 `results/<蛋白>/K562/<模型>/transfer_from_HepG2_metrics.txt`、`transfer_from_HepG2_ci_ce.json`(第二种设置的文件名里多一段 `keep_s_beta_`),参照在 `results/<蛋白>/K562/reference_HepG2_data.json`。
-  RBFOX2 的三种设置在 12 月 2 – 3 日用临时脚本做过一次,这次用正式脚本重跑,数字完全一致。
-
-**形状:窗口 PCC**(三种设置在同一个蛋白上最多相差 0.007,表里是"我的模型,换 RNA-seq 并重算 s、β")
-
-| 蛋白 | 窗口数 | 模型在 K562 | 参照:K562 两个重复互相比 | 参照:直接拿 HepG2 的实测当预测 | 同一个模型在 HepG2 | K562 ÷ HepG2:模型 | K562 ÷ HepG2:两个重复 |
-|---|---|---|---|---|---|---|---|
-| HNRNPL | 88,800 | 0.371 | 0.167 | 0.154 | 0.414 | 0.90 | 1.17 |
-| HNRNPC | 143,054 | 0.394 | 0.176 | 0.243 | 0.620 | 0.64 | 0.63 |
-| HNRNPK | 18,821 | 0.305 | 0.140 | 0.149 | 0.446 | 0.68 | 0.78 |
-| QKI | 9,166 | 0.303 | 0.139 | 0.206 | 0.458 | 0.66 | 0.78 |
-| U2AF2 | 62,911 | 0.529 | 0.315 | 0.305 | 0.509 | 1.04 | 1.32 |
-| RBFOX2 | 76,415 | 0.240 | 0.137 | 0.089 | 0.460 | 0.52 | 0.64 |
-| HNRNPA1 | 50,135 | 0.401 | 0.157 | 0.214 | 0.475 | 0.84 | 0.84 |
-| PTBP1 | 23,005 | 0.413 | 0.189 | 0.231 | 0.420 | 0.98 | 1.14 |
-| SRSF1 | 41,656 | 0.313 | 0.149 | 0.182 | 0.433 | 0.72 | 0.87 |
-
-- 9 个蛋白的窗口 PCC 是 0.24 – 0.53,每个蛋白都高于两个参照(K562 两个重复互相比 0.14 – 0.32,直接拿 HepG2 的实测当预测 0.09 – 0.31)。和 7.1 一样,高于"两个重复互相比"不表示超过了数据的上限。
-- 和同一个模型在 HepG2 上相比,保留了 52% – 104%:U2AF2、PTBP1、HNRNPL 基本不掉(104%、98%、90%),RBFOX2 掉得最多(52%)。
-- 掉多少,和 K562 那份数据本身的重复性一起变。最后两列是同一种比例:模型的窗口 PCC 在 K562 是 HepG2 的多少倍,两个重复之间的窗口 PCC 在 K562 是 HepG2 的多少倍;这两列在 9 个蛋白上的相关是 0.94。
-  K562 的数据和 HepG2 的一样整齐或更整齐的蛋白(U2AF2、PTBP1、HNRNPL),模型换过去几乎不掉;K562 的数据更乱的蛋白(RBFOX2、HNRNPC,两个重复之间只有 HepG2 的 0.63 – 0.64 倍),模型掉得也多。
-  所以只看 RBFOX2 时"换细胞系差很多"的印象,大半对应的是 RBFOX2 在 K562 的那份数据本身更难,不是模型换不过去。
-  粗略地扣掉数据的差别(倒数第二列 ÷ 最后一列),换细胞系本身让窗口 PCC 少了约 15%(9 个蛋白的中位数;范围 −2% 到 24%)。
-  这是 9 个点上的相关,不是证明;直接的回答需要在 K562 上也训练模型来对照,还没做。
-
-**形状:每个基因的 PCC**(100 nt 一格)
-
-| 蛋白 | 基因数 | 导师的模型,只换 RNA-seq | 我的模型,只换 RNA-seq | 我的模型,换 RNA-seq 并重算 s、β | 参照:K562 两个重复互相比 | 参照:直接拿 HepG2 的实测当预测 | 我的模型在 HepG2 |
-|---|---|---|---|---|---|---|---|
-| HNRNPL | 1,690 | 0.642 | 0.637 | 0.651 | 0.623 | 0.658 | 0.736 |
-| HNRNPC | 1,944 | 0.547 | 0.534 | 0.565 | 0.601 | 0.578 | 0.749 |
-| HNRNPK | 1,229 | 0.633 | 0.625 | 0.634 | 0.565 | 0.607 | 0.763 |
-| QKI | 911 | 0.504 | 0.500 | 0.512 | 0.358 | 0.528 | 0.672 |
-| U2AF2 | 1,687 | 0.721 | 0.719 | 0.722 | 0.772 | 0.759 | 0.733 |
-| RBFOX2 | 1,857 | 0.383 | 0.390 | 0.430 | 0.536 | 0.408 | 0.684 |
-| HNRNPA1 | 1,615 | 0.645 | 0.635 | 0.635 | 0.489 | 0.630 | 0.698 |
-| PTBP1 | 1,310 | 0.719 | 0.720 | 0.727 | 0.611 | 0.718 | 0.760 |
-| SRSF1 | 1,703 | 0.728 | 0.728 | 0.731 | 0.637 | 0.747 | 0.854 |
-
-- 模型是 0.38 – 0.73,是 HepG2 上的 63% – 99%(RBFOX2 最低,U2AF2、PTBP1 最高)。
-- 和"直接拿 HepG2 的实测当预测"差不多:我的模型(重算 s、β)比它高的有 4 个蛋白,低的有 5 个,相差都不超过 0.04。
-  也就是:峰内部的精细形状(窗口 PCC),模型明显好于照搬 HepG2 的数据;整个基因上的粗分布,两者相当。
-- 三种设置之间差别很小。重算 s、β 的在 RBFOX2(0.390 → 0.430)、HNRNPC(0.534 → 0.565)上高一些,其余蛋白相差不超过 0.014。
-
-**总数**(全部 2,908 个测试基因;"2 倍以内"只看实测交联不少于 20 的基因)
-
-| 蛋白 | Spearman:导师的 / 我的只换 RNA-seq / 我的重算 s、β | 参照:HepG2 的实测当预测 | 在 HepG2:导师的 / 我的 | 2 倍以内的基因:导师的 / 我的只换 RNA-seq / 我的重算 s、β | 参照:HepG2 的实测当预测 | 在 HepG2:导师的 / 我的 | 不用模型,"内含子 TPM × 基因长度"的 Spearman:K562 / HepG2 |
-|---|---|---|---|---|---|---|---|
-| HNRNPL | 0.922 / 0.908 / 0.908 | 0.800 | 0.875 / 0.939 | 65% / 64% / 63% | 55% | 56% / 73% | 0.921 / 0.877 |
-| HNRNPC | 0.935 / 0.929 / 0.937 | 0.823 | 0.894 / 0.948 | 67% / 69% / 71% | 53% | 60% / 75% | 0.934 / 0.894 |
-| HNRNPK | 0.824 / 0.914 / 0.918 | 0.775 | 0.746 / 0.909 | 47% / 74% / 75% | 57% | 44% / 74% | 0.822 / 0.745 |
-| QKI | 0.922 / 0.905 / 0.912 | 0.796 | 0.907 / 0.943 | 71% / 69% / 71% | 59% | 64% / 78% | 0.919 / 0.906 |
-| U2AF2 | 0.881 / 0.886 / 0.895 | 0.796 | 0.906 / 0.929 | 55% / 59% / 62% | 54% | 68% / 74% | 0.876 / 0.901 |
-| RBFOX2 | 0.882 / 0.866 / 0.858 | 0.753 | 0.743 / 0.910 | 58% / 54% / 52% | 43% | 42% / 69% | 0.877 / 0.737 |
-| HNRNPA1 | 0.911 / 0.906 / 0.909 | 0.797 | 0.902 / 0.928 | 64% / 66% / 67% | 58% | 66% / 73% | 0.909 / 0.901 |
-| PTBP1 | 0.883 / 0.926 / 0.938 | 0.783 | 0.841 / 0.918 | 58% / 76% / 79% | 61% | 55% / 71% | 0.876 / 0.834 |
-| SRSF1 | 0.899 / 0.898 / 0.896 | 0.767 | 0.796 / 0.913 | 65% / 68% / 67% | 55% | 53% / 74% | 0.884 / 0.775 |
-
-- 在 K562 上两个模型差不多。Spearman:导师的 0.824 – 0.935,我的(重算 s、β)0.858 – 0.938;导师的高的有 5 个蛋白(最多高 0.024),我的高的有 4 个(HNRNPK 高 0.094,PTBP1 高 0.055)。2 倍以内的基因:导师的 47% – 71%,我的 52% – 79%。
-- 这和 HepG2 上不一样(那里我的模型在每个蛋白上都明显更准),因为换细胞系以后两个模型朝相反的方向变:我的模型在 7 个蛋白上变差(Spearman 最多降 0.05),导师的模型在 8 个蛋白上反而变好(最多升 0.14)。
-- 导师的模型变好,不是迁移带来的。它的总数在排序上几乎就是"内含子 TPM × 基因长度"这一个量:不用模型、直接拿这个量和实测总数算 Spearman(最后一列),和导师的模型在两种细胞里都只差 0.00 – 0.02。
-  而 K562 的数据里,基因的交联总数本来就更贴近这个量(9 个蛋白里 8 个;RBFOX2 从 0.737 到 0.877)。RBFOX2 的导师的模型在 K562 上的总数(0.882)比在 HepG2 上(0.743)还好,就是这个原因。
-- 我的模型的总数回归在 HepG2 上比这个量好得多(0.909 – 0.948 对 0.737 – 0.906),但回归的系数是在 HepG2 上拟合的,拿到 K562 不再最合适,所以略降。
-- 和直接拿 HepG2 的实测当预测相比(Spearman 0.75 – 0.82,2 倍以内 43% – 61%):Spearman 三种设置在 9 个蛋白上都更高;2 倍以内,我的模型 9 个蛋白都更高,导师的模型 7 个(PTBP1、HNRNPK 更低)。
-  离 K562 两个重复之间的一致程度(Spearman 0.97 – 0.99,2 倍以内 88% – 100%)还有距离。
-
-**拆分**(测试基因上跨接缝的读段,每条都知道它来自前体还是成熟 mRNA)
-
-| 蛋白 | 读段数 | 实测的前体比例 | 模型给的前体比例:导师的 / 我的只换 RNA-seq / 我的重算 s、β | 比"每条读段都猜同一个比例"好多少(nats / 读段):导师的 / 我的只换 RNA-seq / 我的重算 s、β | 在 HepG2:导师的 / 我的 | s:HepG2 → K562 | β:HepG2 → K562 |
-|---|---|---|---|---|---|---|---|
-| HNRNPL | 4,073 | 0.211 | 0.731 / 0.316 / 0.187 | −0.762 / +0.001 / +0.031 | −0.236 / +0.068 | 1.74 → 1.05 | 0.404 → 0.495 |
-| HNRNPC | 9,706 | 0.139 | 0.760 / 0.310 / 0.177 | −1.128 / −0.088 / −0.003 | −0.269 / −0.027 | 1.36 → 0.63 | 0.459 → 0.481 |
-| HNRNPK | 840 | 0.245 | 0.799 / 0.330 / 0.279 | −0.981 / +0.011 / +0.029 | −0.358 / +0.079 | 1.37 → 0.97 | 0.389 → 0.374 |
-| QKI | 919 | 0.165 | 0.590 / 0.208 / 0.154 | −0.471 / +0.017 / +0.023 | −0.220 / +0.037 | 1.21 → 0.78 | 0.497 → 0.488 |
-| U2AF2 | 8,195 | 0.441 | 0.763 / 0.527 / 0.440 | −0.400 / −0.028 / −0.003 | −0.162 / +0.008 | 1.48 → 0.67 | 0.488 → 0.397 |
-| RBFOX2 | 27,447 | 0.181 | 0.714 / 0.341 / 0.219 | −0.771 / −0.060 / +0.005 | −0.208 / +0.070 | 1.65 → 1.11 | 0.395 → 0.485 |
-| HNRNPA1 | 5,093 | 0.161 | 0.603 / 0.164 / 0.173 | −0.509 / +0.028 / +0.027 | −0.204 / +0.030 | 0.95 → 0.81 | 0.499 → 0.432 |
-| PTBP1 | 4,256 | 0.182 | 0.677 / 0.295 / 0.166 | −0.636 / −0.017 / +0.020 | −0.256 / +0.030 | 2.10 → 1.04 | 0.443 → 0.474 |
-| SRSF1 | 17,612 | 0.383 | 0.661 / 0.412 / 0.320 | −0.223 / +0.029 / +0.022 | −0.128 / +0.038 | 1.31 → 0.71 | 0.461 → 0.419 |
-
-- 导师的模型:9 个蛋白都把前体比例估得太高(0.59 – 0.80,实测 0.14 – 0.44,是实测的 1.7 – 5.5 倍),都比"每条读段都猜同一个比例"差(−0.22 到 −1.13),比它在 HepG2 上(−0.13 到 −0.36)差得更多。
-- 我的模型,只换 RNA-seq:前体比例也偏高(是实测的 1.0 – 2.2 倍);5 个蛋白略好于猜常数,4 个变差(HNRNPC −0.088,RBFOX2 −0.060,U2AF2 −0.028,PTBP1 −0.017)。
-- 我的模型,重算 s、β:前体比例回到实测附近(0.84 – 1.27 倍);7 个蛋白好于猜常数(+0.005 到 +0.031),2 个持平(HNRNPC、U2AF2,都是 −0.003)。比"只换 RNA-seq"好的有 7 个蛋白;HNRNPA1、SRSF1 本来就准,没有再变好。
-  在 HepG2 上是 −0.027 到 +0.079,所以换细胞系以后逐条读段的区分能力变弱了,但整体水平是对的。
-- 为什么要重算:s 在 K562 比在 HepG2 小,9 个蛋白都是(0.45 – 0.85 倍)。同一种细胞的所有蛋白共用一份 RNA-seq,而 K562 那份 RNA-seq 里内含子信号相对外显子更高:两种细胞都有的 93,236 个内含子上,w 的中位数是 HepG2 的 2.3 倍。
-  同样的前体比例在 K562 对应更大的 w,s 就必须更小(按 β ≈ 0.45 算是 2.3 的 −0.45 次方,约 0.7 倍);沿用 HepG2 的 s,K562 里的前体就被系统性地高估。
-  QKI、HNRNPK 可以当作核对:它们的输入对照里前体比例在两种细胞里几乎相同(0.120 对 0.120,0.203 对 0.201),s 仍然降到 0.64、0.71 倍。
-- HNRNPK、QKI 在测试基因上的读段不到 1,000 条,这两行的数字不确定性大。
-
-**c_i ÷ c_e**(用 K562 的交联和 K562 的 TPM 算;只有"外显子上的交联怎么拆"来自模型)
-
-| 蛋白 | K562 的 c_i ÷ c_e(每个基因的中位数):导师的 / 我的只换 RNA-seq / 我的重算 s、β | HepG2 的:导师的 / 我的 | IP 对输入对照的比值比:K562 / HepG2 |
-|---|---|---|---|
-| HNRNPL | 103.7 / 21.5 / 17.0 | 206.6 / 68.6 | 1.39 / 1.04 |
-| HNRNPC | 86.1 / 11.6 / 9.1 | 273.5 / 66.9 | 1.73 / 2.38 |
-| HNRNPK | 96.5 / 16.6 / 15.0 | 158.1 / 42.1 | 1.09 / 1.76 |
-| QKI | 44.3 / 12.7 / 11.4 | 78.4 / 33.6 | 1.43 / 1.42 |
-| U2AF2 | 65.2 / 16.2 / 12.7 | 79.5 / 30.1 | 5.07 / 4.16 |
-| RBFOX2 | 29.1 / 7.5 / 5.9 | 68.6 / 29.0 | 1.05 / 1.41 |
-| HNRNPA1 | 53.8 / 12.8 / 12.9 | 74.9 / 28.2 | 1.17 / 1.64 |
-| PTBP1 | 28.3 / 8.6 / 6.5 | 36.0 / 15.8 | 1.30 / 0.96 |
-| SRSF1 | 13.4 / 4.6 / 3.6 | 13.7 / 6.4 | 3.36 / 2.86 |
-
-- K562 的 c_i ÷ c_e(我的模型,重算 s、β)是 3.6 – 17.0,每个蛋白都比 HepG2 的小(0.14 – 0.57 倍)。整体变小来自两份文库的差别(见下面 RBFOX2 的分析),所以这个比值只在同一种细胞的蛋白之间比,不跨细胞比。
-- 蛋白之间的顺序大体保留:两种细胞的中位数在 9 个蛋白上的 Spearman 是 0.67。两边都是 HNRNPL 最高、SRSF1 最低;变化最大的是 HNRNPC(HepG2 第 2,K562 第 6)和 HNRNPA1(第 7 → 第 3)。
-- 导师的模型的比值在 K562 仍然是我的模型的 3.7 – 9.4 倍,和它把前体比例估高是同一件事。
-- 不依赖模型的读数(IP 的跨接缝读段里前体的比例,相对输入对照的比值比):K562 是 1.05 – 5.07,HepG2 是 0.96 – 4.16;两边都是 U2AF2 最高、SRSF1 第二。
-
-**RBFOX2 的进一步检查**(12 月 2 – 3 日,我的模型;程序在 `results/RBFOX2/K562/diagnostics/`,不属于正式流程)
-
-- RBFOX2 掉得多,不是 RNA-seq 测序深度的问题:
-
-| 换到 K562 时 | 总数:Spearman | 总数:2 倍以内 | 窗口 PCC | 每个基因的 PCC |
+| Protein | Total: Spearman<br>mixing / direct / replicates | Total: genes within 2-fold<br>mixing / direct / replicates | Profile: window PCC<br>mixing / direct / replicates | Profile: per-gene PCC<br>mixing / direct / replicates |
 |---|---|---|---|---|
-| 只换 RNA-seq(s、β 沿用 HepG2 的) | 0.866 | 54% | 0.235 | 0.390 |
-| 同上,并把 K562 的 RNA-seq 轨道按测序深度折算成和 HepG2 一样深 | 0.868 | 54% | 0.235 | 0.387 |
-| 换 RNA-seq 并重算 s、β | 0.858 | 52% | 0.240 | 0.430 |
-| 同上,并做同样的折算 | 0.860 | 52% | 0.240 | 0.428 |
+| HNRNPA1 | 0.93 / 0.90 / 0.98 | 73% / 66% / 93% | 0.47 / 0.47 / 0.19 | 0.70 / 0.71 / 0.56 |
+| HNRNPC | 0.95 / 0.89 / 0.98 | 75% / 60% / 91% | 0.62 / 0.62 / 0.28 | 0.75 / 0.75 / 0.65 |
+| HNRNPK | 0.91 / 0.75 / 0.99 | 74% / 44% / 99% | 0.45 / 0.45 / 0.18 | 0.76 / 0.76 / 0.64 |
+| HNRNPL | 0.94 / 0.88 / 0.98 | 73% / 56% / 90% | 0.41 / 0.41 / 0.14 | 0.74 / 0.74 / 0.57 |
+| IGF2BP3 | 0.91 / 0.77 / 0.98 | 70% / 45% / 94% | 0.45 / 0.45 / 0.21 | 0.78 / 0.78 / 0.69 |
+| PABPN1 | 0.88 / 0.82 / 0.96 | 65% / 55% / 91% | 0.38 / 0.38 / 0.15 | 0.72 / 0.72 / 0.56 |
+| PCBP2 | 0.93 / 0.76 / 0.96 | 76% / 43% / 87% | 0.44 / 0.44 / 0.18 | 0.78 / 0.78 / 0.68 |
+| PTBP1 | 0.92 / 0.84 / 0.98 | 71% / 55% / 95% | 0.42 / 0.42 / 0.17 | 0.76 / 0.76 / 0.63 |
+| QKI | 0.94 / 0.91 / 0.98 | 78% / 64% / 96% | 0.46 / 0.46 / 0.18 | 0.67 / 0.68 / 0.53 |
+| RBFOX2 | 0.91 / 0.74 / 0.97 | 69% / 42% / 90% | 0.46 / 0.46 / 0.22 | 0.68 / 0.68 / 0.62 |
+| SRSF1 | 0.91 / 0.80 / 0.96 | 74% / 53% / 89% | 0.43 / 0.43 / 0.17 | 0.85 / 0.85 / 0.77 |
+| U2AF2 | 0.93 / 0.91 / 0.97 | 74% / 68% / 92% | 0.51 / 0.51 / 0.24 | 0.73 / 0.74 / 0.68 |
 
-- s、β 的作用不用模型也能看到:把 s、β 直接套到 K562 每个内含子的 w 上,HepG2 那组给出前体占 0.289,K562 自己那组给出 0.173,实测 0.174(IP 的 162,018 条读段)。
-- 不依赖模型的读数:K562 里 IP 的跨接缝读段前体占 17.4%(160,956 条),输入对照 16.6%(43,312 条),比值比 1.05(18,744 个内含子);HepG2 是 1.41。
-  也就是 RBFOX2 相对输入对照偏向前体的程度,在 K562 里比在 HepG2 里弱。
-- K562 的 c_i ÷ c_e(6 – 7)比 HepG2 的(38 / 29)小 5 倍左右,拆开看是两个各约 2.3 倍的因素相乘:
-  RNA-seq(K562 那份里内含子信号相对外显子更高)和 eCLIP(K562 的 IP 和输入对照里前体都更少)。
-  这两个方向相反(RNA-seq 说 K562 里前体更多,eCLIP 说更少),不可能都是细胞本身的差别,至少有一个来自实验流程。
-  所以 c_i ÷ c_e 适合在同一种细胞的不同蛋白之间比,不能直接跨细胞比。
+Totals: 2,706 test genes. Windows: 29,894 – 164,022 per protein. Per-gene PCC: 1,385 – 1,955 genes per protein.
 
-### 7.5 HepG2:12 个蛋白(2026-12-04)
+- **Profiles are the same for both models** (window PCC differs by less than 0.001). The models share the network and the
+  profile loss; within a window they differ by a gene-level constant, which a correlation does not see.
+- **Totals are better in the mixing model for all 12 proteins**, but still below the agreement of the two replicates.
+- The model exceeds "replicates" in the profile columns because it is compared with the sum of both replicates, while
+  the replicates are compared one against the other. This does not mean the model is above the ceiling of the data
+  (see [section 7](#7-caveats)).
 
-RBFOX2(三个种子)加上 11 个新蛋白(各一个种子,种子 0),两个模型都训练了。表里的蛋白按我的模型的 c_i ÷ c_e 中位数从大到小排。汇总表的程序:`results/queue/batch_table.py`。
+![Gene totals of the two models](results/slides/fig20c_totals_summary.png)
 
-**总数和形状**(测试基因;方括号里是两个重复互相比)
+*Gene totals. a, Spearman correlation of the mixing model against the direct model, one point per protein. b, c, the 12
+proteins as box plots, next to the two replicates against each other.*
 
-| 蛋白 | 窗口 PCC:我的 / 导师的 [重复] | 每个基因的 PCC:我的 / 导师的 [重复] | 总数 2 倍以内:我的 / 导师的 [重复] |
-|---|---|---|---|
-| HNRNPL | 0.414 / 0.414 [0.142] | 0.736 / 0.741 [0.574] | 73% / 56% [90%] |
-| HNRNPC | 0.620 / 0.620 [0.281] | 0.749 / 0.754 [0.654] | 75% / 60% [91%] |
-| HNRNPK | 0.446 / 0.445 [0.180] | 0.763 / 0.765 [0.636] | 74% / 44% [99%] |
-| QKI | 0.458 / 0.458 [0.179] | 0.672 / 0.683 [0.530] | 78% / 64% [96%] |
-| U2AF2 | 0.509 / 0.509 [0.238] | 0.733 / 0.737 [0.681] | 74% / 68% [92%] |
-| RBFOX2 | 0.460 / 0.460 [0.216] | 0.684 / 0.683 [0.620] | 69% / 42% [90%] |
-| HNRNPA1 | 0.475 / 0.474 [0.188] | 0.698 / 0.709 [0.557] | 73% / 66% [93%] |
-| PCBP2 | 0.444 / 0.443 [0.180] | 0.779 / 0.783 [0.679] | 76% / 43% [87%] |
-| PTBP1 | 0.420 / 0.420 [0.166] | 0.760 / 0.758 [0.629] | 71% / 55% [95%] |
-| SRSF1 | 0.433 / 0.432 [0.172] | 0.854 / 0.852 [0.772] | 74% / 53% [89%] |
-| IGF2BP3 | 0.452 / 0.451 [0.213] | 0.783 / 0.776 [0.695] | 70% / 45% [94%] |
-| PABPN1 | 0.377 / 0.376 [0.145] | 0.718 / 0.716 [0.557] | 65% / 55% [91%] |
+![Observed and predicted tracks of 12 proteins on one test gene](results/slides/fig21a_profile_tracks.png)
 
-- 形状:两个模型在每个蛋白上都一样好(窗口 PCC 相差不到 0.001)。
-- 总数:我的模型 65% – 78% 的基因在 2 倍以内,导师的模型 42% – 68%,每个蛋白都是我的更准。
+*Observed (black) and predicted (red, mixing model) crosslinks along the test gene SURF4, 25-nt bins, with the per-gene
+PCC. SURF4 was chosen because all 12 proteins bind it; it is above the median gene for 10 of the 12 proteins.*
 
-**c_i ÷ c_e 和前体 / 成熟的拆分**
+![Profile correlation against the replicate reference](results/slides/fig21b_profile_pcc.png)
 
-| 蛋白 | c_i ÷ c_e 每个基因的中位数:我的 / 导师的 | c_i ÷ c_e 合并:我的 / 导师的 | 接缝读段前体比例:实测 / 我的 / 导师的 | 比常数好多少:我的 / 导师的 | IP 对输入对照的比值比 |
+*Profile correlation of the mixing model against the correlation between replicates, one point per protein.*
+
+### 6.2 Split into pre-mRNA and mature mRNA; c_i and c_e
+
+| Protein | Junction reads<br>(test genes) | Pre-mRNA fraction<br>observed / mixing / direct | Gain over a constant (nats per read)<br>mixing / direct | c_i / c_e (median over genes)<br>mixing / direct | IP against input<br>odds ratio |
 |---|---|---|---|---|---|
-| HNRNPL | 68.6 / 206.6 | 31.4 / 182.0 | 0.295 / 0.265 / 0.594 | +0.068 / -0.236 | 1.04 |
-| HNRNPC | 66.9 / 273.5 | 83.5 / 324.5 | 0.335 / 0.219 / 0.635 | -0.027 / -0.269 | 2.38 |
-| HNRNPK | 42.1 / 158.1 | 38.8 / 152.7 | 0.328 / 0.310 / 0.678 | +0.079 / -0.358 | 1.76 |
-| QKI | 33.6 / 78.4 | 41.7 / 85.4 | 0.154 / 0.143 / 0.434 | +0.037 / -0.220 | 1.42 |
-| U2AF2 | 30.1 / 79.5 | 37.7 / 79.6 | 0.460 / 0.469 / 0.668 | +0.008 / -0.162 | 4.16 |
-| RBFOX2 | 29.0 / 68.6 | 37.7 / 74.8 | 0.288 / 0.326 / 0.587 | +0.070 / -0.208 | 1.41 |
-| HNRNPA1 | 28.2 / 74.9 | 38.1 / 81.7 | 0.153 / 0.114 / 0.424 | +0.030 / -0.204 | 1.64 |
-| PCBP2 | 21.6 / 64.1 | 11.9 / 37.6 | 0.106 / 0.184 / 0.533 | +0.012 / -0.630 | 1.15 |
-| PTBP1 | 15.8 / 36.0 | 21.0 / 37.5 | 0.229 / 0.256 / 0.534 | +0.030 / -0.256 | 0.96 |
-| SRSF1 | 6.4 / 13.7 | 8.0 / 14.6 | 0.300 / 0.349 / 0.514 | +0.038 / -0.128 | 2.86 |
-| IGF2BP3 | 5.2 / 6.7 | 4.9 / 5.9 | 0.120 / 0.206 / 0.269 | +0.007 / -0.088 | 0.51 |
-| PABPN1 | 4.6 / 8.4 | 5.1 / 8.7 | 0.052 / 0.097 / 0.364 | -0.006 / -0.351 | 0.41 |
+| HNRNPL | 1,798 | 0.29 / 0.26 / 0.59 | +0.068 / −0.236 | 68.6 / 206.6 | 1.04 |
+| HNRNPC | 2,929 | 0.33 / 0.22 / 0.63 | −0.027 / −0.269 | 66.9 / 273.5 | 2.38 |
+| HNRNPK | 1,177 | 0.33 / 0.31 / 0.68 | +0.079 / −0.358 | 42.1 / 158.1 | 1.76 |
+| QKI | 4,492 | 0.15 / 0.14 / 0.43 | +0.037 / −0.220 | 33.6 / 78.4 | 1.42 |
+| U2AF2 | 9,349 | 0.46 / 0.47 / 0.67 | +0.008 / −0.162 | 30.1 / 79.5 | 4.16 |
+| RBFOX2 | 5,706 | 0.29 / 0.33 / 0.59 | +0.070 / −0.208 | 29.0 / 68.6 | 1.41 |
+| HNRNPA1 | 8,644 | 0.15 / 0.11 / 0.42 | +0.030 / −0.204 | 28.2 / 74.9 | 1.64 |
+| PCBP2 | 4,518 | 0.11 / 0.18 / 0.53 | +0.012 / −0.630 | 21.6 / 64.1 | 1.15 |
+| PTBP1 | 11,619 | 0.23 / 0.26 / 0.53 | +0.030 / −0.256 | 15.8 / 36.0 | 0.96 |
+| SRSF1 | 37,107 | 0.30 / 0.35 / 0.51 | +0.038 / −0.128 | 6.4 / 13.7 | 2.86 |
+| IGF2BP3 | 18,626 | 0.12 / 0.21 / 0.27 | +0.007 / −0.088 | 5.2 / 6.7 | 0.51 |
+| PABPN1 | 20,023 | 0.05 / 0.10 / 0.36 | −0.006 / −0.351 | 4.6 / 8.4 | 0.41 |
 
-- "比常数好多少"是在测试基因的跨接缝读段上算的:正数表示模型逐条给出的前体比例比"所有读段都给同一个比例"更准。我的模型 12 个蛋白里 10 个为正;导师的模型 12 个全为负,它把前体比例高估到实测的 1.5 – 7 倍。
-- 所以导师的模型的 c_i ÷ c_e 系统性偏大,是我的模型的 1.2 – 5.8 倍(合并的算法)。两个模型给蛋白排的顺序大体一致:HNRNPC、HNRNPL、HNRNPK 最高,IGF2BP3、PABPN1、SRSF1 最低。
-- 最低的几个(IGF2BP3、PABPN1、SRSF1,还有 PCBP2)都是主要结合成熟 mRNA 的蛋白,和已知的生物学一致。
-- HNRNPL 的"合并"值(31.4)被 IGF2 一个基因拉低,去掉它是 85.4;这种情况下中位数(68.6)更可靠。
+Sorted by the c_i / c_e of the mixing model. A positive gain means the model's per-read pre-mRNA probability is better
+than giving every read the same probability.
 
-**拆分的校准**(只是诊断,不改模型;程序 `results/queue/split_calibration.py`)
+- **The mixing model's split agrees with the junction reads** (positive gain for 10 of 12 proteins). **The direct
+  model's does not**: it is worse than a constant for all 12 and puts the pre-mRNA fraction 1.5 – 7.1 times too high.
+- As a consequence the direct model's c_i / c_e is 1.3 – 4.1 times that of the mixing model. The two models rank the
+  proteins almost identically (Spearman 0.97): HNRNPL, HNRNPC and HNRNPK prefer pre-mRNA most; PABPN1, IGF2BP3 and
+  SRSF1, proteins known to act on mature mRNA, least.
+- A post-hoc calibration (one odds factor per protein, fitted on training genes) changes the mixing model's c_i / c_e
+  by less than 15% for 9 of 12 proteins; the direct model needs a 3 – 22-fold correction, after which its ratios
+  approach those of the mixing model (`results_tables/split_calibration_table_HepG2.tsv`).
+- c_i and c_e are not normalised by library size: compare the ratio, and only between proteins of one cell line.
 
-问题:模型在接缝读段上给的前体比例和实测对不上时,如果给"前体对成熟的赔率"整体乘一个系数 k(每个蛋白一个数,只用训练基因拟合),c_i ÷ c_e 会变多少?k = 1 表示不用改,k 小于 1 表示模型把前体估多了。
+![c_i and c_e of the 12 proteins](results/slides/fig23_ci_ce.png)
 
-| 蛋白 | 系数 k:我的 / 导师的 | 补上 k 以后 c_i ÷ c_e 的中位数,我的:只改接缝附近 – 处处都改 | 导师的:只改接缝附近 – 处处都改 |
-|---|---|---|---|
-| HNRNPL | 0.95 / 0.14 | 68.2 – 67.7 | 137.5 – 71.0 |
-| HNRNPC | 1.55 / 0.18 | 70.4 – 75.5 | 184.7 – 93.2 |
-| HNRNPK | 0.79 / 0.09 | 40.6 – 39.3 | 87.5 – 41.4 |
-| QKI | 0.98 / 0.16 | 33.5 – 33.4 | 53.5 – 35.2 |
-| U2AF2 | 0.90 / 0.32 | 29.2 – 28.9 | 50.2 – 37.2 |
-| RBFOX2 | 0.78 / 0.18 | 27.7 – 26.6 | 42.4 – 27.6 |
-| HNRNPA1 | 1.29 / 0.17 | 28.9 – 29.6 | 51.8 – 32.5 |
-| PCBP2 | 0.46 / 0.05 | 19.9 – 18.3 | 39.8 – 17.6 |
-| PTBP1 | 0.72 / 0.17 | 14.9 – 14.2 | 20.5 – 14.4 |
-| SRSF1 | 0.73 / 0.29 | 5.7 – 5.5 | 7.8 – 6.0 |
-| IGF2BP3 | 0.47 / 0.27 | 4.5 – 3.8 | 5.2 – 3.6 |
-| PABPN1 | 0.39 / 0.05 | 4.2 – 3.7 | 5.1 – 3.4 |
+*a, b, c_i against c_e (median over genes) for each model; dashed lines mark a ratio of 10 and 100. c, the ratio of
+the mixing model against that of the direct model.*
 
-- 我的模型:k 在 0.39 – 1.55 之间。9 个蛋白补上 k 以后 c_i ÷ c_e 变化不到 15%。IGF2BP3、PABPN1、PCBP2 的 k 只有 0.39 – 0.47,它们的 c_i ÷ c_e 原来偏高 8% – 27%。
-- 导师的模型:k 只有 0.05 – 0.32,也就是前体对成熟的赔率高估了 3 – 22 倍。补上以后它的 c_i ÷ c_e 降到原来的 1/4 – 3/4,"处处都改"的那一列和我的模型的数字接近。
-- 结论:蛋白之间 c_i ÷ c_e 的顺序是可靠的;绝对数值上我的模型的更可信,导师的模型的要先校准才能用。
+### 6.3 Motifs
 
-**motif**(峰现在包括外显子上的;"本家族"指 CisBP-RNA 里和这个蛋白同家族的 motif)
+Peaks on test genes, attributions and clusters as in section 5; mixing model. "Own motif" is stricter than a match to
+the protein family: each cluster is compared with the motifs registered in CisBP-RNA for this very protein.
 
-| 蛋白 | 峰:内含子 + 外显子 | 我的模型最大的一类(seqlet 数,匹配) | 属于本家族的 seqlet / 全部:我的 | 导师的模型最大的一类 | 属于本家族的 seqlet / 全部:导师的 |
-|---|---|---|---|---|---|
-| HNRNPL | 2,199 + 98 | CACACUU(235,HNRNPL) | 521 / 835 | ACAC(164,HNRNPL) | 477 / 842 |
-| HNRNPC | 7,768 + 417 | UUUU(3,029,HNRNPC) | 4,008 / 5,744 | UUU(3,712,HNRNPC) | 4,207 / 5,764 |
-| HNRNPK | 897 + 149 | CCCC(164,PCBP3) | 20 / 428 | CCCC(108,PCBP1) | 8 / 404 |
-| QKI | 1,822 + 74 | CUAAC(1,066,QKI) | 2,160 / 2,196 | CUAAC(902,QKI) | 2,047 / 2,086 |
-| U2AF2 | 2,079 + 341 | UCCAGG(182,无匹配) | 327 / 1,141 | UUUUU(178,U2AF2) | 356 / 1,096 |
-| RBFOX2 | 2,035 + 119 | GCAUG(554,RBFOX2) | 1,129 / 1,531 | GCAUG(506,RBFOX2) | 1,129 / 1,528 |
-| HNRNPA1 | 1,008 + 93 | AGGGAG(138,NONO) | 86 / 503 | AGGUAG(178,无匹配) | 85 / 592 |
-| PCBP2 | 1,256 + 539 | CCCCCCC(135,PCBP2) | 711 / 1,036 | UUCCC(166,PCBP2) | 611 / 962 |
-| PTBP1 | 1,412 + 80 | UUUUUUUU(250,PTBP1) | 518 / 667 | UUUUUUUUUUUU(244,PTBP1) | 634 / 780 |
-| SRSF1 | 259 + 470 | UUUUUUUUU(71,SF3B4) | 48 / 248 | GGGGGGG(88,EWSR1) | 0 / 224 |
-| IGF2BP3 | 91 + 375 | GGGGGGGGG(100,ARGLU1) | 0 / 206 | UUUUAAU(90,HNRNPD) | 0 / 220 |
-| PABPN1 | 30 + 31 | UUUUUUUUUU(33,ELAVL1) | 0 / 39 | UUUUUUU(32,RBM15B) | 0 / 37 |
+| Protein | Peaks<br>intron + exon | Seqlets | Largest signal-raising cluster<br>(seqlets) | Known motif<br>(CisBP-RNA) | Raising seqlets in clusters matching the own motif<br>mixing / direct | Rank of the protein for the largest cluster, of 269<br>mixing / direct | Own motif recovered |
+|---|---|---|---|---|---|---|---|
+| RBFOX2 | 2,035 + 119 | 1,531 | GCAUG (554) | GCAUG | 80% / 80% | 3 / 3 | yes |
+| QKI | 1,822 + 74 | 2,196 | CUAAC (1,066) | ACUAAC | 100% / 100% | 1 / 1 | yes |
+| HNRNPL | 2,199 + 98 | 835 | CACACUU (235) | ACACA | 68% / 61% | 1 / 1 | yes |
+| PCBP2 | 1,256 + 539 | 1,036 | C-rich (135) ¹ | CCUUCCC | 71% / 83% | 3 / 2 | yes |
+| HNRNPC | 7,768 + 417 | 5,744 | UUUU (3,029) | UUUUU | 93% / 94% | 1 / 1 | yes, not specific |
+| PTBP1 | 1,412 + 80 | 667 | U-rich (195) | CUUUUCU | 98% / 91% | 9 / 32 | partly |
+| U2AF2 | 2,079 + 341 | 1,141 | UCCAGG (182) | UUUUUUC | 29% / 29% | 236 / 15 | partly |
+| HNRNPA1 | 1,008 + 93 | 503 | AGGGAG (138) | UAGGGA | 3% / 12% | 2 / 5 | partly |
+| HNRNPK | 897 + 149 | 428 | CCCC (164) | CCAACCC, GCCCA | 7% / 2% | 8 / 8 | partly |
+| SRSF1 | 259 + 470 | 248 | G/C-rich (43) ² | GGAGGA | 3% / 0% | 33 / 19 | no |
+| IGF2BP3 | 91 + 375 | 206 | G/C-rich (100) ² | ACAAACA | 0% / 0% | 230 / 218 | no |
+| PABPN1 | 30 + 31 | 39 | U-rich (33) | AGAAGA | 0% / 0% | 233 / 225 | no |
 
-- 找到了已知 motif 的:QKI(CUAAC)、HNRNPC(U 串)、HNRNPL(CA 重复)、RBFOX2(GCAUG)、PCBP2(C 串)。PTBP1 找到的是 U / CU 串,和已知的同类但不特异。两个模型结论相同。和每个蛋白自己的已知序列的逐个对照见 7.6。
-- HNRNPK:最大的类是 C 串,这是 HNRNPK 已知的偏好,但 CisBP-RNA 里和它最像的是同样结合 C 串的 PCBP 家族,所以"本家族"的数字很小。
-- HNRNPA1:最大的类是 AGGGAG / AGGUAG 这类含 AGG 的序列,和 HNRNPA1 已知的 UAGG 相近,但多数没有在数据库里显著匹配上。
-- U2AF2:U 串匹配 U2AF2 自己;另外几类(UCCAGG、UUUGCAGG)是内含子末端"多嘧啶 + AG"的样子,数据库里没有对应的 motif。
-- SRSF1、IGF2BP3、PABPN1 主要结合外显子,原来只取内含子峰时峰太少(259、91、30 个)。加上外显子峰以后是 729、466、61 个,但仍然没有找到它们自己的 motif:最大的类是 G 串和 U 串这种到处都有的重复序列。SRSF1 有几小类含 GGA 的序列(GGA、GAGG、UGGA,各 11 – 19 个 seqlet),和 CisBP-RNA 里 SRSF1 的已知序列(GGAGGA,见 7.6)一致,但数量少,数据库里也没有显著匹配,只能算线索。
-- 外显子峰的信号里前体占多少(每个蛋白的中位数):我的模型 0.13 – 0.36(U2AF2 是 0.79),导师的模型 0.30 – 0.93。也就是导师的模型把外显子上的峰也大多算给了前体。
-- 改之前(只取内含子峰)的 motif 结果留在 `results/queue/motifs_intron_only/`。
+"Yes": the largest cluster matches the own motif significantly and the protein ranks in the top 3 of the 269 proteins
+with a matrix. "No": under 5% of the raising seqlets match and the protein ranks below 10. The direct model gives the
+same verdict for every protein.
 
-### 7.6 HepG2:motif 和 CisBP-RNA 上已知序列的逐个对照(2026-12-09)
+¹ This cluster holds as many signal-lowering as signal-raising seqlets (70 and 65); its real sequences read CCCUCCC.
+² The logo of this cluster reads as a run of G, but logos are built from hypothetical attributions (the base the model
+would prefer at each position). The seqlets themselves are diverse G/C-rich stretches: none of the 43 (SRSF1) and 7 of
+the 100 (IGF2BP3) contain GGGG.
 
-7.5 里的"本家族"是按名字算的(名字去掉末尾数字后相同),比较宽。这里更严格:每一类 motif 只和 CisBP-RNA 里**这个蛋白自己**登记的 motif 比。
+- **Five proteins: the known motif is the main thing the model reads.** For RBFOX2, QKI and HNRNPL the sequence is
+  distinctive. HNRNPC and PCBP2 are single-base repeats that 25 – 35 other proteins of the database also match.
+- **Four proteins: related but not the same.** PTBP1: U-rich tracts with C, as known, but other proteins match better.
+  U2AF2: the U-rich clusters match; the largest cluster is the polypyrimidine-AG end of introns, which has no entry in
+  CisBP-RNA. HNRNPA1: AGGGAG shares the core of UAGGGA but stays below significance. HNRNPK: C-runs, closer to the PCBP
+  family.
+- **Three proteins: not recovered.** SRSF1, IGF2BP3 and PABPN1 bind mainly exons; the model reads G/C-rich or U-rich
+  sequence without a fixed pattern. PABPN1 has only 61 peaks.
+- About half of the peaks yield no seqlet at all (RBFOX2: 976 of 2,154).
+- TISM and exact ISM agree (RBFOX2: correlation 0.78 over all positions, 0.85 as the median per peak).
 
-- 每个蛋白在 CisBP-RNA 里有 2 – 10 个带矩阵的 motif(不同实验测的)。比对时全部都用,取最像的一条;表里"已知序列"一栏写的是其中有代表性的一条和它的编号。
-- "对上" = 两种比对算法(DRG 的和 memelite 的 tomtom,就是 `motifs.py` 用的那个函数)都显著(q ≤ 0.1)。
-- "模型找到的最大一类" = 让预测信号变高的类里 seqlet 最多的一类。
-- "对上的占比" = 让预测信号变高的 seqlet 里,属于"对上"的类的比例。例:RBFOX2(我的模型)有 1,410 个让信号变高的 seqlet,其中 1,129 个在对上的 7 类里(都是 GCAUG 的各种写法),1,129 ÷ 1,410 = 80%。
-- "排第几" = 拿最大的那一类去和数据库里带矩阵的 269 个蛋白逐个比,这个蛋白自己排第几(按 tomtom 的 p 值,1 = 最像)。
-- 结论的标准:"一样" = 最大的一类显著对上,而且自己排在前 3;"不一样" = 对上的占比不到 5%,而且自己排在 10 名以外;其余算"相近 / 部分一样"。两个模型按这个标准得到的结论相同。
+![Attribution examples](results/slides/fig22a_attributions_1.png)
 
-| 蛋白 | CisBP-RNA 里的已知序列(编号) | 模型找到的最大一类:我的 / 导师的 | 对上的占比:我的 / 导师的 | 自己的 motif 排第几:我的 / 导师的 | 结论 |
-|---|---|---|---|---|---|
-| RBFOX2 | GCAUG(M00780) | GCAUG / GCAUG | 80% / 80% | 3 / 3 | 一样 |
-| QKI | ACUAACA(M00068) | CUAAC / CUAAC | 100% / 100% | 1 / 1 | 一样 |
-| HNRNPL | ACACACA(M00049) | CACACUU / ACAC | 68% / 61% | 1 / 1 | 一样 |
-| PCBP2 | CCUUCCC(M00065) | CCCCCCC / UUCCC | 71% / 83% | 3 / 2 | 一样 |
-| HNRNPC | UUUUU(M00735) | UUUU / UUU | 93% / 94% | 1 / 1 | 一样,但不特异 |
-| U2AF2 | UUUUUUC(M00099) | UCCAGG / UUUUU | 29% / 29% | 236 / 15 | 部分一样 |
-| PTBP1 | CUUUUCU(M00249) | UUUUUUUUUUUU / UUUUUUUUUUUU | 98% / 91% | 9 / 32 | 相近 |
-| HNRNPA1 | UAGGGA(M00469) | AGGGAG / AGGUAG | 3% / 12% | 2 / 5 | 相近,未达显著 |
-| HNRNPK | CCAACCC(M00048)、GCCCA(M00744) | CCCC / CCCC | 7% / 2% | 8 / 8 | 相近,更像 PCBP 家族 |
-| SRSF1 | GGAGGAA(M00125) | GGGGGGGG / GGGGGGG | 3% / 0% | 33 / 19 | 不一样 |
-| IGF2BP3 | ACAAACA(M00185) | GGGGGGGGG / CGGGGGGGGG | 0% / 0% | 230 / 218 | 不一样 |
-| PABPN1 | AGAAGAC(M00170) | UUUUUUUUUU / UUUUUUU | 0% / 0% | 233 / 225 | 不一样 |
+*One peak each for four proteins: observed and predicted crosslinks, attributions of the bases (the motif is enlarged in
+the inset), and the cluster motif next to the protein's CisBP-RNA motif. The other eight proteins are in
+`results/slides/fig22b_attributions_2.png` and `fig22c_attributions_3.png`.*
 
-![左:CisBP-RNA 里这个蛋白自己的 motif;右:我的模型找到的、让信号变高的最大一类](results/cisbp_check/side_by_side_mine.png)
+![Model motifs against CisBP-RNA](results/slides/fig22d_motifs_cisbp.png)
 
-图:每个蛋白一行,左边是 CisBP-RNA 里这个蛋白自己的 motif(取和右边最像的一条),右边是我的模型找到的、让信号变高的最大一类;字母越高,这个位置越确定。导师的模型的图是 `results/cisbp_check/side_by_side_direct.png`。
+*For each protein: its own CisBP-RNA motif (the registered motif closest to the cluster), the largest signal-raising
+cluster of the mixing model, and seqlets in that cluster / all seqlets. See footnotes 1 and 2 for PCBP2, SRSF1 and
+IGF2BP3.*
 
-- 12 个蛋白里 5 个一样,4 个相近或部分一样,3 个不一样。
-- 一样的 5 个:RBFOX2、QKI、HNRNPL 的序列有特点,对上了就是强证据。HNRNPC 和 PCBP2 是单一碱基的重复:数据库里有 25 – 35 个蛋白都能和 HNRNPC 的 U 串显著对上,所以这只说明方向对,不能单凭它证明就是这个蛋白。RBFOX2 排第 3,是因为前两名是同家族、motif 相同的 RBFOX1 等。
-- PTBP1:已知序列是 U 里夹着 C。让信号变高的 seqlet 里 91% 含 C(导师的模型 90%;碱基组成 U 71%、C 24%),是同一类;但矩阵比对上有别的蛋白比它更像(自己排第 9 / 第 32)。
-- U2AF2:U 串那几类和已知的一样(其中一类里自己排第 1)。另外几类(UCCAGG、CAG、CAGG,是内含子末端"多嘧啶 + AG"的样子)在 CisBP-RNA 里没有对应的 motif;我的模型里最大的一类正好是这种,所以表里排第 236。
-- HNRNPA1:最大的一类 AGGGAG 和已知的 UAGGGA 核心相同,自己排第 2,但没有达到显著(tomtom 的 q = 0.18)。已知序列开头的 U 在结果里没有体现:这些 seqlet 的 AGG 前面是 U 的占 25%(导师的模型 19%),而峰附近所有 AGG 前面是 U 的占 19%。导师的模型里有一类 UAGGGAG(50 个 seqlet)显著对上。
-- HNRNPK:都富含 C,但 CisBP-RNA 里 HNRNPK 的序列带 A(CCAACCC、GCCCA),找到的是纯 C 串,数据库里最像的是 PCBP 家族。
-- SRSF1:主要是 G 串和 U 串。我的模型里有几小类 GGA / GAGG / GAAG / UGGAGGAC(共 35 个 seqlet),最像的确实是 SRSF1 自己(排第 1 – 2),但只有 5 个 seqlet 的那一类达到显著;其余太短。
-- IGF2BP3、PABPN1:完全没有对上。PABPN1 只有 61 个峰。
-- 读"对上的占比"时注意三点:它数的是 seqlet,不是峰;"对上"是整类一起判的,差一点没达到显著的类整类不算(HNRNPA1 就是这样);占比高不等于特异(PTBP1),要和"排第几"一起看。
+### 6.4 Transfer to K562
 
-文件:`results/cisbp_check/`(`own_motif_check.tsv` 每一类一行,`summary.tsv` 每个蛋白 × 模型一行,两张图)。程序还是草稿,没有并入正式流程:`drafts/cisbp_own_motif_check.py`(算表)、`drafts/cisbp_side_by_side.py`(画图)。
+The HepG2 models are applied to K562 without retraining and scored against the K562 eCLIP of the same protein. Nine of
+the 12 proteins have a K562 eCLIP in ENCODE (not PCBP2, IGF2BP3, PABPN1). Three settings:
 
-## 8. 和重写之前相比,数据上有意改的几处
-
-新的数据准备代码先原样复现了旧数据(13,484 个基因的每个数组、s、β 都一致),新的训练代码复现了旧模型(同一个种子,各项相关系数相差不超过 0.001,"2 倍以内的基因"差 0.3 个百分点)。
-在此之后有意改了四处,所以现在的数字和以前的略有不同:
-
-| 改了什么 | 原因 | 影响 |
+| Setting | Taken from K562 | Kept from HepG2 |
 |---|---|---|
-| 跨接缝读段的位置上移 1 nt | 交联计数用的是"读段 5' 端的前一个碱基",这类读段以前用的是 5' 端本身,差 1 nt(2026-11-18 检查时发现,约好重新打包时改) | 99.7% 的读段只是挪了 1 nt |
-| 判断接缝读段用的注释,每个细胞系只用自己的 RNA-seq | 以前 HepG2 的也用了 K562 的 RNA-seq;现在 HepG2 的模型完全没碰过 K562 的数据,跨细胞系的检验更干净 | s 1.68 → 1.65,β 0.399 → 0.395 |
-| 去掉"歧义区间"这一道筛选 | 和另一道筛选重复,而且旧实现把链弄错了 | 多用了万分之二的读段 |
-| 数据集里不再存输入对照的逐位置计数 | 现在的模型不用 | 无 |
+| direct model | RNA-seq (track, exon TPM, intron TPM) | weights, c_i, c_e, b |
+| mixing model, s and beta of HepG2 | RNA-seq (track, `w`, both TPM) | weights, s, beta, total regression |
+| mixing model, s and beta of K562 | the same, plus s and beta measured on the K562 input control | weights, total regression |
 
-评估的口径也统一了:形状两项在交联不少于 100 的 1,486 个测试基因上算(以前是其中 998 个),总数在全部 2,706 个测试基因上算。
-同一个旧模型(三个种子的集成),窗口 PCC 旧口径 0.463、新口径 0.460;每个基因的 PCC 旧口径 0.706、新口径 0.681。
+Only the last setting uses any K562 eCLIP data, and only the input control. Predicted totals are rescaled by one
+constant before comparison, because the two libraries differ in depth.
 
-重写时去掉的功能:带输入对照的模型、总数输出的可选版本(读别的蛋白的 eCLIP)、训练时抽转录本、拼接转录本、网页浏览器、bigWig 导出。它们的代码在 `old_code_20261202.tar.gz` 里;旧的结果和模型权重已经删除。
+| Protein | Window PCC<br>on K562 / K562 replicates / same model on HepG2 | Total: Spearman<br>direct / mixing | Total: genes within 2-fold<br>direct / mixing | Split: gain over a constant (nats per read)<br>direct / mixing, HepG2 s and beta / mixing, K562 s and beta |
+|---|---|---|---|---|
+| HNRNPA1 | 0.40 / 0.16 / 0.47 | 0.91 / 0.91 | 64% / 67% | −0.51 / +0.03 / +0.03 |
+| HNRNPC | 0.39 / 0.18 / 0.62 | 0.93 / 0.94 | 67% / 71% | −1.13 / −0.09 / −0.00 |
+| HNRNPK | 0.30 / 0.14 / 0.45 | 0.82 / 0.92 | 47% / 75% | −0.98 / +0.01 / +0.03 |
+| HNRNPL | 0.37 / 0.17 / 0.41 | 0.92 / 0.91 | 65% / 63% | −0.76 / +0.00 / +0.03 |
+| PTBP1 | 0.41 / 0.19 / 0.42 | 0.88 / 0.94 | 58% / 79% | −0.64 / −0.02 / +0.02 |
+| QKI | 0.30 / 0.14 / 0.46 | 0.92 / 0.91 | 71% / 71% | −0.47 / +0.02 / +0.02 |
+| RBFOX2 | 0.24 / 0.14 / 0.46 | 0.88 / 0.86 | 58% / 52% | −0.77 / −0.06 / +0.01 |
+| SRSF1 | 0.31 / 0.15 / 0.43 | 0.90 / 0.90 | 65% / 67% | −0.22 / +0.03 / +0.02 |
+| U2AF2 | 0.53 / 0.31 / 0.51 | 0.88 / 0.90 | 55% / 62% | −0.40 / −0.03 / −0.00 |
 
-## 9. 环境
+Window PCC and totals of the mixing model are those with the s and beta of K562; 2,908 test genes. The full table with
+all settings and references is `results/transfer_K562/summary.tsv`.
 
-conda 环境 `gens2f`(`gens2f_env_export.yaml`、`gens2f_requirements.txt`)。motif 那一步用 `external/DRG`、`external/TISM` 和 `memelite`。
+- **Profiles transfer.** The window PCC on K562 is 0.24 – 0.53, that is 52 – 104% of the same model on HepG2, and for
+  every protein above both references: the K562 replicates against each other (0.14 – 0.31) and the HepG2 eCLIP data
+  used directly as the prediction (0.09 – 0.31). The three settings differ by at most 0.007.
+- **How much is kept follows the quality of the K562 data.** Across the nine proteins, the ratio of the model's PCC
+  (K562 / HepG2) correlates with the ratio of the replicate PCC (K562 / HepG2) at r = 0.94. RBFOX2 keeps least, and its
+  K562 replicates agree least. This is a correlation over nine points; training on K562 for comparison was not done.
+- **Totals are about equal for the two models on K562** (Spearman 0.82 – 0.93 and 0.86 – 0.94). The ranking of the direct
+  model's totals is nearly that of intron TPM × gene length alone (Spearman within 0.015).
+- **The split needs the s and beta of the target cell line.** The direct model is worse than a constant for all nine
+  proteins (−0.22 to −1.13). The mixing model with the s and beta of HepG2 ranges from −0.09 to +0.03; with those of
+  K562, from −0.00 to +0.03. s is lower in K562 for every protein (0.45 – 0.85 times), because the K562 RNA-seq carries
+  relatively more intron signal.
+- c_i / c_e is lower in K562 than in HepG2 for every protein (3.6 – 17.0 against 6.4 – 68.6 for the same nine). Most of
+  this comes from differences between the libraries, so the ratio should not be compared across cell lines.
+
+![Profiles on K562](results/slides/fig24c_transfer_profiles_summary.png)
+
+*Window PCC of the mixing model. a, on K562 against on HepG2. b, on K562 against the K562 replicates. c, what the model
+keeps against what the replicate agreement keeps.*
+
+![Totals on K562](results/slides/fig24b_transfer_totals_summary.png)
+
+*Spearman correlation of gene totals. a, b, on K562 against on HepG2 for each model. c, the two models on K562.*
+
+## 7. Caveats
+
+- **The replicate reference is not like for like.** The model is scored against the sum of two replicates, the
+  replicates against each other, which is noisier. For RBFOX2 windows (replicates 0.22) a perfect model would reach
+  about 0.6 against the summed data (√(2r / (1 + r))); the model reaches 0.46.
+- **One seed** for 11 of the 12 proteins. For RBFOX2, seeds differ by about 0.001 in window PCC.
+- **One transcript per gene** (highest TPM); other isoforms are not modelled. The test genes are the same for every
+  protein and cell line.
+- **Motif logos show hypothetical attributions**, not base frequencies; for mixed clusters the logo can suggest a
+  sequence that the seqlets do not contain (section 6.3, footnote 2). DRG's p-values are permissive, hence the second
+  method.
+- **c_i and c_e** depend on how the exon signal is split and on library size; the ranking of proteins within a cell line
+  is robust, absolute values are not.
+- The example gene and the example peaks in the figures were picked for display and are better than typical.
+
+## 8. Data and software
+
+- **ENCODE**: eCLIP (two replicates and the size-matched input control per protein and cell line) and total RNA-seq
+  (HepG2 `ENCSR181ZGR`, K562 `ENCSR109IQO`), GRCh38 alignments. Every file accession is in `scripts/encode_files.json`.
+- **GENCODE** release 29 annotation; **CisBP-RNA** build 2.00.
+- **DRG** (https://github.com/sasselab/DRG) for seqlets, clustering and motif comparison; **TISM**
+  (https://github.com/LXsasse/TISM) for attributions; **memelite** for tomtom.
+- The window rule of the profile metric and several figure layouts follow **RBPNet** (Horlacher et al., Genome Biology 2023).

@@ -2,9 +2,9 @@
 # Reference for the transfer numbers, not part of the pipeline: the training cell line's eCLIP DATA used as the prediction for the
 # target cell line (same test genes, windows and readouts as evaluate.py; totals median-aligned in the same way). CPU only.
 # Usage: python drafts/transfer_reference.py --rbp QKI [--cell K562 --trained-on HepG2]  ->  results/<RBP>/<cell>/reference_<training cell>_data.json
-import argparse, json, sys
+import argparse, json, os, sys
 import numpy as np, pandas as pd
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import config as C, data as D, evaluate as E
 
 ap = argparse.ArgumentParser()

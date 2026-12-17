@@ -6,12 +6,12 @@
 #   22 peaks and motifs     fig22a-c attribution logos at one peak per protein, fig22d learned motif against CisBP-RNA,
 #                           fig22e summary
 #   23 c_i and c_e          fig23
-#   24 transfer to K562     fig24a totals scatter per protein, fig24b totals summary, fig24c profiles summary
+#   24 transfer to K562     fig24a / fig24a2 totals scatter per protein (Mixing / Direct), fig24b totals summary, fig24c profiles summary
 # Drawn after the conventions of papers in the field (RBPNet 2023, BPNet 2021, Enformer 2021, Borzoi 2025); every figure is
 # 140 mm wide at final size (16:9 Beamer page), without caption lines.
 # Output: results/slides/fig*.pdf (vector, transparent) and .png (300 dpi)
-# Usage: python drafts/slide_figures.py [20a 20b 20c 21a 21b 21c 22a 22b 22c 22d 22e 23 24a 24b 24c]
-import glob, json, sys
+# Usage: python drafts/slide_figures.py [20a 20b 20c 21a 21b 21c 22a 22b 22c 22d 22e 23 24a 24a2 24b 24c]
+import glob, json, os, sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import config as C
 
 OUT, CELL = f"{C.PROJ}/results/slides", "HepG2"
@@ -531,6 +531,8 @@ def fig21c():                                 # per protein: distribution of the
 FIGS = {"20a": lambda: totals_grid("direct", "fig20a_totals_direct", "a"), "20b": lambda: totals_grid("mine", "fig20b_totals_mixing", "b"), "20c": fig20c,
         "23": fig23, "24a": lambda: totals_grid("mine", "fig24a_transfer_totals", "a", cell="K562", src="transfer_from_HepG2",
                                                  rbps=sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/K562/mine/transfer_from_HepG2_metrics.json"))),
+        "24a2": lambda: totals_grid("direct", "fig24a2_transfer_totals_direct", "a", cell="K562", src="transfer_from_HepG2",
+                                                  rbps=sorted(p.split("/")[-4] for p in glob.glob(f"{C.RESULTS}/*/K562/direct/transfer_from_HepG2_metrics.json"))),
         "24b": fig24b, "24c": fig24c, "21a": fig21a, "22a": lambda: fig22a(0), "22b": lambda: fig22a(1), "22c": lambda: fig22a(2), "22d": fig22d, "22e": fig22e, "21b": fig21b, "21c": fig21c}
 
 if __name__ == "__main__":

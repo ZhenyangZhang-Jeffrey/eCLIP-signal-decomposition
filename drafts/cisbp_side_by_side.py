@@ -2,11 +2,11 @@
 # Draft: per protein, the protein's own CisBP-RNA motif (the one closest to the right-hand motif) next to the largest signal-raising
 # cluster of motifs.py, both as information-content logos, aligned. Reads the table written by drafts/cisbp_own_motif_check.py.
 # usage: python drafts/cisbp_side_by_side.py  ->  results/cisbp_check/side_by_side_<model>.png
-import sys
+import os, sys
 import numpy as np, pandas as pd, logomaker, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-sys.path.insert(0, "/home/fgsasse_lrs_3/data/eclip_encode/scripts")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import config as C
 from drg_tools.io_utils import readin_motif_files
 
