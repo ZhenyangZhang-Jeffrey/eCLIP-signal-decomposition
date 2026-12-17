@@ -97,8 +97,6 @@ results/cisbp_check/             cluster motifs against each protein's own CisBP
 results/transfer_K562/           HepG2 models applied to K562, one row per protein and setting
 results/slides/                  the figures shown below (PDF and PNG) and their data
 raw/  processed/  external/      not in the repository: input data, intermediate data, two lab packages (section 3)
-CURRENT_MODEL.md                 step-by-step explanation of the mixing model (in Chinese)
-SUPERVISOR_SKETCH_VS_CURRENT.md  detailed comparison of the two models (in Chinese)
 ```
 
 ## 3. Setup
