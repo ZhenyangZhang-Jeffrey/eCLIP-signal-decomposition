@@ -1,3 +1,24 @@
+# Data and third-party code: downloaded or generated, never committed (see README section 3)
+raw/
+processed/
+external/
+GenomicS2F_seminar_public/
+
+# Scratch: batch-run logs, one-off checks and drafts that are not part of the pipeline
+results/queue/
+drafts/direct_two_b.py
+drafts/direct_two_b_refit.py
+drafts/junction_delta.py
+
+# Local only: Chinese notes, backups of the working tree, editor state
+README_zh.md
+CURRENT_MODEL.md
+SUPERVISOR_SKETCH_VS_CURRENT.md
+backup_uncommitted_*.tar.gz
+old_code_*.tar.gz
+eclip_session.xml
+.claude/
+
 __pycache__/
 *.pyc
 .DS_Store
