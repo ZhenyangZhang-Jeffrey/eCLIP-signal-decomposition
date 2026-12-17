@@ -1,11 +1,11 @@
 === 2026-12-03 18:18:58 IGF2BP3: download and prep
-IGF2BP3 / HepG2:都在,无需下载 / everything is in place
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+IGF2BP3 / HepG2: everything is in place
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 4,858,646  rep2 3,339,510  merged 8,198,156  (11s)
 [labels] rep1 279,443  rep2 185,882  SMInput 51,139  (34s)
 [mixing] s = 1.47 (log s = 0.3837), beta = 0.3774, 8,269 junctions, label_delta = +0.328 +0.252 -0.037 -0.350 -0.529  (1s)
@@ -106,17 +106,17 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/
 -> /home/fgsasse_lrs_3/data/eclip_encode/results/IGF2BP3/HepG2/mine/motifs/
 === 2026-12-03 19:13:01 IGF2BP3 mine: done
 === 2026-12-04 04:12:20 IGF2BP3: download and prep
-IGF2BP3 / HepG2:都在,无需下载 / everything is in place
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
-[crosslinks] 已存在,跳过 / exists, skipped
-[labels] 已存在,跳过 / exists, skipped
-[mixing] 已存在,跳过 / exists, skipped
-[dataset] 已存在,跳过 / exists, skipped
+IGF2BP3 / HepG2: everything is in place
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
+[crosslinks] exists, skipped
+[labels] exists, skipped
+[mixing] exists, skipped
+[dataset] exists, skipped
 === 2026-12-04 04:12:21 IGF2BP3: train supervisor seeds 0
 === 2026-12-04 05:02:15 IGF2BP3: scripts/evaluate.py --rbp IGF2BP3 --cell HepG2 --model supervisor
 IGF2BP3 HepG2, model supervisor (1 seed), test genes

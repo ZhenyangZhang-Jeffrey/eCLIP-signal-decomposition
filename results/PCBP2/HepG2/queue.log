@@ -1,11 +1,11 @@
 === 2026-12-04 02:16:39 PCBP2: download and prep
-PCBP2 / HepG2:都在,无需下载 / everything is in place
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+PCBP2 / HepG2: everything is in place
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 5,504,068  rep2 3,123,708  merged 8,627,776  (12s)
 [labels] rep1 101,727  rep2 34,830  SMInput 144,311  (37s)
 [mixing] s = 1.31 (log s = 0.2687), beta = 0.4766, 18,389 junctions, label_delta = +0.040 +0.037 +0.015 -0.058 -0.613  (1s)
@@ -129,17 +129,17 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mi
 -> /home/fgsasse_lrs_3/data/eclip_encode/results/PCBP2/HepG2/mine/motifs/
 === 2026-12-04 03:13:41 PCBP2 mine: done
 === 2026-12-04 11:50:16 PCBP2: download and prep
-PCBP2 / HepG2:都在,无需下载 / everything is in place
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
-[crosslinks] 已存在,跳过 / exists, skipped
-[labels] 已存在,跳过 / exists, skipped
-[mixing] 已存在,跳过 / exists, skipped
-[dataset] 已存在,跳过 / exists, skipped
+PCBP2 / HepG2: everything is in place
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
+[crosslinks] exists, skipped
+[labels] exists, skipped
+[mixing] exists, skipped
+[dataset] exists, skipped
 === 2026-12-04 11:50:16 PCBP2: train supervisor seeds 0
 === 2026-12-04 12:42:37 PCBP2: scripts/evaluate.py --rbp PCBP2 --cell HepG2 --model supervisor
 PCBP2 HepG2, model supervisor (1 seed), test genes

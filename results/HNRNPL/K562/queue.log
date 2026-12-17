@@ -1,16 +1,16 @@
 === 2026-12-09 12:04:49 HNRNPL: download and prep
-  下载 / downloading ENCFF775AIE (691 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPL_K562/HNRNPL_K562_rep1.ENCFF775AIE.bam
+  downloading ENCFF775AIE (691 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPL_K562/HNRNPL_K562_rep1.ENCFF775AIE.bam
   rep1: HNRNPL_K562/HNRNPL_K562_rep1.ENCFF775AIE.bam
-  下载 / downloading ENCFF993XXG (812 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPL_K562/HNRNPL_K562_rep2.ENCFF993XXG.bam
+  downloading ENCFF993XXG (812 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPL_K562/HNRNPL_K562_rep2.ENCFF993XXG.bam
   rep2: HNRNPL_K562/HNRNPL_K562_rep2.ENCFF993XXG.bam
-  下载 / downloading ENCFF209EIX (449 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPL_K562/HNRNPL_K562_SMInput.ENCFF209EIX.bam
+  downloading ENCFF209EIX (449 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPL_K562/HNRNPL_K562_SMInput.ENCFF209EIX.bam
   SMInput: HNRNPL_K562/HNRNPL_K562_SMInput.ENCFF209EIX.bam
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 8,310,538  rep2 9,788,146  merged 18,098,684  (25s)
 [labels] rep1 95,687  rep2 110,334  SMInput 144,761  (63s)
 [mixing] s = 1.05 (log s = 0.0496), beta = 0.4949, 18,234 junctions, label_delta = -0.193 -0.033 +0.043 +0.104 -0.444  (1s)

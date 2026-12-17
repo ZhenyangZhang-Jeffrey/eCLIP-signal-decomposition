@@ -1,28 +1,28 @@
 === 2026-12-03 14:23:15 PTBP1: download and prep
-PTBP1 / HepG2:都在,无需下载 / everything is in place
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+PTBP1 / HepG2: everything is in place
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 7,139,310  rep2 4,295,767  merged 11,435,077  (17s)
 [labels] rep1 215,303  rep2 156,105  SMInput 169,051  (48s)
 [mixing] s = 2.1 (log s = 0.7417), beta = 0.4429, 20,448 junctions, label_delta = -0.190 +0.076 +0.104 -0.065 -0.668  (1s)
 [dataset] genes 13,484 (n_xl >= 100: 8,753), 635.0 Mb, crosslinks 8,634,322, label reads 76,238  (49s)
 === 2026-12-03 14:25:11 PTBP1: train mine seeds 0
 === 2026-12-03 15:37:07 PTBP1: download and prep
-PTBP1 / HepG2:都在,无需下载 / everything is in place
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
-[crosslinks] 已存在,跳过 / exists, skipped
-[labels] 已存在,跳过 / exists, skipped
-[mixing] 已存在,跳过 / exists, skipped
-[dataset] 已存在,跳过 / exists, skipped
+PTBP1 / HepG2: everything is in place
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
+[crosslinks] exists, skipped
+[labels] exists, skipped
+[mixing] exists, skipped
+[dataset] exists, skipped
 === 2026-12-03 17:19:38 PTBP1: train mine seeds 0
 === 2026-12-03 18:16:19 PTBP1: scripts/evaluate.py --rbp PTBP1 --cell HepG2 --model mine
 PTBP1 HepG2, model mine (1 seed), test genes
@@ -142,17 +142,17 @@ Saved PWM File as : /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mi
 -> /home/fgsasse_lrs_3/data/eclip_encode/results/PTBP1/HepG2/mine/motifs/
 === 2026-12-03 18:18:58 PTBP1 mine: done
 === 2026-12-04 03:13:43 PTBP1: download and prep
-PTBP1 / HepG2:都在,无需下载 / everything is in place
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
-[crosslinks] 已存在,跳过 / exists, skipped
-[labels] 已存在,跳过 / exists, skipped
-[mixing] 已存在,跳过 / exists, skipped
-[dataset] 已存在,跳过 / exists, skipped
+PTBP1 / HepG2: everything is in place
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
+[crosslinks] exists, skipped
+[labels] exists, skipped
+[mixing] exists, skipped
+[dataset] exists, skipped
 === 2026-12-04 03:13:43 PTBP1: train supervisor seeds 0
 === 2026-12-04 04:09:42 PTBP1: scripts/evaluate.py --rbp PTBP1 --cell HepG2 --model supervisor
 PTBP1 HepG2, model supervisor (1 seed), test genes

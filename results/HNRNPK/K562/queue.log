@@ -1,16 +1,16 @@
 === 2026-12-09 11:49:25 HNRNPK: download and prep
-  下载 / downloading ENCFF894NKS (187 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_rep1.ENCFF894NKS.bam
+  downloading ENCFF894NKS (187 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_rep1.ENCFF894NKS.bam
   rep1: HNRNPK_K562/HNRNPK_K562_rep1.ENCFF894NKS.bam
-  下载 / downloading ENCFF405ESF (276 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_rep2.ENCFF405ESF.bam
+  downloading ENCFF405ESF (276 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_rep2.ENCFF405ESF.bam
   rep2: HNRNPK_K562/HNRNPK_K562_rep2.ENCFF405ESF.bam
-  下载 / downloading ENCFF399CEH (223 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_SMInput.ENCFF399CEH.bam
+  downloading ENCFF399CEH (223 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/HNRNPK_K562/HNRNPK_K562_SMInput.ENCFF399CEH.bam
   SMInput: HNRNPK_K562/HNRNPK_K562_SMInput.ENCFF399CEH.bam
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 1,952,294  rep2 2,885,666  merged 4,837,960  (7s)
 [labels] rep1 28,271  rep2 51,064  SMInput 52,498  (19s)
 [mixing] s = 0.97 (log s = -0.0349), beta = 0.3739, 8,812 junctions, label_delta = -0.231 -0.160 +0.276 -0.107 -0.589  (1s)

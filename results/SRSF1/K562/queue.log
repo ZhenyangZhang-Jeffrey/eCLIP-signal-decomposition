@@ -1,16 +1,16 @@
 === 2026-12-09 11:56:32 SRSF1: download and prep
-  下载 / downloading ENCFF696TJG (281 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_rep1.ENCFF696TJG.bam
+  downloading ENCFF696TJG (281 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_rep1.ENCFF696TJG.bam
   rep1: SRSF1_K562/SRSF1_K562_rep1.ENCFF696TJG.bam
-  下载 / downloading ENCFF664EPV (447 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_rep2.ENCFF664EPV.bam
+  downloading ENCFF664EPV (447 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_rep2.ENCFF664EPV.bam
   rep2: SRSF1_K562/SRSF1_K562_rep2.ENCFF664EPV.bam
-  下载 / downloading ENCFF563VJQ (302 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_SMInput.ENCFF563VJQ.bam
+  downloading ENCFF563VJQ (302 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/SRSF1_K562/SRSF1_K562_SMInput.ENCFF563VJQ.bam
   SMInput: SRSF1_K562/SRSF1_K562_SMInput.ENCFF563VJQ.bam
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 3,195,098  rep2 5,146,223  merged 8,341,321  (13s)
 [labels] rep1 246,949  rep2 339,512  SMInput 95,305  (35s)
 [mixing] s = 0.71 (log s = -0.3374), beta = 0.4193, 14,902 junctions, label_delta = -0.027 -0.083 +0.121 -0.104 -0.238  (1s)

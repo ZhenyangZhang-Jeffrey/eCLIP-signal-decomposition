@@ -1,16 +1,16 @@
 === 2026-12-09 11:32:24 U2AF2: download and prep
-  下载 / downloading ENCFF835KXL (327 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_rep1.ENCFF835KXL.bam
+  downloading ENCFF835KXL (327 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_rep1.ENCFF835KXL.bam
   rep1: U2AF2_K562/U2AF2_K562_rep1.ENCFF835KXL.bam
-  下载 / downloading ENCFF936JSP (474 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_rep2.ENCFF936JSP.bam
+  downloading ENCFF936JSP (474 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_rep2.ENCFF936JSP.bam
   rep2: U2AF2_K562/U2AF2_K562_rep2.ENCFF936JSP.bam
-  下载 / downloading ENCFF227TON (161 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_SMInput.ENCFF227TON.bam
+  downloading ENCFF227TON (161 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/U2AF2_K562/U2AF2_K562_SMInput.ENCFF227TON.bam
   SMInput: U2AF2_K562/U2AF2_K562_SMInput.ENCFF227TON.bam
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 4,648,730  rep2 6,857,127  merged 11,505,857  (16s)
 [labels] rep1 514,843  rep2 711,349  SMInput 79,525  (46s)
 [mixing] s = 0.67 (log s = -0.4016), beta = 0.3971, 12,258 junctions, label_delta = +0.050 +0.067 +0.001 -0.052 -0.846  (1s)

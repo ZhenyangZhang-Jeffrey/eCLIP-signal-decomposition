@@ -1,16 +1,16 @@
 === 2026-12-09 11:24:28 PTBP1: download and prep
-  下载 / downloading ENCFF765BPN (197 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_rep1.ENCFF765BPN.bam
+  downloading ENCFF765BPN (197 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_rep1.ENCFF765BPN.bam
   rep1: PTBP1_K562/PTBP1_K562_rep1.ENCFF765BPN.bam
-  下载 / downloading ENCFF659RKW (300 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_rep2.ENCFF659RKW.bam
+  downloading ENCFF659RKW (300 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_rep2.ENCFF659RKW.bam
   rep2: PTBP1_K562/PTBP1_K562_rep2.ENCFF659RKW.bam
-  下载 / downloading ENCFF791AGL (542 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_SMInput.ENCFF791AGL.bam
+  downloading ENCFF791AGL (542 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/PTBP1_K562/PTBP1_K562_SMInput.ENCFF791AGL.bam
   SMInput: PTBP1_K562/PTBP1_K562_SMInput.ENCFF791AGL.bam
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 2,287,304  rep2 3,531,815  merged 5,819,119  (8s)
 [labels] rep1 70,226  rep2 115,290  SMInput 183,017  (38s)
 [mixing] s = 1.04 (log s = 0.0401), beta = 0.4740, 22,164 junctions, label_delta = -0.264 -0.010 +0.071 +0.052 -0.432  (1s)

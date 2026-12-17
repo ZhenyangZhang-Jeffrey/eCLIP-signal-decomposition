@@ -1,16 +1,16 @@
 === 2026-12-09 11:17:01 QKI: download and prep
-  下载 / downloading ENCFF698BKX (114 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_rep1.ENCFF698BKX.bam
+  downloading ENCFF698BKX (114 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_rep1.ENCFF698BKX.bam
   rep1: QKI_K562/QKI_K562_rep1.ENCFF698BKX.bam
-  下载 / downloading ENCFF012WMS (252 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_rep2.ENCFF012WMS.bam
+  downloading ENCFF012WMS (252 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_rep2.ENCFF012WMS.bam
   rep2: QKI_K562/QKI_K562_rep2.ENCFF012WMS.bam
-  下载 / downloading ENCFF070RME (448 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_SMInput.ENCFF070RME.bam
+  downloading ENCFF070RME (448 MB) -> /home/fgsasse_lrs_3/data/eclip_encode/raw/encode/QKI_K562/QKI_K562_SMInput.ENCFF070RME.bam
   SMInput: QKI_K562/QKI_K562_SMInput.ENCFF070RME.bam
-[transcripts] 已存在,跳过 / exists, skipped
-[annotation] 已存在,跳过 / exists, skipped
-[intron_w] 已存在,跳过 / exists, skipped
-[coverage] 已存在,跳过 / exists, skipped
-[depth_per_tpm] 已存在,跳过 / exists, skipped
-[unambiguous] 已存在,跳过 / exists, skipped
+[transcripts] exists, skipped
+[annotation] exists, skipped
+[intron_w] exists, skipped
+[coverage] exists, skipped
+[depth_per_tpm] exists, skipped
+[unambiguous] exists, skipped
 [crosslinks] rep1 1,050,390  rep2 2,204,551  merged 3,254,941  (5s)
 [labels] rep1 20,348  rep2 46,972  SMInput 170,654  (34s)
 [mixing] s = 0.78 (log s = -0.2543), beta = 0.4882, 22,191 junctions, label_delta = -0.103 +0.002 +0.021 +0.077 -0.539  (1s)
